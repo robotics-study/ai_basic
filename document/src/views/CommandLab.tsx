@@ -53,7 +53,6 @@ const Loaded = ({w}: {w: Weights}) => {
         const tokens = all.map((x) => vocabulary.indexOf(x))
         return {words: all, states: encode(w, tokens).states, steps: decode(w, tokens, symbols.indexOf("."))}
         // 두 목록은 weight에 들어 있다.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [command, w])
     const now = Math.min(chosen, steps.length - 1)
     const step = steps[now]
@@ -63,7 +62,7 @@ const Loaded = ({w}: {w: Weights}) => {
             words, states, weights: step.weights, query: step.before, context: step.context, state: step.state,
             predictions: symbols.map((char, i) => ({char, probability: p[i]})).sort((a, b) => b.probability - a.probability),
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // symbols는 weight에 들어 있어 step과 함께만 바뀐다.
     }, [words, states, step])
     const edit = (value: string) => {
         setText(value)

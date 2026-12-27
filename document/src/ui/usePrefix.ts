@@ -10,6 +10,5 @@ export const usePrefix = <S,>(tokens: number[], run: (tokens: number[], known: S
         kept.current = {tokens, steps}
         return steps
         // run은 weight가 정해지면 바뀌지 않는다.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [tokens])
 }

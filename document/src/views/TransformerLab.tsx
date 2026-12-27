@@ -33,7 +33,6 @@ const Loaded = ({w}: {w: Weights}) => {
             predictions: block === depth - 1 ? topPredictions(positions[now].scores, writer, 9) : null,
         }
         // writer에서 예측에 쓰는 것은 temperature뿐이다.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [positions, text, from, now, block, depth, temperature])
     const {logits, weights} = positions[now].blocks[block]
     const share = weights[head]

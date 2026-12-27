@@ -71,7 +71,6 @@ export const Writer = ({writer, scores, children}: {writer: WriterState; scores:
         }, 60)
         return () => clearTimeout(timer)
         // 나머지 함수는 상태만 바꾼다.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [writing, text, scores, temperature])
     const full = text.length >= limit
     return (

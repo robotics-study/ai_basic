@@ -41,7 +41,6 @@ const Loaded = ({kind, models}: {kind: Kind; models: Record<Kind, Weights>}) => 
         planes: planesOf(kind, plain, gated, now), token: tokens[now],
         predictions: topPredictions((kind === "rnn" ? plain : gated)[now].scores, writer, 10),
         // writer에서 예측에 쓰는 것은 temperature뿐이다.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [tokens, plain, gated, now, kind, writer.temperature])
     const [unit, setUnit] = useState<Unit>({plane: kind === "rnn" ? "h" : "c", k: 119})
     const detail = useMemo(() => explain(kind, models[kind], unit, step, gated[now]), [kind, models, unit, step, gated, now])
