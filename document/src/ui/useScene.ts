@@ -164,7 +164,6 @@ export const useScene = <H,>(view: View, build: (stage: Stage) => H) => {
             canvas.remove()
         }
         // 장면은 한 번만 만든다. 바뀌는 값은 handle로 전한다.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
     const move = useCallback((use: (camera: Camera) => void) => {
         if (moves.current) use(moves.current)
