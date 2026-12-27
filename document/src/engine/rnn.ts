@@ -45,7 +45,7 @@ export const run = (w: Weights, tokens: number[], known: RnnStep[] = []): RnnSte
 }
 
 // The norm of d log p(target) / d h_t for every step t.
-export const influence = (w: Weights, steps: RnnStep[], target: number): number[] => {
+export const gradientNorms = (w: Weights, steps: RnnStep[], target: number): number[] => {
     let grad = lossGradient(w, steps[steps.length - 1].scores, target)
     const out: number[] = []
     for (let t = steps.length - 1; t >= 0; t--) {

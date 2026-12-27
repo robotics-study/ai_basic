@@ -35,7 +35,7 @@ and every layer drawn in 3D.*
 | 분야 | 페이지 | 데모 | 학습 결과 |
 |---|---|---|---|
 | Vision | [CNN](https://robotics-study.github.io/ai_basic/algo/cnn/?lang=ko) | 직접 그린 숫자의 분류와 layer별 activation | MNIST 테스트 정확도 98.4% |
-| Sequence Models | [RNN](https://robotics-study.github.io/ai_basic/algo/rnn/?lang=ko) | 글 생성, 이전 상태에 대한 normalized gradient norm | 글자당 0.989 nat |
+| Sequence Models | [RNN](https://robotics-study.github.io/ai_basic/algo/rnn/?lang=ko) | 글 생성, time step별 gradient norm | 글자당 0.989 nat |
 | | [LSTM](https://robotics-study.github.io/ai_basic/algo/lstm/?lang=ko) | gate와 cell의 계산, RNN과의 비교 | 글자당 0.845 nat |
 | Attention | [Attention](https://robotics-study.github.io/ai_basic/algo/attention/?lang=ko) | 로봇 명령을 action sequence로 번역, 단어와 action의 alignment | 여섯 절 이하의 명령 1,000개씩 모두 정답 |
 | | [Transformer](https://robotics-study.github.io/ai_basic/algo/transformer/?lang=ko) | block과 head별 attention weight, 글 생성 | 글자당 0.821 nat |
@@ -76,7 +76,7 @@ python -m ai.multimodal.train_vlm $W/scenes_clip.bin $W/scenes_vlm.bin
 python -m ai.action.train_vla <출력> 4000 8000 --from $W/scenes_clip.bin $W/scenes_vlm.bin   # int8로 저장하면 $W/tabletop_vla.bin
 python -m ai.action.train_vla <출력> 2000 6000 --hold-out cross [--co-train] [--from ...]  # VLA 페이지 표 1
 
-python -m ai.sequence.measure_influence <텍스트 파일> $W/story_{rnn,lstm}.bin          # LSTM 페이지의 표 1
+python -m ai.sequence.measure_gradient_norms <텍스트 파일> $W/story_{rnn,lstm}.bin          # LSTM 페이지의 표 1
 python -m ai.attention.measure_context <텍스트 파일> $W/story_{lstm,transformer}.bin   # Transformer 페이지의 표 1
 python -m ai.language.measure_llm <텍스트 파일> <float32 weight> $W/story_llm.bin       # LLM 페이지의 표 1
 python -m ai.multimodal.measure_vlm $W/scenes_clip.bin $W/scenes_vlm.bin              # VLM 페이지의 표 1, 2

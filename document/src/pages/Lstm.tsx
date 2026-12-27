@@ -73,26 +73,26 @@ const Lstm = () => {
 
             <h2>Demo</h2>
             <T en={<p>
-                Figure 1 shows the layers of the network at one time step. The chart compares the normalised gradient norm at earlier
-                states in the two models. It is defined as on the RNN page, with <M x="c_t"/> in place of{" "}
-                <M x="h_t"/> for the LSTM.
+                Figure 1 shows the layers of the network at one time step. The chart compares the two models by the norm of the
+                gradient of the loss with respect to the state at different time steps, divided by its value at the last step. The state is{" "}
+                <M x="h_t"/> for the RNN and the cell state <M x="c_t"/> for the LSTM.
             </p>} ko={<p>
-                그림 1은 한 time step에서의 layer 구조이다. 그래프는 두 모델에서 이전 상태에 대한 normalized gradient norm을 비교한다. 정의는 RNN 페이지와
-                같으며, LSTM에서는 <M x="h_t"/> 대신 <M x="c_t"/>를 사용한다.
+                그림 1은 한 time step에서의 layer 구조이다. 그래프는 loss의 상태에 대한 gradient의 norm을 time step별로 구하고 마지막 step의 값으로
+                나누어 두 모델을 비교한다. 상태는 RNN에서 <M x="h_t"/>, LSTM에서 cell state <M x="c_t"/>이다.
             </p>}/>
             <SequenceLab kind="lstm"/>
 
             <h2>{t("Comparison with the RNN", "RNN과의 비교")}</h2>
             <T en={<p>
                 Both models have hidden dimension 256 and were trained for 6,000 steps on the same data with the same optimiser
-                settings. Table 1 reports the median normalised gradient norm over 100 random windows of 100 characters from held-out
+                settings. Table 1 reports the median of this ratio over 100 random windows of 100 characters from held-out
                 text, with the actual next character as the target.
             </p>} ko={<p>
                 두 모델의 hidden dimension은 256으로 같고, 같은 데이터와 같은 optimizer 설정으로 6,000 step 학습했다. 표 1은 학습에 사용하지 않은 글에서 무작위로
-                추출한 길이 100의 구간 100개에 대해, 실제 다음 글자를 target으로 측정한 normalized gradient norm의 중앙값이다.
+                추출한 길이 100의 구간 100개에 대해, 실제 다음 글자를 target으로 측정한 이 비율의 중앙값이다.
             </p>}/>
             <table>
-                <caption>{t("Table 1. Median normalised gradient norm by distance", "표 1. 거리에 따른 normalized gradient norm의 중앙값")}</caption>
+                <caption>{t("Table 1. Median gradient norm by distance, divided by its value at the last step", "표 1. 거리에 따른 gradient norm의 중앙값. 마지막 step의 값으로 나눔")}</caption>
                 <thead><tr><th>{t("distance (characters)", "거리(글자 수)")}</th><th>5</th><th>10</th><th>20</th><th>40</th><th>80</th></tr></thead>
                 <tbody>
                     <tr><th>RNN</th><td>0.34</td><td>0.12</td><td>0.021</td><td>0.0005</td><td>&lt; 0.0001</td></tr>

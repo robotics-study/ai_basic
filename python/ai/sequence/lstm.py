@@ -41,8 +41,8 @@ def step(params: Params, token: int, state: tuple[Array, Array]
     return params["V"] @ h + params["c"], (h, c), gates
 
 
-def influence(params: Params, tokens: list[int], target: int) -> list[float]:
-    """The norm of d log p(target) / d c_t for every step t.
+def gradient_norms(params: Params, tokens: list[int], target: int) -> list[float]:
+    """Norm of the gradient of -log p(target) with respect to the cell state c_t at every step t.
 
     Along the cell the gradient is multiplied by the forget gate and by nothing else, so it
     survives for as long as the network keeps that gate near one.

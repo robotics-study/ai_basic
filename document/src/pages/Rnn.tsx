@@ -87,21 +87,23 @@ const Rnn = () => {
 
             <h2>Demo</h2>
             <T en={<p>
-                Figure 1 shows the layers of the network at one time step. The normalised gradient norm at step <M x="t"/> is{" "}
-                <M x="\lVert \partial \log p / \partial h_t \rVert"/>, where <M x="p"/> is the probability of the most likely next
-                character, divided by its value at the last step.
+                Figure 1 shows the layers of the network at one time step. The chart shows the norm of the gradient of the
+                loss with respect to the hidden state at different time steps (Cooijmans et al., 2017), as the ratio{" "}
+                <M x="\lVert \partial L_T / \partial h_t \rVert \,/\, \lVert \partial L_T / \partial h_T \rVert"/>. The loss is{" "}
+                <M x="L_T = -\log p"/>, where <M x="p"/> is the probability of the most likely next character.
             </p>} ko={<p>
-                그림 1은 한 time step에서의 layer 구조이다. Step <M x="t"/>의 normalized gradient norm은{" "}
-                <M x="\lVert \partial \log p / \partial h_t \rVert"/>를 마지막 step의 값으로 나눈 것으로 정의한다. 여기서 <M x="p"/>는 확률이
-                가장 높은 다음 글자의 확률이다.
+                그림 1은 한 time step에서의 layer 구조이다. 그래프는 loss의 hidden state에 대한 gradient의 norm을 time step별로
+                나타내며(Cooijmans et al., 2017), 값은 비율{" "}
+                <M x="\lVert \partial L_T / \partial h_t \rVert \,/\, \lVert \partial L_T / \partial h_T \rVert"/>이다. Loss는{" "}
+                <M x="L_T = -\log p"/>이고, <M x="p"/>는 확률이 가장 높은 다음 글자의 확률이다.
             </p>}/>
             <SequenceLab kind="rnn"/>
             <T en={<p>
                 Over 100 random windows of 100 characters from held-out text, with the actual next character as the target, the
-                median normalised gradient norm at distances 10, 20 and 40 was 0.12, 0.021 and 0.0005. The loss on held-out text was
+                median of this ratio at distances 10, 20 and 40 was 0.12, 0.021 and 0.0005. The loss on held-out text was
                 0.989 nats per character.
             </p>} ko={<p>
-                학습에 사용하지 않은 글에서 길이 100의 구간 100개를 무작위로 추출하고 실제 다음 글자를 target으로 측정한 결과, normalized gradient norm의 중앙값은 거리
+                학습에 사용하지 않은 글에서 길이 100의 구간 100개를 무작위로 추출하고 실제 다음 글자를 target으로 측정한 결과, 이 비율의 중앙값은 거리
                 10, 20, 40에서 각각 0.12, 0.021, 0.0005였다. 같은 글에서의 loss는 글자당 0.989 nat이다.
             </p>}/>
 
@@ -125,6 +127,7 @@ const Rnn = () => {
                 <li>J. L. Elman, <a href="https://doi.org/10.1207/s15516709cog1402_1">Finding Structure in Time</a>, Cognitive Science, 1990.</li>
                 <li>Y. Bengio, P. Simard, P. Frasconi, <a href="https://doi.org/10.1109/72.279181">Learning long-term dependencies with gradient descent is difficult</a>, IEEE Transactions on Neural Networks, 1994.</li>
                 <li>R. Pascanu, T. Mikolov, Y. Bengio, <a href="https://arxiv.org/abs/1211.5063">On the difficulty of training Recurrent Neural Networks</a>, ICML 2013.</li>
+                <li>T. Cooijmans, N. Ballas, C. Laurent, Ç. Gülçehre, A. Courville, <a href="https://arxiv.org/abs/1603.09025">Recurrent Batch Normalization</a>, ICLR 2017.</li>
                 <li>R. Eldan, Y. Li, <a href="https://arxiv.org/abs/2305.07759">TinyStories: How Small Can Language Models Be and Still Speak Coherent English?</a>, 2023.</li>
             </ul>
         </>

@@ -32,8 +32,8 @@ const Loaded = ({kind, models}: {kind: Kind; models: Record<Kind, Weights>}) => 
     const reach = useMemo(() => {
         const favourite = (s: Float64Array) => s.indexOf(Math.max(...s))
         return {
-            rnn: relative(rnn.influence(models.rnn, plain, favourite(plain[plain.length - 1].scores))),
-            lstm: relative(lstm.influence(models.lstm, gated, favourite(gated[gated.length - 1].scores))),
+            rnn: relative(rnn.gradientNorms(models.rnn, plain, favourite(plain[plain.length - 1].scores))),
+            lstm: relative(lstm.gradientNorms(models.lstm, gated, favourite(gated[gated.length - 1].scores))),
         }
     }, [models, plain, gated])
 
@@ -60,7 +60,11 @@ const Loaded = ({kind, models}: {kind: Kind; models: Record<Kind, Weights>}) => 
                 "Figure 1. Layers of the LSTM at the selected step. The gate layer is computed from x(t) and h(t-1); gates range from dark (0) to yellow (1). The cell c(t) combines c(t-1), the forget and input gates and the candidate, component by component. The hidden state h(t) is tanh of the cell multiplied by the output gate. Selecting a unit displays its computation and its inputs.",
                 "그림 1. 선택한 step에서 LSTM의 layer. Gate layer는 x(t)와 h(t-1)로 계산되며, gate는 0에서 어둡고 1에서 노랗다. Cell c(t)는 c(t-1), forget gate, input gate, candidate를 성분별로 결합한 것이다. Hidden state h(t)는 cell의 tanh에 output gate를 곱한 것이다. Unit을 선택하면 계산식과 입력 unit이 표시된다.")}</p>
             <Writer writer={writer} scores={scores}>
-                <p className="hint">{t("Normalised gradient norm at earlier states", "이전 상태에 대한 normalized gradient norm")}</p>
+                <p className="hint">{kind === "rnn" ? t(
+                    "Norm of the gradient of the loss with respect to h(t), divided by its value at the last step",
+                    "Loss의 h(t)에 대한 gradient의 norm을 마지막 step의 값으로 나눈 것") : t(
+                    "Norm of the gradient of the loss with respect to h(t) (RNN) and c(t) (LSTM), divided by its value at the last step",
+                    "Loss의 h(t)(RNN), c(t)(LSTM)에 대한 gradient의 norm을 마지막 step의 값으로 나눈 것")}</p>
                 <LagChart series={(kind === "rnn" ? ["rnn"] as const : ["rnn", "lstm"] as const).map((k) => ({
                     name: k.toUpperCase(), color: k === "rnn" ? "#f43f5e" : "#0ea5c6", values: [...reach[k]].reverse(),
                 }))}/>

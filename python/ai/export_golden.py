@@ -50,7 +50,7 @@ def golden(mnist: Path) -> dict[str, object]:
             scores, state = module.step(params, token, state)[:2]
         out[kind] = {
             "text": TEXT, "scores": scores.tolist(),
-            "influence": module.influence(params, tokens, 1),
+            "gradientNorms": module.gradient_norms(params, tokens, 1),
         }
     params, about = load_weights(DOCS / "src/weights/story_transformer.bin")
     tokens = [str(about["alphabet"]).index(c) for c in TEXT]
