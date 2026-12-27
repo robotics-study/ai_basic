@@ -132,12 +132,18 @@ const Llm = () => {
                 ["A, B, \\alpha, \\beta", t("fitted constants", "추정한 상수")],
             ]}/>
             <T en={<p>
-                With training compute <M x="C \approx 6ND"/>, minimising this expression gives a compute-optimal ratio of about 20 tokens per
-                parameter. The constants depend on the corpus and tokenizer and do not apply to the model on this page, which was trained on
+                With training compute <M x="C \approx 6ND"/> fixed, minimising this expression gives{" "}
+                <M x="N^\star \propto C^{\beta/(\alpha+\beta)} = C^{0.45}"/> and <M x="D^\star \propto C^{\alpha/(\alpha+\beta)} = C^{0.55}"/>, so model
+                size and data should grow at similar rates. With the rounded constants above, the minimum lies at 44 tokens per parameter for
+                10⁹ parameters and at 109 for 7 × 10¹⁰. The commonly quoted ratio of 20 is that of Chinchilla itself, which has 70 billion
+                parameters and was trained on 1.4 trillion tokens. The constants depend on the corpus and tokenizer and do not apply to the model on this page, which was trained on
                 81.9 million tokens with 1.47 million parameters, a ratio of 56.
             </p>} ko={<p>
-                학습 계산량을 <M x="C \approx 6ND"/>로 두고 이 식을 최소화하면, compute-optimal 비율은 파라미터당 약 20 token이다. 이 상수는 corpus와
-                tokenizer에 따라 달라지므로 이 페이지의 모델에는 적용되지 않는다. 이 모델은 파라미터 147만 개로 8,190만 token을 학습했으며, 비율은 56이다.
+                학습 계산량 <M x="C \approx 6ND"/>를 고정하고 이 식을 최소화하면 <M x="N^\star \propto C^{\beta/(\alpha+\beta)} = C^{0.45}"/>,{" "}
+                <M x="D^\star \propto C^{\alpha/(\alpha+\beta)} = C^{0.55}"/>이다. 즉 모델 크기와 데이터를 비슷한 비율로 늘려야 한다. 위의 반올림한 상수를
+                쓰면 최소점은 파라미터 10⁹개에서 파라미터당 44 token, 7 × 10¹⁰개에서 109 token이다. 흔히 인용하는 20은 Chinchilla의 비율이며,
+                이 모델은 파라미터 700억 개로 1.4조 token을 학습했다. 이 상수는 corpus와
+                tokenizer에 따라 달라지므로 이 페이지의 모델에는 적용되지 않는다. 이 페이지의 모델은 파라미터 147만 개로 8,190만 token을 학습했으며, 비율은 56이다.
             </p>}/>
 
             <h2>Decoding</h2>

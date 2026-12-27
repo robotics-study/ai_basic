@@ -100,11 +100,11 @@ const Vla = () => {
             <h2>Demo</h2>
             <T en={<p>
                 The model below was initialised from the vision-language model and fine-tuned on 4,000 demonstrations (see Results).
-                Choose a scene and an instruction and run it. The arm executes the decoded actions, and the camera image on the right
-                is the only input of the model.
+                Choose a scene and an instruction and run it. The arm executes the decoded actions, and the model
+                receives only the instruction and the camera image on the right.
             </p>} ko={<p>
                 아래 모델은 vision-language model로 초기화하여 demonstration 4,000개로 fine-tuning했다(결과 절 참고). 장면과 instruction을 고른 뒤
-                실행할 수 있다. 팔은 decode한 행동을 그대로 실행하며, 오른쪽 카메라 이미지가 모델의 유일한 입력이다.
+                실행할 수 있다. 팔은 decode한 행동을 그대로 실행하며, 모델의 입력은 instruction과 오른쪽 카메라 이미지뿐이다.
             </p>}/>
             <VlaLab/>
 
