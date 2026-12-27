@@ -76,10 +76,18 @@ export const PAGES: PageInfo[] = [
             ko: "Subword token, rotary position, grouped-query attention, SwiGLU를 갖춘 작은 pretrained 모델과 scaling law, decoding, int8 weight, post-training.",
         },
     },
+    {
+        slug: "vlm", section: "multimodal", title: {en: "Vision-Language Models (VLM)", ko: "VLM"}, body: lazy(() => import("./pages/Vlm")),
+        topics: ["ViT", "CLIP", "InfoNCE", "LLaVA", "Projector", "VQA"],
+        source: {python: "python/ai/multimodal/vlm.py", typescript: "document/src/engine/vlm.ts"},
+        blurb: {
+            en: "A Vision Transformer and CLIP trained on synthetic scenes, a test of binding, and a decoder that reads the frozen image tokens to describe scenes and answer questions.",
+            ko: "합성 장면으로 학습한 Vision Transformer와 CLIP, 결합 테스트, 고정된 image token을 읽고 장면을 설명하고 질문에 답하는 decoder.",
+        },
+    },
 ]
 
 // 아직 쓰지 않은 주제.
 export const PLANNED: Array<{section: SectionId; title: Localized}> = [
-    {section: "multimodal", title: {en: "Vision-Language Models (VLM)", ko: "VLM"}},
     {section: "multimodal", title: {en: "Vision-Language-Action Models (VLA)", ko: "VLA"}},
 ]

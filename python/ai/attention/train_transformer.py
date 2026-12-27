@@ -18,9 +18,9 @@ CONTEXT = 160
 
 
 class Block(nn.Module):
-    def __init__(self, width: int, heads: int) -> None:
+    def __init__(self, width: int, heads: int, causal: bool = True) -> None:
         super().__init__()
-        self.heads = heads
+        self.heads, self.causal = heads, causal
         self.n1, self.n2 = nn.LayerNorm(width), nn.LayerNorm(width)
         self.q, self.k, self.v, self.o = (nn.Linear(width, width, bias=False) for _ in range(4))
         self.up, self.down = nn.Linear(width, 4 * width), nn.Linear(4 * width, width)
@@ -30,7 +30,7 @@ class Block(nn.Module):
         z = self.n1(x)
         q, k, v = (m(z).view(b, n, self.heads, -1).transpose(1, 2)
                    for m in (self.q, self.k, self.v))
-        mixed = nn.functional.scaled_dot_product_attention(q, k, v, is_causal=True)
+        mixed = nn.functional.scaled_dot_product_attention(q, k, v, is_causal=self.causal)
         x = x + self.o(mixed.transpose(1, 2).reshape(b, n, d))
         return x + self.down(self.up(self.n2(x)).relu())
 
@@ -53,16 +53,38 @@ class Transformer(nn.Module):
         return self.head(self.norm(z))
 
     def export(self) -> Params:
-        short = {"token.weight": "token", "position.weight": "position", "norm.weight": "n.g",
-                 "norm.bias": "n.b", "head.weight": "V", "head.bias": "c"}
-        out = {}
-        for name, value in self.named_parameters():
-            if name.startswith("blocks."):
-                _, i, layer, kind = name.split(".")
-                suffix = {"weight": ".g" if layer[0] == "n" else "", "bias": ".b"}[kind]
-                name = f"b{i}.{layer}{suffix}"
-            out[short.get(name, name)] = value.detach().cpu().double().numpy()
-        return out
+        return export(self)
+
+
+SHORT = {"token.weight": "token", "position.weight": "position", "norm.weight": "n.g",
+         "norm.bias": "n.b", "head.weight": "V", "head.bias": "c"}
+
+
+def short(name: str) -> str:
+    """The name of a parameter in the weight file, e.g. blocks.0.n1.weight -> b0.n1.g."""
+    head, found, tail = name.rpartition("blocks.")
+    if found:
+        i, rest = tail.split(".", 1)
+        name = f"{head}b{i}.{rest}"
+    elif name in SHORT:
+        return SHORT[name]
+    layer, _, kind = name.rpartition(".")
+    if kind == "weight":
+        # Normalisation layers are named n, n1, n2 and keep a gain; other weights are matrices.
+        return layer + (".g" if layer.rsplit(".", 1)[-1][0] == "n" else "")
+    return layer + ".b" if kind == "bias" else name
+
+
+def export(module: nn.Module, prefix: str = "") -> Params:
+    return {prefix + short(name): value.detach().cpu().double().numpy()
+            for name, value in module.named_parameters()}
+
+
+def load(module: nn.Module, params: Params, prefix: str = "") -> None:
+    """Copy weights saved by export back into a module of the same shape."""
+    with torch.no_grad():
+        for name, value in module.named_parameters():
+            value.copy_(torch.from_numpy(params[prefix + short(name)]))
 
 
 def main(argv: list[str]) -> None:

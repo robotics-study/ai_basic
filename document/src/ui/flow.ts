@@ -117,8 +117,8 @@ export const addPipes = ({scene, animate}: Stage, pipes: Pipe[]) => {
 }
 
 // 확률 막대를 x에서 오른쪽으로 그린다. 돌려준 함수로 다시 칠한다.
-export const addBars = (parent: THREE.Object3D, x: number, top: number) => {
-    const title = label("prediction", 0.6)
+export const addBars = (parent: THREE.Object3D, x: number, top: number, name = "prediction") => {
+    const title = label(name, 0.6)
     title.position.set(x + 0.6, top + 0.9, 0)
     const bars = new THREE.Group()
     parent.add(title, bars)
@@ -128,7 +128,7 @@ export const addBars = (parent: THREE.Object3D, x: number, top: number) => {
             const y = top - i * 0.66
             const width = 0.06 + 2.6 * probability
             const bar = new THREE.Mesh(new THREE.BoxGeometry(width, 0.42, 0.42),
-                new THREE.MeshLambertMaterial({color: excluded ? "#94a3b8" : i === 0 ? "#22d3ee" : "#6366f1", transparent: excluded, opacity: excluded ? 0.4 : 1}))
+                new THREE.MeshLambertMaterial({color: excluded ? "#94a3b8" : i === 0 ? "#22d3ee" : "#6366f1", transparent: Boolean(excluded), opacity: excluded ? 0.4 : 1}))
             bar.position.set(x + width / 2, y, 0)
             const name = label(char, 0.62)
             // 이름의 오른쪽 끝을 막대 바로 앞에 맞춘다. token은 여러 글자일 수 있다.

@@ -55,7 +55,7 @@ def test_golden_covers_every_engine(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     (tmp_path / "src/weights").symlink_to(export_golden.DOCS / "src/weights")
     monkeypatch.setattr(export_golden, "DOCS", tmp_path)
     out = export_golden.golden(tmp_path)
-    assert set(out) == {"cnn", "rnn", "lstm", "transformer", "seq2seq", "llm"}
+    assert set(out) == {"cnn", "rnn", "lstm", "transformer", "seq2seq", "llm", "vlm"}
     assert (tmp_path / "src/data/digits.json").exists()
 
 

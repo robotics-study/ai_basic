@@ -7,7 +7,7 @@ import {build} from "esbuild"
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const {outputFiles} = await build({
     stdin: {
-        contents: ["weights", "cnn", "rnn", "lstm", "transformer", "seq2seq", "bpe", "llm"].map((m) => `export * as ${m} from "./src/engine/${m}.ts"`).join("\n"),
+        contents: ["weights", "cnn", "rnn", "lstm", "transformer", "seq2seq", "bpe", "llm", "scenes", "clip", "vlm"].map((m) => `export * as ${m} from "./src/engine/${m}.ts"`).join("\n"),
         resolveDir: root, loader: "ts",
     },
     bundle: true, format: "esm", write: false,
@@ -57,5 +57,18 @@ for (const kind of ["rnn", "lstm"]) {
     const last = engine.llm.run(w, got).at(-1)
     compare("llm scores", want.scores, last.scores)
     compare("llm weights", want.weights, last.blocks[2].weights[3])
+}
+{
+    const {scene, captions, question, tokens, ...want} = golden.vlm
+    const vision = weights("scenes_clip")
+    const decoder = weights("scenes_vlm")
+    const image = engine.scenes.render(scene.map(([cell, color, shape]) => ({cell, color, shape})))
+    compare("scene pixels", want.image, image)
+    compare("clip image embedding", want.embedding, engine.clip.embedImage(vision, engine.clip.see(vision, image)))
+    compare("clip similarity", want.similarity, engine.clip.similarity(vision, image, captions))
+    const seen = engine.vlm.imageTokens(vision, decoder, image)
+    compare("vlm answer", tokens, engine.vlm.answer(decoder, seen, question))
+    const {scores} = engine.vlm.forward(decoder, seen, tokens)
+    compare("vlm scores", want.scores, scores.at(-1))
 }
 process.exit(failed ? 1 : 0)
