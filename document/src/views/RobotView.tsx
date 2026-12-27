@@ -89,7 +89,7 @@ const build = (stage: Stage) => {
         const [shoulder, elbow] = reach(at)
         upper.rotation.y = -shoulder
         fore.rotation.y = -elbow
-        // 집게는 팔의 회전과 상관없이 탁자 축에 맞춘다.
+        // gripper는 팔의 회전과 상관없이 탁자 축에 맞춘다.
         wrist.rotation.y = shoulder + elbow
         const spread = world.closed ? (world.held === null ? 0.12 : 0.6) : 1.5
         fingers.forEach((f, i) => f.position.set((i ? 1 : -1) * spread, -(ARM - TOP - HEIGHT * 0.5), 0))

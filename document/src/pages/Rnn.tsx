@@ -14,9 +14,9 @@ const Rnn = () => {
                 time step (Elman, 1990). This page formulates the RNN as a character-level language model, derives the gradient through time,
                 and measures the vanishing gradient on a model with 83,234 parameters trained on the TinyStories corpus (Eldan &amp; Li, 2023).
             </p>} ko={<p>
-                RNN(recurrent neural network)은 모든 time step에서 같은 전이 함수로 hidden state를 갱신하며 sequence를 처리하는 신경망이다
-                (Elman, 1990). 이 페이지에서는 RNN을 글자 단위 language model로 정식화하고, 시간에 따른 기울기를 유도한 뒤, TinyStories
-                말뭉치(Eldan &amp; Li, 2023)로 학습한 파라미터 83,234개의 모델에서 vanishing gradient를 측정한다.
+                RNN(recurrent neural network)은 모든 time step에서 같은 transition function으로 hidden state를 갱신하며 sequence를
+                처리하는 신경망이다 (Elman, 1990). 이 페이지에서는 RNN을 글자 단위 language model로 정식화하고, 시간에 따른 gradient를 유도한 뒤,
+                TinyStories corpus(Eldan &amp; Li, 2023)로 학습한 파라미터 83,234개의 모델에서 vanishing gradient를 측정한다.
             </p>}/>
 
             <h2>{t("Formulation", "정식화")}</h2>
@@ -25,9 +25,9 @@ const Rnn = () => {
             <Equation x="h_t = \tanh(W x_t + U h_{t-1} + b), \qquad z_t = V h_t + c, \qquad h_0 = 0" terms={[
                 ["x_t", t("character at step t, a one-hot vector of length 34", "t번째 글자. 길이 34의 one-hot 벡터")],
                 ["h_t", t("hidden state at step t, of dimension 256", "step t의 hidden state. 256차원")],
-                ["W", t("input-to-hidden weights", "입력에서 hidden state로의 가중치")],
-                ["U", t("hidden-to-hidden weights", "hidden state 사이의 가중치")],
-                ["V", t("hidden-to-output weights", "hidden state에서 출력으로의 가중치")],
+                ["W", t("input-to-hidden weights", "입력에서 hidden state로의 weight")],
+                ["U", t("hidden-to-hidden weights", "hidden state 사이의 weight")],
+                ["V", t("hidden-to-output weights", "hidden state에서 출력으로의 weight")],
                 ["b, c", t("bias vectors", "bias 벡터")],
                 ["z_t", t("scores of the next character", "다음 글자의 score")],
             ]}/>
@@ -46,7 +46,7 @@ const Rnn = () => {
                 ["p_k", t("probability of character k", "글자 k의 확률")],
                 ["z_k", t("score of character k", "글자 k의 score")],
                 ["\\tau", t("temperature. As it tends to 0 the distribution concentrates on the highest score, and as it grows the distribution approaches uniform", "temperature. 0에 가까워지면 분포가 최대 score에 집중되고, 커지면 균등 분포에 가까워진다")],
-                ["j", t("summation index over the 34 characters", "글자 34개에 대한 합의 첨자")],
+                ["j", t("summation index over the 34 characters", "글자 34개에 대한 합의 index")],
             ]}/>
 
             <h2>{t("Vanishing and Exploding Gradients", "Vanishing gradient와 exploding gradient")}</h2>
@@ -54,15 +54,15 @@ const Rnn = () => {
                 Backpropagation through time applies the chain rule to the unrolled recurrence. The gradient of the loss at step{" "}
                 <M x="T"/> with respect to an earlier hidden state is
             </p>} ko={<p>
-                Backpropagation through time은 시간 방향으로 펼친 점화식에 연쇄 법칙을 적용한다. Step <M x="T"/>의 손실을 이전 hidden state로
+                Backpropagation through time은 시간 방향으로 펼친 점화식에 chain rule을 적용한다. Step <M x="T"/>의 loss를 이전 hidden state로
                 미분하면 다음과 같다.
             </p>}/>
             <Equation x="\frac{\partial L_T}{\partial h_t} = \left( \prod_{s=t+1}^{T} D_s U \right)^{\!\top} \frac{\partial L_T}{\partial h_T}, \qquad D_s = \operatorname{diag}(1 - h_s^2)" terms={[
-                ["L_T", t("loss at step T", "step T의 손실")],
+                ["L_T", t("loss at step T", "step T의 loss")],
                 ["h_t", t("hidden state at step t < T", "step t < T의 hidden state")],
                 ["\\prod", t("ordered matrix product, later steps on the left", "순서가 있는 행렬곱. 나중 step이 왼쪽에 온다")],
                 ["D_s", t("diagonal Jacobian of tanh, with entries in (0, 1]", "tanh의 대각 Jacobian. 원소는 (0, 1]에 속한다")],
-                ["U", t("hidden-to-hidden weights", "hidden state 사이의 가중치")],
+                ["U", t("hidden-to-hidden weights", "hidden state 사이의 weight")],
             ]}/>
             <T en={<p>
                 Let <M x="\sigma"/> denote the largest singular value of <M x="U"/>. Since <M x="\lVert D_s \rVert \le 1"/>, submultiplicativity
@@ -73,39 +73,36 @@ const Rnn = () => {
             </p>}/>
             <Equation x="\left\lVert \frac{\partial L_T}{\partial h_t} \right\rVert \le \sigma^{\,T-t} \left\lVert \frac{\partial L_T}{\partial h_T} \right\rVert" terms={[
                 ["\\sigma", t("largest singular value of U", "U의 최대 singular value")],
-                ["T - t", t("distance between the state and the loss, in steps", "hidden state와 손실 사이의 거리(step 수)")],
+                ["T - t", t("distance between the state and the loss, in steps", "hidden state와 loss 사이의 거리(step 수)")],
                 ["\\lVert \\cdot \\rVert", t("Euclidean norm", "Euclidean norm")],
-                ["L_T,\\, h_t", t("loss at step T and hidden state at step t", "step T의 손실과 step t의 hidden state")],
+                ["L_T,\\, h_t", t("loss at step T and hidden state at step t", "step T의 loss와 step t의 hidden state")],
             ]}/>
             <T en={<p>
-                If <M x="\sigma < 1"/>, the gradient decays at least exponentially in <M x="T - t"/>. The condition is sufficient but not
-                necessary, since the factors <M x="D_s"/> also contract. If <M x="\sigma > 1"/>, the bound permits exponential growth, so{" "}
-                <M x="\sigma > 1"/> is necessary for exploding gradients (Pascanu et al., 2013). Clipping the gradient norm controls the
-                explosion, but it cannot recover information lost to vanishing gradients.
+                If <M x="\sigma < 1"/>, the gradient decays at least exponentially in <M x="T - t"/>. The condition is sufficient but not necessary, since the factors <M x="D_s"/> also contract. If <M x="\sigma > 1"/>, the bound permits exponential growth, so{" "}
+                <M x="\sigma > 1"/> is necessary for exploding gradients (Pascanu et al., 2013). Clipping the gradient norm controls exploding gradients, but it cannot recover information lost to vanishing gradients.
             </p>} ko={<p>
-                <M x="\sigma < 1"/>이면 기울기는 <M x="T - t"/>에 대해 지수적으로 또는 그보다 빠르게 감소한다. <M x="D_s"/>도 기울기를 줄이므로
-                이 조건은 충분조건이며 필요조건은 아니다. <M x="\sigma > 1"/>이면 상한이 지수적 증가를 허용한다. 즉{" "}
-                <M x="\sigma > 1"/>은 exploding gradient의 필요조건이다(Pascanu et al., 2013). Gradient norm clipping은 폭발을 제어하지만
-                vanishing gradient로 소실된 정보를 복원하지는 못한다.
+                <M x="\sigma < 1"/>이면 gradient는 <M x="T - t"/>에 대해 지수적으로 또는 그보다 빠르게 감소한다. <M x="D_s"/>도 gradient를 줄이므로 이 조건은 충분조건이며 필요조건은 아니다. <M x="\sigma > 1"/>이면 상한이 지수적 증가를 허용한다. 즉{" "}
+                <M x="\sigma > 1"/>은 exploding gradient의 필요조건이다(Pascanu et al., 2013). Gradient norm clipping은 exploding gradient를 막지만 vanishing gradient로 잃은 정보를 복원하지는 못한다.
             </p>}/>
 
             <h2>Demo</h2>
             <T en={<p>
-                Figure 1 shows the layers of the network at one time step. The influence of step <M x="t"/> is the norm{" "}
-                <M x="\lVert \partial \log p / \partial h_t \rVert"/>, where <M x="p"/> is the probability of the most likely next character,
-                divided by its value at the last step.
+                Figure 1 shows the layers of the network at one time step. The normalised gradient norm at step <M x="t"/> is{" "}
+                <M x="\lVert \partial \log p / \partial h_t \rVert"/>, where <M x="p"/> is the probability of the most likely next
+                character, divided by its value at the last step.
             </p>} ko={<p>
-                그림 1은 한 time step에서의 layer 구조이다. Step <M x="t"/>의 influence는{" "}
+                그림 1은 한 time step에서의 layer 구조이다. Step <M x="t"/>의 normalized gradient norm은{" "}
                 <M x="\lVert \partial \log p / \partial h_t \rVert"/>를 마지막 step의 값으로 나눈 것으로 정의한다. 여기서 <M x="p"/>는 확률이
                 가장 높은 다음 글자의 확률이다.
             </p>}/>
             <SequenceLab kind="rnn"/>
             <T en={<p>
-                Over 100 random windows of 100 characters from held-out text, with the actual next character as the target, the median influence
-                at distances 10, 20 and 40 was 0.12, 0.021 and 0.0005. The loss on held-out text was 0.989 nats per character.
+                Over 100 random windows of 100 characters from held-out text, with the actual next character as the target, the
+                median normalised gradient norm at distances 10, 20 and 40 was 0.12, 0.021 and 0.0005. The loss on held-out text was
+                0.989 nats per character.
             </p>} ko={<p>
-                학습에 사용하지 않은 글에서 길이 100의 구간 100개를 무작위로 추출하고 실제 다음 글자를 대상으로 측정한 결과, influence의
-                중앙값은 거리 10, 20, 40에서 각각 0.12, 0.021, 0.0005였다. 같은 글에서의 손실은 글자당 0.989 nat이다.
+                학습에 사용하지 않은 글에서 길이 100의 구간 100개를 무작위로 추출하고 실제 다음 글자를 target으로 측정한 결과, normalized gradient norm의 중앙값은 거리
+                10, 20, 40에서 각각 0.12, 0.021, 0.0005였다. 같은 글에서의 loss는 글자당 0.989 nat이다.
             </p>}/>
 
             <h2>{t("Computational Cost", "계산 비용")}</h2>

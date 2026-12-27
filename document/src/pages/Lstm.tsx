@@ -16,8 +16,8 @@ const Lstm = () => {
                 dimension trained on the same corpus.
             </p>} ko={<p>
                 LSTM(Long Short-Term Memory)은 덧셈으로 갱신되는 cell state와 곱셈 gate를 도입하여 vanishing gradient를 완화하는 recurrent
-                구조이다(Hochreiter &amp; Schmidhuber, 1997). 이 페이지에서는 forget gate를 포함한 형태(Gers et al., 2000)를 정식화하고,
-                cell state를 따라 전파되는 기울기를 분석한 뒤, 같은 말뭉치로 학습한 같은 차원의 RNN과 비교한다.
+                구조이다(Hochreiter &amp; Schmidhuber, 1997). 이 페이지에서는 forget gate를 포함한 형태(Gers et al., 2000)를 정식화하고, cell
+                state를 따라 전파되는 gradient를 분석한 뒤, 같은 corpus로 학습한 같은 차원의 RNN과 비교한다.
             </p>}/>
 
             <h2>{t("Formulation", "정식화")}</h2>
@@ -33,22 +33,22 @@ const Lstm = () => {
                 ["h_t", t("hidden state at step t", "step t의 hidden state")],
                 ["c_t", t("new term: cell state at step t", "새로 추가된 항. step t의 cell state")],
                 ["f_t", t("new term: forget gate, the fraction of the previous cell state that is retained", "새로 추가된 항. forget gate. 이전 cell state를 유지하는 비율")],
-                ["i_t", t("new term: input gate, the fraction of the candidate that is written", "새로 추가된 항. input gate. 후보 값을 기록하는 비율")],
+                ["i_t", t("new term: input gate, the fraction of the candidate that is written", "새로 추가된 항. input gate. candidate를 cell state에 더하는 비율")],
                 ["o_t", t("new term: output gate, the fraction of the cell state that is exposed", "새로 추가된 항. output gate. cell state를 출력하는 비율")],
-                ["g_t", t("candidate values", "후보 값")],
-                ["W_*, U_*, b_*", t("separate weights and biases for f, i, o and g", "f, i, o, g 각각의 가중치와 bias")],
+                ["g_t", t("candidate values", "candidate")],
+                ["W_*, U_*, b_*", t("separate weights and biases for f, i, o and g", "f, i, o, g 각각의 weight와 bias")],
                 ["\\sigma", t("logistic sigmoid", "logistic sigmoid 함수")],
-                ["\\odot", t("element-wise product", "원소별 곱")],
+                ["\\odot", t("element-wise product", "element-wise product")],
             ]}/>
             <T en={<p>
                 When <M x="f_t = 1"/> and <M x="i_t = 0"/> for some component, that component of the cell state is preserved exactly. In an RNN the
                 state is transformed by <M x="U"/> and tanh at every step, and no comparable identity mapping is available through a gate.
             </p>} ko={<p>
                 어떤 성분에서 <M x="f_t = 1"/>이고 <M x="i_t = 0"/>이면 cell state의 해당 성분은 정확히 보존된다. RNN의 상태는 매 step{" "}
-                <M x="U"/>와 tanh로 변환되며, gate로 항등 사상을 선택하는 수단이 없다.
+                <M x="U"/>와 tanh로 변환되며, gate를 통해 identity mapping이 되는 경우가 없다.
             </p>}/>
 
-            <h2>{t("Gradient Along the Cell State", "Cell state를 따르는 기울기")}</h2>
+            <h2>{t("Gradient Along the Cell State", "Cell state를 따르는 gradient")}</h2>
             <T en={<p>
                 Consider only the path through the cell state and treat the gates as constants. Since the update is additive,{" "}
                 <M x="\partial c_s / \partial c_{s-1} = \operatorname{diag}(f_s)"/>, and therefore
@@ -67,33 +67,32 @@ const Lstm = () => {
                 vanishing gradient is mitigated and not eliminated. The complete gradient also includes the paths through the gates and the
                 hidden state, and the measurements below include all of them.
             </p>} ko={<p>
-                이 식에는 <M x="U"/>의 반복 곱이 없다. Forget gate가 1에 가깝게 유지되는 성분은 기울기를 거의 감쇠 없이 전달하며, gate의 값은
-                학습으로 정해진다. <M x="f_s < 1"/>이므로 곱은 여전히 감소한다. 따라서 vanishing gradient는 완화될 뿐 제거되지는 않는다. 전체
-                기울기에는 gate와 hidden state를 통과하는 경로도 포함되며, 아래의 측정값은 모든 경로를 포함한다.
+                이 식에는 <M x="U"/>의 반복 곱이 없다. Forget gate가 1에 가깝게 유지되는 성분은 gradient를 거의 감쇠 없이 전달하며, gate의 값은 학습으로
+                정해진다. <M x="f_s < 1"/>이므로 곱은 여전히 감소한다. 따라서 vanishing gradient는 완화될 뿐 제거되지는 않는다. 전체 gradient에는 gate와 hidden state를 통과하는 경로도 포함되며, 아래의 측정값은 모든 경로를 포함한다.
             </p>}/>
 
             <h2>Demo</h2>
             <T en={<p>
-                Figure 1 shows the layers of the network at one time step. The chart compares the
-                influence of earlier states in the two models. The influence is defined as on the RNN page, with <M x="c_t"/> in place of{" "}
+                Figure 1 shows the layers of the network at one time step. The chart compares the normalised gradient norm at earlier
+                states in the two models. It is defined as on the RNN page, with <M x="c_t"/> in place of{" "}
                 <M x="h_t"/> for the LSTM.
             </p>} ko={<p>
-                그림 1은 한 time step에서의 layer 구조이다. 그래프는 두 모델에서 이전 상태의 influence를 비교한다.
-                Influence의 정의는 RNN 페이지와 같으며, LSTM에서는 <M x="h_t"/> 대신 <M x="c_t"/>를 사용한다.
+                그림 1은 한 time step에서의 layer 구조이다. 그래프는 두 모델에서 이전 상태에 대한 normalized gradient norm을 비교한다. 정의는 RNN 페이지와
+                같으며, LSTM에서는 <M x="h_t"/> 대신 <M x="c_t"/>를 사용한다.
             </p>}/>
             <SequenceLab kind="lstm"/>
 
             <h2>{t("Comparison with the RNN", "RNN과의 비교")}</h2>
             <T en={<p>
-                Both models have hidden dimension 256 and were trained for 6,000 steps on the same data with the same optimiser settings. Table 1
-                reports the median influence over 100 random windows of 100 characters from held-out text, with the actual next character as the
-                target.
+                Both models have hidden dimension 256 and were trained for 6,000 steps on the same data with the same optimiser
+                settings. Table 1 reports the median normalised gradient norm over 100 random windows of 100 characters from held-out
+                text, with the actual next character as the target.
             </p>} ko={<p>
-                두 모델의 hidden dimension은 256으로 같고, 같은 데이터와 같은 optimizer 설정으로 6,000 step 학습했다. 표 1은 학습에 사용하지 않은
-                글에서 무작위로 추출한 길이 100의 구간 100개에 대해, 실제 다음 글자를 대상으로 측정한 influence의 중앙값이다.
+                두 모델의 hidden dimension은 256으로 같고, 같은 데이터와 같은 optimizer 설정으로 6,000 step 학습했다. 표 1은 학습에 사용하지 않은 글에서 무작위로
+                추출한 길이 100의 구간 100개에 대해, 실제 다음 글자를 target으로 측정한 normalized gradient norm의 중앙값이다.
             </p>}/>
             <table>
-                <caption>{t("Table 1. Median influence by distance", "표 1. 거리에 따른 influence의 중앙값")}</caption>
+                <caption>{t("Table 1. Median normalised gradient norm by distance", "표 1. 거리에 따른 normalized gradient norm의 중앙값")}</caption>
                 <thead><tr><th>{t("distance (characters)", "거리(글자 수)")}</th><th>5</th><th>10</th><th>20</th><th>40</th><th>80</th></tr></thead>
                 <tbody>
                     <tr><th>RNN</th><td>0.34</td><td>0.12</td><td>0.021</td><td>0.0005</td><td>&lt; 0.0001</td></tr>
@@ -105,12 +104,12 @@ const Lstm = () => {
                 not for model size. The LSTM has 306,722 parameters and the RNN 83,234, so the difference in loss cannot be attributed to the
                 gating mechanism alone. Each model was trained with a single random seed.
             </p>} ko={<p>
-                학습에 사용하지 않은 글에서의 손실은 글자당 LSTM이 0.845 nat, RNN이 0.989 nat이다. 이 비교는 hidden dimension을 통제한 것이며
-                모델 크기를 통제한 것은 아니다. 파라미터 수는 LSTM이 306,722개, RNN이 83,234개이므로 손실의 차이를 gate 구조만의 효과로 해석할
-                수 없다. 각 모델은 하나의 random seed로 학습했다.
+                학습에 사용하지 않은 글에서의 loss는 글자당 LSTM이 0.845 nat, RNN이 0.989 nat이다. 이 비교는 hidden dimension을 통제한 것이며 모델 크기를
+                통제한 것은 아니다. 파라미터 수는 LSTM이 306,722개, RNN이 83,234개이므로 loss의 차이를 gating mechanism만의 효과로 해석할 수 없다. 각 모델은
+                하나의 random seed로 학습했다.
             </p>}/>
 
-            <h2>{t("Variants and Initialisation", "변형과 초기화")}</h2>
+            <h2>{t("Variants and Initialisation", "변형과 initialization")}</h2>
             <T en={<ul>
                 <li><strong>Forget gate.</strong> The original formulation had no forget gate. Gers et al. (2000) introduced it so that the cell
                     state can be reset when processing continual input.</li>
@@ -120,7 +119,7 @@ const Lstm = () => {
                     training. The model on this page uses the default initialisation of PyTorch and does not apply this technique.</li>
             </ul>} ko={<ul>
                 <li><strong>Forget gate.</strong> 최초의 정식화에는 forget gate가 없었다. Gers et al.(2000)은 연속된 입력을 처리하는 동안 cell
-                    state를 초기화할 수 있도록 forget gate를 도입했다.</li>
+                state를 reset할 수 있도록 forget gate를 도입했다.</li>
                 <li><strong>GRU.</strong> Gated recurrent unit(Cho et al., 2014)은 cell state와 hidden state를 통합하고 gate 두 개를 사용한다.
                     차원이 같을 때 recurrent layer의 파라미터 수는 LSTM의 4분의 3이다.</li>
                 <li><strong>Forget bias.</strong> <M x="b_f"/>를 1과 같은 양수로 초기화하면 학습 초기에 forget gate가 열린 상태로 유지된다. 이

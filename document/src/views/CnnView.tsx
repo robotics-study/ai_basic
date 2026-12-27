@@ -24,7 +24,7 @@ interface LayerSpec {
     across: number       // 한 줄에 놓는 map의 수
     maps: number
     source?: LayerName
-    kernel: number       // 이 층의 칸 하나가 앞 층에서 보는 창의 크기
+    kernel: number       // 이 layer의 칸 하나가 앞 layer에서 보는 창의 크기
 }
 
 const LAYERS: LayerSpec[] = [
@@ -37,7 +37,7 @@ const LAYERS: LayerSpec[] = [
 const specOf = (name: LayerName) => LAYERS.find((l) => l.name === name)!
 const GAP = 1.13
 
-// map의 가운데. 판은 x축을 바라보고 서 있고 x가 커지는 쪽이 깊은 층이다.
+// map의 가운데. 판은 x축을 바라보고 서 있고 x가 커지는 쪽이 깊은 layer이다.
 const centre = (l: LayerSpec, map: number): THREE.Vector3 => {
     const down = Math.ceil(l.maps / l.across)
     const col = map % l.across - (l.across - 1) / 2
@@ -107,7 +107,7 @@ const build = ({scene, redraw, onPick}: Stage) => {
                 const from = specOf(l.source)
                 const pooled = l.kernel === 2
                 const [r, c] = pooled ? [2 * row, 2 * col] : [row - 1, col - 1]
-                // pooling은 같은 번호의 map 하나만 보고, convolution은 앞 층의 모든 map을 본다.
+                // pooling은 같은 번호의 map 하나만 보고, convolution은 앞 layer의 모든 map을 본다.
                 const maps = pooled ? [map] : Array.from({length: from.maps}, (_, m) => m)
                 for (const m of maps) {
                     const patch = corners(from, m, r, c, l.kernel)

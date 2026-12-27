@@ -16,9 +16,9 @@ const Transformer = () => {
                 of the previous section and compared with it.
             </p>} ko={<p>
                 Transformer는 recurrence가 없는 sequence 모델로, 각 위치는 attention을 통해서만 정보를 교환한다(Vaswani et al., 2017). 이
-                페이지에서는 language model에 쓰이는 decoder-only 형태를 다룬다. 이 구조는 masked multi-head self-attention과 위치별
-                feed-forward network로 이루어지며, 각각에 residual connection과 layer normalization이 적용된다. 앞에서 다룬 LSTM과 같은 말뭉치로
-                학습하여 비교한다.
+                페이지에서는 language model에 쓰이는 decoder-only 형태를 다룬다. 이 구조는 masked multi-head self-attention과 position-wise
+                feed-forward network로 이루어지며, 각각에 residual connection과 layer normalization이 적용된다. 앞에서 다룬 LSTM과 같은
+                corpus로 학습하여 비교한다.
             </p>}/>
 
             <h2>{t("Input Representation", "입력 표현")}</h2>
@@ -56,7 +56,7 @@ const Transformer = () => {
                 ["W_q, W_k, W_v", t("learned projection matrices of the head", "head마다 학습되는 projection 행렬")],
                 ["d_h", t("dimension of a head, 24 on this page", "head의 차원. 이 페이지에서는 24")],
                 ["M", t("new term: causal mask", "새로 추가된 항. causal mask")],
-                ["A_{ij}", t("weight with which position i reads position j; each row sums to 1", "위치 i가 위치 j를 참조하는 weight. 각 행의 합은 1이다")],
+                ["A_{ij}", t("weight with which position i attends to position j; each row sums to 1", "위치 i가 위치 j를 참조하는 weight. 각 행의 합은 1이다")],
             ]}/>
             <T en={<p>
                 Because of the mask, the output at position <M x="i"/> depends only on the first <M x="i"/> tokens. One forward pass over a
@@ -97,12 +97,12 @@ const Transformer = () => {
                 ["X, X', X''", t("input of the block, after attention, and output", "block의 입력, attention 이후, 출력")],
                 ["\\operatorname{MHA}", t("multi-head attention", "multi-head attention")],
                 ["\\operatorname{FFN}", t("feed-forward network with 4d = 384 hidden units", "hidden unit이 4d = 384개인 feed-forward network")],
-                ["W_1, W_2, b_1, b_2", t("weights and biases of the feed-forward network", "feed-forward network의 가중치와 bias")],
+                ["W_1, W_2, b_1, b_2", t("weights and biases of the feed-forward network", "feed-forward network의 weight와 bias")],
                 ["\\operatorname{LN}", t("layer normalisation, applied to each position", "위치마다 적용되는 layer normalization")],
                 ["\\mu, \\sigma^2", t("mean and variance over the components of z", "z의 성분에 대한 평균과 분산")],
                 ["g, b", t("learned gain and bias", "학습되는 gain과 bias")],
                 ["\\epsilon", t("small constant, 10⁻⁵", "작은 상수. 10⁻⁵")],
-                ["\\odot", t("element-wise product", "원소별 곱")],
+                ["\\odot", t("element-wise product", "element-wise product")],
             ]}/>
             <T en={<ul>
                 <li><strong>Residual connection</strong> (He et al., 2015). The derivative of <M x="X'"/> with respect to <M x="X"/> contains the
@@ -113,10 +113,11 @@ const Transformer = () => {
                 <li><strong>Feed-forward network.</strong> Attention with fixed weights is linear in the values. The feed-forward network provides
                     a non-linear transformation of each position and contains about two thirds of the parameters of a block.</li>
             </ul>} ko={<ul>
-                <li><strong>Residual connection</strong>(He et al., 2015). <M x="X"/>에 대한 <M x="X'"/>의 미분에 항등행렬이 포함되므로, 기울기가
+                <li><strong>Residual connection</strong>(He et al., 2015). <M x="X"/>에 대한 <M x="X'"/>의 미분에 identity가 포함되므로, gradient가
                     모든 행렬 곱을 거치지 않고 첫 block에 도달한다.</li>
                 <li><strong>Layer normalization</strong>(Ba et al., 2016). 각 sublayer에 들어가는 입력의 크기를 일정하게 유지한다. 최초의
-                    transformer는 덧셈 이후에 정규화했다. 이 페이지처럼 sublayer 이전에 정규화하면 학습이 더 안정적이다(Xiong et al., 2020).</li>
+                    transformer는 덧셈 이후에 normalization을 적용했다. 이 페이지처럼 sublayer 이전에 normalization을 적용하면 학습이 더 안정적이다(Xiong
+                    et al., 2020).</li>
                 <li><strong>Feed-forward network.</strong> Weight가 고정되면 attention은 value에 대해 선형이다. Feed-forward network는 각 위치에
                     비선형 변환을 제공하며, block 파라미터의 약 3분의 2를 차지한다.</li>
             </ul>}/>
@@ -139,12 +140,11 @@ const Transformer = () => {
                 preceding <M x="k"/> characters.
             </p>} ko={<p>
                 두 모델 모두 같은 글에서 추출한 길이 160의 구간으로 6,000 step 학습했으며, batch size, optimizer, learning rate schedule이 같다.
-                파라미터 수는 transformer가 356,482개, LSTM이 306,722개이다. 학습에 사용하지 않은 글에서의 손실은 글자당 transformer가 0.821 nat,
-                LSTM이 0.845 nat이다. 표 1은 모델이 직전 <M x="k"/>글자만 읽을 수 있을 때, 학습에 사용하지 않은 글자 2,000개에서 측정한
-                손실이다.
+                파라미터 수는 transformer가 356,482개, LSTM이 306,722개이다. 학습에 사용하지 않은 글에서의 loss는 글자당 transformer가 0.821 nat,
+                LSTM이 0.845 nat이다. 표 1은 모델의 입력을 직전 <M x="k"/>글자로 제한했을 때, 학습에 사용하지 않은 글자 2,000개에서 측정한 loss이다.
             </p>}/>
             <table>
-                <caption>{t("Table 1. Loss (nats per character) by length of the available context", "표 1. 사용할 수 있는 문맥의 길이에 따른 손실(글자당 nat)")}</caption>
+                <caption>{t("Table 1. Loss (nats per character) by length of the available context", "표 1. 사용할 수 있는 context의 길이에 따른 loss(글자당 nat)")}</caption>
                 <thead><tr><th>k</th><th>5</th><th>10</th><th>20</th><th>40</th><th>80</th><th>160</th></tr></thead>
                 <tbody>
                     <tr><th>LSTM</th><td>1.164</td><td>0.907</td><td>0.825</td><td>0.785</td><td>0.777</td><td>0.774</td></tr>
@@ -157,10 +157,9 @@ const Transformer = () => {
                 loss because the average includes characters at the beginning of each window, where little context is available. The transformer
                 has 16% more parameters and each model was trained with one random seed, so small differences should not be over-interpreted.
             </p>} ko={<p>
-                모든 길이에서 transformer의 손실이 더 작다. 문맥이 40글자에서 80글자로 늘어날 때 transformer의 손실은 0.017, LSTM의 손실은 0.008
-                감소한다. 두 모델 모두 80글자를 넘는 문맥에서는 뚜렷한 이득이 없다. 표의 값이 평균 손실보다 작은 이유는, 평균에는 문맥이 거의
-                없는 구간 앞부분의 글자도 포함되기 때문이다. Transformer의 파라미터가 16% 더 많고 각 모델은 하나의 random seed로 학습했으므로,
-                작은 차이를 확대 해석해서는 안 된다.
+                모든 길이에서 transformer의 loss가 더 작다. Context가 40글자에서 80글자로 늘어날 때 transformer의 loss는 0.017, LSTM의 loss는
+                0.008 감소한다. 두 모델 모두 80글자를 넘는 context에서는 loss가 뚜렷하게 줄지 않는다. 표의 값이 평균 loss보다 작은 이유는, 평균에는 context가 거의 없는
+                구간 앞부분의 글자도 포함되기 때문이다. Transformer의 파라미터가 16% 더 많고 각 모델은 하나의 random seed로 학습했으므로, 작은 차이에 큰 의미를 둘 수 없다.
             </p>}/>
 
             <h2>{t("Computational Complexity", "계산 복잡도")}</h2>
@@ -176,19 +175,17 @@ const Transformer = () => {
                 Self-attention can be computed for all positions in parallel, and any two positions are connected directly. In exchange, the number
                 of scores grows quadratically with the length of the sequence.
             </p>} ko={<p>
-                Self-attention은 모든 위치를 병렬로 계산할 수 있고, 임의의 두 위치가 직접 연결된다. 그 대신 점수의 수는 sequence 길이의 제곱에
-                비례한다.
+                Self-attention은 모든 위치를 병렬로 계산할 수 있고, 임의의 두 위치가 직접 연결된다. 그 대신 score의 수는 sequence 길이의 제곱에 비례한다.
             </p>}/>
 
             <h2>{t("Limitations", "한계")}</h2>
             <T en={<p>
-                Learned position embeddings are defined only up to the training length, so this model cannot read more than 160 characters.
-                Attention is quadratic in length. A model with characters as tokens also needs many positions for a short text. Large language
-                models modify these components, and the next page discusses the changes.
+                Learned position embeddings are defined only up to the training length, so this model cannot process more than 160
+                characters. Attention is quadratic in length. A model with characters as tokens also needs many positions for a short
+                text. Large language models modify these components, and the next page discusses the changes.
             </p>} ko={<p>
-                학습되는 position embedding은 학습에 사용한 길이까지만 정의되므로, 이 모델은 160글자를 넘는 글을 읽을 수 없다. Attention의 계산량은
-                길이의 제곱에 비례한다. 또한 글자를 token으로 사용하면 짧은 글에도 많은 위치가 필요하다. LLM은 이러한 구성 요소를 수정하며, 다음
-                페이지에서 그 내용을 다룬다.
+                학습되는 position embedding은 학습에 사용한 길이까지만 정의되므로, 이 모델은 160글자를 넘는 글을 처리할 수 없다. Attention의 계산량은 길이의 제곱에
+                비례한다. 또한 글자를 token으로 사용하면 짧은 글에도 많은 위치가 필요하다. LLM은 이러한 구성 요소를 수정하며, 다음 페이지에서 그 내용을 다룬다.
             </p>}/>
 
             <h2>Implementation</h2>

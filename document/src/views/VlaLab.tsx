@@ -23,7 +23,7 @@ interface Run {
 
 const fresh = (scene: SceneObject[]): Run => ({world: place(scene, ...HOME), steps: 0, decision: null, jump: true})
 
-// 각 물체를 비어 있는 각 칸으로 옮기라는 지시.
+// 각 물체를 비어 있는 각 칸으로 옮기라는 instruction.
 export const instructions = (world: World): Goal[] => {
     const empty = CELLS.map((_, c) => c).filter((c) => !world.things.some((t) => Math.floor(t.y / 16) * 2 + Math.floor(t.x / 16) === c))
     return world.things.flatMap((_, i) => empty.map((c) => makeGoal(world, i, c)))
@@ -121,16 +121,16 @@ const Loaded = ({w}: {w: Weights}) => {
                 <span role="status">{t(`step ${run.steps}`, `step ${run.steps}`)}{finished ? t(" · done", " · 완료") : run.steps >= LIMIT ? t(` · not done within ${LIMIT} steps`, ` · ${LIMIT} step 안에 끝내지 못함`) : ""}</span>
             </div>
             <p className="hint">{t(
-                "Figure 2. The model controls a SCARA arm over the table. It sees only the 32×32 camera image, in which the gripper is a white outline when open and a white square when closed. Each step it decodes three tokens: the move along x, the move along y, and the gripper command. The rows of small numbers show the probability of each choice for the last step.",
-                "그림 2. 모델이 탁자 위의 SCARA 팔을 조종한다. 모델은 32×32 카메라 이미지만 보며, 이미지에서 집게는 열렸을 때 흰 테두리, 닫혔을 때 흰 사각형이다. 매 step 세 token을 decode한다. x 방향 이동, y 방향 이동, 집게 명령이다. 작은 숫자 줄은 마지막 step의 각 선택지 확률이다.")}</p>
+                "Figure 2. The model controls a SCARA arm over the table. Its only visual input is the 32×32 camera image, in which the gripper is a white outline when open and a white square when closed. Each step it decodes three tokens: the move along x, the move along y, and the gripper command. The rows of small numbers show the probability of each choice for the last step.",
+                "그림 2. 모델이 탁자 위의 SCARA 팔을 조종한다. 모델의 시각 입력은 32×32 카메라 이미지뿐이며, 이미지에서 gripper는 열렸을 때 흰 테두리, 닫혔을 때 흰 사각형이다. 매 step 세 token을 decode한다. x 방향 이동, y 방향 이동, gripper 명령이다. 작은 숫자 줄은 마지막 step의 각 token 확률이다.")}</p>
             {figure && <>
                 <div className="row">
                     {[0, 1, 2].map((i) => <button key={i} className={i === block ? "chip on" : "chip"} onClick={() => setBlock(i)}>block {i + 1}</button>)}
                 </div>
                 <VlmView data={figure} encoder="ViT (fine-tuned)"/>
                 <p className="hint">{t(
-                    "Figure 3. The same network as the vision-language model with action tokens added to its vocabulary. It shows the computation of the next x move for the current camera image: the position of ? reads the image tokens, coloured over the image by weight, and predicts the x token.",
-                    "그림 3. Vision-language model과 같은 network에 행동 token을 vocabulary로 추가한 것이다. 현재 카메라 이미지에서 다음 x 이동을 정하는 계산을 보여 준다. ? 위치가 image token을 읽고(그림 위의 색이 weight) x token을 예측한다.")}</p>
+                    "Figure 3. The same network as the vision-language model with action tokens added to its vocabulary. It shows the computation of the next x move for the current camera image: the position of ? attends to the image tokens, coloured over the image by weight, and predicts the x token.",
+                    "그림 3. Vision-language model과 같은 network의 vocabulary에 action token을 추가한 것이다. 현재 카메라 이미지에서 다음 x 이동을 정하는 계산을 보여 준다. ? 위치가 image token을 참조하여(그림 위의 색이 attention weight) x token을 예측한다.")}</p>
             </>}
         </>
     )

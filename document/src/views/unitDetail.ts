@@ -3,7 +3,7 @@ import {RnnStep} from "../engine/rnn"
 import {Weights} from "../engine/weights"
 import {Kind, Link, PlaneName, StepData, Unit} from "./LayerView"
 
-// LSTM의 가중치는 네 블록이 이 순서로 쌓여 있다.
+// LSTM의 weight는 네 블록이 이 순서로 쌓여 있다.
 const BLOCK: Partial<Record<PlaneName, number>> = {input: 0, forget: 1, candidate: 2, output: 3}
 const STRONGEST = 14
 

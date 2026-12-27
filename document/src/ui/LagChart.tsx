@@ -18,7 +18,7 @@ const LagChart = ({series}: {series: LagSeries[]}) => {
     const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * last))
     return (
         <figure className="chart">
-            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Influence against distance", "거리에 따른 influence")}>
+            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Normalised gradient norm against distance", "거리에 따른 normalized gradient norm")}>
                 {[0, -1, -2, -3, -4, -5].map((e) => (
                     <g key={e}>
                         <line x1={L} x2={W - 12} y1={y(10 ** e)} y2={y(10 ** e)} className="grid"/>
