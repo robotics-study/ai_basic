@@ -3,13 +3,13 @@ import {useTr} from "../i18n"
 export interface LagSeries {
     name: string
     color: string
-    values: number[]       // values[k]는 k글자 전 상태의 영향
+    values: number[]       // values[k]는 k글자 전 상태에 대한 gradient norm. values[0]으로 나눈 값
 }
 
 const [W, H, L, B] = [620, 230, 52, 34]
 const FLOOR = -5           // 10^-5보다 작은 값은 바닥에 그린다
 
-// 세로축이 로그인 꺾은선. 영향이 지수적으로 줄면 직선으로 보인다.
+// 세로축이 로그인 꺾은선. 값이 지수적으로 줄면 직선으로 보인다.
 const LagChart = ({series}: {series: LagSeries[]}) => {
     const t = useTr()
     const last = Math.max(...series.map((s) => s.values.length)) - 1
@@ -18,7 +18,7 @@ const LagChart = ({series}: {series: LagSeries[]}) => {
     const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * last))
     return (
         <figure className="chart">
-            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Influence against distance", "거리에 따른 influence")}>
+            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Gradient norm against distance, divided by its value at the last step", "거리에 따른 gradient norm. 마지막 step의 값으로 나눔")}>
                 {[0, -1, -2, -3, -4, -5].map((e) => (
                     <g key={e}>
                         <line x1={L} x2={W - 12} y1={y(10 ** e)} y2={y(10 ** e)} className="grid"/>

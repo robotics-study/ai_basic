@@ -16,12 +16,12 @@ const Attention = () => {
                 2014). This page formulates scaled dot-product attention, examines the alignment learned by a small sequence-to-sequence
                 model, and measures its effect on accuracy as the input grows longer.
             </p>} ko={<p>
-                Attention은 벡터의 집합에 대한 가중합으로 출력을 계산하며, 이때 weight는 현재의 query에 따라 정해진다. 기계 번역에서 encoder와
-                decoder 사이의 고정 길이 벡터를 없애기 위해 도입되었다(Bahdanau et al., 2014). 이 페이지에서는 scaled dot-product attention을
-                정식화하고, 작은 sequence-to-sequence 모델이 학습한 정렬을 살핀 뒤, 입력이 길어질 때 정확도에 미치는 영향을 측정한다.
+                Attention은 벡터의 집합에 대한 가중합으로 출력을 계산하며, 이때 weight는 현재의 query에 따라 정해진다. 기계 번역에서 encoder와 decoder 사이의
+                fixed-length vector를 없애기 위해 도입되었다(Bahdanau et al., 2014). 이 페이지에서는 scaled dot-product attention을 정식화하고,
+                작은 sequence-to-sequence 모델이 학습한 alignment를 분석한 뒤, 입력이 길어질 때 정확도에 미치는 영향을 측정한다.
             </p>}/>
 
-            <h2>{t("The Fixed-Length Bottleneck", "고정 길이 벡터의 병목")}</h2>
+            <h2>{t("The Fixed-Length Bottleneck", "Fixed-length vector의 bottleneck")}</h2>
             <T en={<p>
                 A sequence-to-sequence model consists of an encoder that reads the input <M x="x_1, \dots, x_n"/> and a decoder that generates the
                 output <M x="y_1, \dots, y_m"/>. Without attention, the decoder receives only the final encoder state (Sutskever et al., 2014):
@@ -34,7 +34,7 @@ const Attention = () => {
                 ["h_j", t("encoder state after word j", "단어 j까지 읽은 encoder state")],
                 ["n", t("number of input words", "입력 단어의 수")],
                 ["s_t", t("decoder state at output step t", "출력 step t의 decoder state")],
-                ["y_{t-1}", t("previously generated symbol", "직전에 생성한 기호")],
+                ["y_{t-1}", t("previously generated symbol", "직전에 생성한 symbol")],
             ]}/>
             <T en={<p>
                 The dimension of <M x="h_n"/> does not depend on <M x="n"/>, so all information about the input must be stored in a vector of
@@ -51,7 +51,7 @@ const Attention = () => {
                 weights:
             </p>} ko={<p>
                 Attention은 모든 encoder state를 유지한다. 출력 step마다 이전 decoder state를 query로, encoder state를 key와 value로 변환한다.
-                Query와 key의 내적이 관련성을 나타내고, softmax가 이 점수를 weight로 바꾼다.
+                Query와 key의 내적이 관련성을 나타내고, softmax가 이 score를 weight로 바꾼다.
             </p>}/>
             <Equation x="\begin{aligned} q_t &= W_q\, s_{t-1}, \quad k_j = W_k\, h_j, \quad v_j = W_v\, h_j \\ e_{t,j} &= \frac{q_t^{\top} k_j}{\sqrt{d}} \\ \alpha_{t,j} &= \frac{\exp e_{t,j}}{\sum_{i=1}^{n} \exp e_{t,i}} \\ c_t &= \sum_{j=1}^{n} \alpha_{t,j}\, v_j \end{aligned}" terms={[
                 ["s_{t-1}", t("previous decoder state", "이전 decoder state")],
@@ -61,7 +61,7 @@ const Attention = () => {
                 ["v_j", t("new term: value, the content that is passed on", "새로 추가된 항. value. 실제로 전달되는 내용")],
                 ["W_q, W_k, W_v", t("learned projection matrices", "학습되는 projection 행렬")],
                 ["d", t("dimension of queries and keys, 64 on this page", "query와 key의 차원. 이 페이지에서는 64")],
-                ["e_{t,j}", t("score of word j at step t", "step t에서 단어 j의 점수")],
+                ["e_{t,j}", t("score of word j at step t", "step t에서 단어 j의 score")],
                 ["\\alpha_{t,j}", t("attention weight; non-negative and summing to 1 over j", "attention weight. 0 이상이며 j에 대한 합이 1이다")],
                 ["c_t", t("context vector", "context 벡터")],
             ]}/>
@@ -69,8 +69,8 @@ const Attention = () => {
                 The context vector is an additional input to the decoder: <M x="s_t = \operatorname{LSTM}(s_{t-1}, [y_{t-1}; c_t])"/>. Every
                 encoder state is connected to every decoder step by a path of constant length, which also shortens the path of the gradient.
             </p>} ko={<p>
-                Context 벡터는 decoder의 추가 입력이 된다. 즉 <M x="s_t = \operatorname{LSTM}(s_{t-1}, [y_{t-1}; c_t])"/>이다. 모든 encoder
-                state가 모든 decoder step과 일정한 길이의 경로로 연결되므로 기울기가 지나는 경로도 짧아진다.
+                Context 벡터는 decoder의 추가 입력이 된다. 즉 <M x="s_t = \operatorname{LSTM}(s_{t-1}, [y_{t-1}; c_t])"/>이다. 모든
+                encoder state가 모든 decoder step과 일정한 길이의 경로로 연결되므로 gradient가 지나는 경로도 짧아진다.
             </p>}/>
 
             <h2>{t("The Scaling Factor", "Scaling factor의 역할")}</h2>
@@ -90,11 +90,11 @@ const Attention = () => {
                 Without scaling, the magnitude of the scores grows with <M x="d"/>. The softmax then approaches a one-hot vector, where its
                 gradient is close to zero (Vaswani et al., 2017).
             </p>} ko={<p>
-                Scaling이 없으면 점수의 크기가 <M x="d"/>와 함께 증가한다. 그러면 softmax의 출력이 one-hot 벡터에 가까워지고, 이 영역에서
-                softmax의 기울기는 0에 가깝다(Vaswani et al., 2017).
+                Scaling이 없으면 score의 크기가 <M x="d"/>와 함께 증가한다. 그러면 softmax의 출력이 one-hot 벡터에 가까워지고, 이 영역에서 softmax의
+                gradient는 0에 가깝다(Vaswani et al., 2017).
             </p>}/>
 
-            <h2>{t("Task", "과제")}</h2>
+            <h2>{t("Task", "Task")}</h2>
             <T en={<p>
                 The model translates a robot command into a sequence of actions, a reduced form of the SCAN task (Lake &amp; Baroni, 2017). The
                 words walk, back, left and right correspond to the actions F, B, L and R. The words twice and thrice repeat the preceding action.
@@ -102,10 +102,9 @@ const Attention = () => {
                 obtained so far. For example, “walk twice after left” yields L F F. Because of <em>after</em>, the order of the output differs
                 from the order of the input.
             </p>} ko={<p>
-                모델은 로봇 명령을 동작열로 번역한다. SCAN 과제(Lake &amp; Baroni, 2017)를 축소한 형태이다. 단어 walk, back, left, right는 각각
-                동작 F, B, L, R에 해당하고, twice와 thrice는 앞의 동작을 반복한다. 접속사 then은 뒤의 절을 끝에 덧붙이고, after는 뒤의 절을
-                지금까지 얻은 모든 동작의 앞에 놓는다. 예를 들어 “walk twice after left”의 답은 L F F이다. After가 있으면 출력의 순서가 입력의
-                순서와 달라진다.
+                모델은 로봇 명령을 action sequence로 번역한다. SCAN task(Lake &amp; Baroni, 2017)를 축소한 형태이다. 단어 walk, back, left,
+                right는 각각 action F, B, L, R에 해당하고, twice와 thrice는 앞의 action을 반복한다. 접속사 then은 뒤의 절을 끝에 덧붙이고, after는 뒤의
+                절을 지금까지 얻은 모든 action의 앞에 놓는다. 예를 들어 “walk twice after left”의 답은 L F F이다. After가 있으면 출력의 순서가 입력의 순서와 달라진다.
             </p>}/>
 
             <h2>Demo</h2>
@@ -113,7 +112,7 @@ const Attention = () => {
                 Figure 1 shows the computation at one output step, and Figure 2 the weights for the complete output. The route shows the
                 generated actions executed on a grid.
             </p>} ko={<p>
-                그림 1은 한 출력 step의 계산을, 그림 2는 전체 출력의 weight를 나타낸다. 경로 그림은 생성된 동작을 격자 위에서 실행한 결과이다.
+                그림 1은 한 출력 step의 계산을, 그림 2는 전체 출력의 weight를 나타낸다. 경로 그림은 생성된 action을 격자 위에서 실행한 결과이다.
             </p>}/>
             <CommandLab/>
 
@@ -123,12 +122,11 @@ const Attention = () => {
                 context vector, which is set to zero in the model without attention. Table 1 reports the proportion of 1,000 new random commands
                 per length for which the entire output is correct. Lengths of seven and eight clauses do not occur in training.
             </p>} ko={<p>
-                Hidden dimension이 64인 두 모델을 한 절에서 여섯 절 사이의 무작위 명령으로 4,000 step 학습했다. 두 모델의 차이는 context 벡터뿐이며,
-                attention이 없는 모델에서는 이 벡터를 0으로 둔다. 표 1은 길이마다 새로 만든 무작위 명령 1,000개 중 출력 전체가 정답과 일치한
-                비율이다. 일곱 절과 여덟 절은 학습에 나오지 않은 길이이다.
+                Hidden dimension이 64인 두 모델을 절이 1~6개인 무작위 명령으로 4,000 step 학습했다. 두 모델의 차이는 context 벡터뿐이며, attention이 없는
+                모델에서는 이 벡터를 0으로 둔다. 표 1은 길이마다 새로 만든 무작위 명령 1,000개 중 출력 전체가 정답과 일치한 비율이다. 일곱 절과 여덟 절은 학습에 나오지 않은 길이이다.
             </p>}/>
             <table>
-                <caption>{t("Table 1. Exact-match accuracy by number of clauses", "표 1. 절의 수에 따른 완전 일치 정확도")}</caption>
+                <caption>{t("Table 1. Exact-match accuracy by number of clauses", "표 1. 절의 수에 따른 exact-match accuracy")}</caption>
                 <thead><tr><th>{t("clauses", "절의 수")}</th>{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <th key={n}>{n}</th>)}</tr></thead>
                 <tbody>
                     <tr><th>{t("without attention", "attention 없음")}</th><td>1.000</td><td>1.000</td><td>0.998</td><td>0.967</td><td>0.833</td><td>0.613</td><td>0.278</td><td>0.087</td></tr>
@@ -141,9 +139,9 @@ const Attention = () => {
                 decreases. Attention removes the bottleneck but does not guarantee generalisation to longer inputs. Each model was trained with a
                 single random seed.
             </p>} ko={<p>
-                Attention이 없으면 학습 범위 안에서도 길이에 따라 정확도가 감소하며, 이는 고정 길이 병목에서 예상되는 결과이다. Attention이
-                있으면 여섯 절 이하의 명령을 모두 정확히 번역한다. 학습 범위를 벗어나면 두 모델 모두 정확도가 감소한다. Attention은 병목을
-                제거하지만 더 긴 입력에 대한 일반화를 보장하지는 않는다. 각 모델은 하나의 random seed로 학습했다.
+                Attention이 없으면 학습 범위 안에서도 길이에 따라 정확도가 감소하며, 이는 fixed-length bottleneck에서 예상되는 결과이다. Attention이 있으면 여섯 절
+                이하의 명령을 모두 정확히 번역한다. 학습 범위를 벗어나면 두 모델 모두 정확도가 감소한다. Attention은 bottleneck을 제거하지만 더 긴 입력에 대한 일반화를 보장하지는
+                않는다. 각 모델은 하나의 random seed로 학습했다.
             </p>}/>
 
             <h2>{t("Interpretation of the Weights", "Weight의 해석")}</h2>
@@ -153,8 +151,8 @@ const Attention = () => {
                 <M x="j"/> does not imply that only the word <M x="x_j"/> was used. In addition, a weight describes how much of a value enters the
                 sum and not the effect of the word on the output.
             </p>} ko={<p>
-                그림 2의 weight는 동작과 단어 사이의 정렬과 비슷한 형태를 보이지만, 학습에 정렬 정보를 제공하지는 않았다. 해석에는 두 가지
-                유의점이 있다. Encoder state <M x="h_j"/>는 <M x="j"/>까지의 모든 단어를 요약하므로, 위치 <M x="j"/>의 weight가 크다고 해서 단어{" "}
+                그림 2의 weight는 action과 단어 사이의 alignment와 비슷한 형태를 보이지만, 학습에 alignment 정보를 제공하지는 않았다. 해석에는 두 가지를 유의해야 한다.
+                Encoder state <M x="h_j"/>는 <M x="j"/>까지의 모든 단어를 요약하므로, 위치 <M x="j"/>의 weight가 크다고 해서 단어{" "}
                 <M x="x_j"/>만 사용했다고 볼 수 없다. 또한 weight는 value가 합에 들어가는 비율이며, 그 단어가 출력에 미치는 영향과 같지 않다.
             </p>}/>
 
@@ -167,11 +165,11 @@ const Attention = () => {
                 <li><strong>Cost.</strong> The number of scores is <M x="nm"/> for an input of length <M x="n"/> and an output of length{" "}
                     <M x="m"/>.</li>
             </ul>} ko={<ul>
-                <li><strong>Additive attention.</strong> Bahdanau et al.(2014)은 작은 feed-forward network로 점수를 계산했다. 내적(Luong et al.,
+                <li><strong>Additive attention.</strong> Bahdanau et al.(2014)은 작은 feed-forward network로 score를 계산했다. 내적(Luong et al.,
                     2015)은 행렬 곱셈만으로 계산되어 실제로 더 빠르다.</li>
                 <li><strong>Cross-attention과 self-attention.</strong> 이 페이지처럼 query와 key가 서로 다른 sequence에서 나오면
                     cross-attention이라 하고, 같은 sequence에서 나오면 self-attention이라 한다.</li>
-                <li><strong>계산량.</strong> 입력의 길이가 <M x="n"/>, 출력의 길이가 <M x="m"/>일 때 점수의 수는 <M x="nm"/>이다.</li>
+                <li><strong>계산량.</strong> 입력의 길이가 <M x="n"/>, 출력의 길이가 <M x="m"/>일 때 score의 수는 <M x="nm"/>이다.</li>
             </ul>}/>
 
             <h2>{t("Limitations", "한계")}</h2>

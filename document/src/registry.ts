@@ -46,7 +46,7 @@ export const PAGES: PageInfo[] = [
         topics: ["LSTM"], source: {python: "python/ai/sequence/lstm.py", typescript: "document/src/engine/lstm.ts"},
         blurb: {
             en: "Cell state and gating, the gradient along the cell state, and an empirical comparison with the RNN.",
-            ko: "Cell state와 gate의 정식화, cell state를 따르는 기울기의 분석, RNN과의 실험적 비교.",
+            ko: "Cell state와 gate의 정식화, cell state를 따르는 gradient의 분석, RNN과의 실험 비교.",
         },
     },
     {
@@ -55,7 +55,7 @@ export const PAGES: PageInfo[] = [
         source: {python: "python/ai/attention/seq2seq.py", typescript: "document/src/engine/seq2seq.ts"},
         blurb: {
             en: "The fixed-length bottleneck, scaled dot-product attention, and the alignment learned by a model that translates robot commands into actions.",
-            ko: "고정 길이 벡터의 병목, scaled dot-product attention, 로봇 명령을 동작열로 번역하는 모델이 학습한 정렬.",
+            ko: "Fixed-length vector의 bottleneck, scaled dot-product attention, 로봇 명령을 action sequence로 번역하는 모델이 학습한 alignment.",
         },
     },
     {
@@ -81,8 +81,8 @@ export const PAGES: PageInfo[] = [
         topics: ["ViT", "CLIP", "InfoNCE", "LLaVA", "Projector", "VQA"],
         source: {python: "python/ai/multimodal/vlm.py", typescript: "document/src/engine/vlm.ts"},
         blurb: {
-            en: "A Vision Transformer and CLIP trained on synthetic scenes, a test of binding, and a decoder that reads the frozen image tokens to describe scenes and answer questions.",
-            ko: "합성 장면으로 학습한 Vision Transformer와 CLIP, 결합 테스트, 고정된 image token을 읽고 장면을 설명하고 질문에 답하는 decoder.",
+            en: "A Vision Transformer and CLIP trained on synthetic scenes, a test of compositional understanding, and a decoder that reads the frozen image tokens to describe scenes and answer questions.",
+            ko: "합성 장면으로 학습한 Vision Transformer와 CLIP, compositional understanding 실험, frozen image token을 입력으로 받아 장면을 설명하고 질문에 답하는 decoder.",
         },
     },
     {
@@ -91,7 +91,7 @@ export const PAGES: PageInfo[] = [
         source: {python: "python/ai/action/vla.py", typescript: "document/src/engine/vla.ts"},
         blurb: {
             en: "The vision-language model with action tokens in its vocabulary, fine-tuned on demonstrations to drive a simulated arm, with a test of transfer to an instruction the robot data never contains.",
-            ko: "Vision-language model의 vocabulary에 행동 token을 추가하고 시연으로 fine-tuning하여 모의 로봇 팔을 조종한다. 로봇 데이터에 없는 지시로의 전이를 시험한다.",
+            ko: "Vision-language model의 vocabulary에 action token을 추가하고 demonstration으로 fine-tuning하여 시뮬레이션 로봇 팔을 제어한다. 로봇 데이터에 없는 instruction으로의 transfer를 시험한다.",
         },
     },
 ]

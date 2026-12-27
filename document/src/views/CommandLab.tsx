@@ -14,7 +14,7 @@ const list = (x: unknown): string[] => (Array.isArray(x) ? x.map(String) : [])
 
 const TURNS: Record<string, number> = {L: -1, R: 1}
 
-// 동작열을 격자 위에서 실행한 경로.
+// action sequence를 격자 위에서 실행한 경로.
 const Route = ({actions, upTo}: {actions: string[]; upTo: number}) => {
     const t = useTr()
     let [x, y, heading] = [0, 0, 0]
@@ -95,7 +95,7 @@ const Loaded = ({w}: {w: Weights}) => {
             </div>
             <p className="hint">{t(
                 "Figure 1. Cross-attention at the selected output step. The previous decoder state supplies the query, which is compared with every encoder state. The resulting weights form a weighted sum of the values, the context vector, from which the decoder computes its next state and the next action. Line width is proportional to the weight. Selecting an encoder state displays the computation of its weight.",
-                "그림 1. 선택한 출력 step의 cross-attention. 이전 decoder state에서 얻은 query를 모든 encoder state와 비교한다. 여기서 얻은 weight로 value의 가중합인 context 벡터를 만들고, decoder는 이로부터 다음 상태와 다음 동작을 계산한다. 선의 굵기는 weight에 비례한다. Encoder state를 선택하면 해당 weight의 계산식이 표시된다.")}</p>
+                "그림 1. 선택한 출력 step의 cross-attention. 이전 decoder state에서 얻은 query를 모든 encoder state와 비교한다. 여기서 얻은 weight로 value의 가중합인 context 벡터를 만들고, decoder는 이로부터 다음 상태와 다음 action을 계산한다. 선의 굵기는 weight에 비례한다. Encoder state를 선택하면 해당 weight의 계산식이 표시된다.")}</p>
             <div className="alignment" style={{gridTemplateColumns: `repeat(${words.length + 1}, max-content)`}}>
                 <span/>
                 {words.map((x, i) => <span key={i}>{x}</span>)}

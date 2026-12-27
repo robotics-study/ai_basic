@@ -18,7 +18,7 @@ const Grid = ({values, color}: {values: number[]; color: (v: number) => string})
 
 const window3 = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
-// conv 층의 칸 하나가 어떻게 계산됐는지 실제 숫자로 보여 준다.
+// conv layer의 칸 하나가 어떻게 계산됐는지 실제 숫자로 보여 준다.
 const Arithmetic = ({trace, unit, w}: {trace: CnnTrace; unit: Unit; w: Record<string, Tensor>}) => {
     const t = useTr()
     if (unit.layer !== "relu1" && unit.layer !== "relu2") {
@@ -34,7 +34,7 @@ const Arithmetic = ({trace, unit, w}: {trace: CnnTrace; unit: Unit; w: Record<st
         const k = window3.map((i) => kernel.data[(unit.map * source.maps + m) * 9 + i])
         return {m, patch, k, sum: patch.reduce((s, v, i) => s + v * k[i], 0)}
     })
-    // 앞 층의 map이 여럿이면 결과에 가장 크게 기여한 것을 펼쳐 보인다.
+    // 앞 layer의 map이 여럿이면 결과에 가장 크게 기여한 것을 펼쳐 보인다.
     const main = parts.reduce((a, b) => (Math.abs(b.sum) > Math.abs(a.sum) ? b : a))
     const rest = parts.reduce((s, p) => s + p.sum, 0) - main.sum
     const b = bias.data[unit.map]
@@ -61,7 +61,7 @@ const Arithmetic = ({trace, unit, w}: {trace: CnnTrace; unit: Unit; w: Record<st
     )
 }
 
-// 처음에는 첫 conv layer에서 가장 크게 반응한 칸을 고른다.
+// 처음에는 첫 conv layer에서 activation이 가장 큰 칸을 고른다.
 export const strongest = ({relu1: {data, size}}: CnnTrace): Unit => {
     const i = data.indexOf(Math.max(...data))
     return {layer: "relu1", map: Math.floor(i / size / size), row: Math.floor(i / size) % size, col: i % size}

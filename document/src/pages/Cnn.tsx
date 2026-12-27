@@ -42,10 +42,10 @@ const Cnn = () => {
             <Equation x="y_{o,r,c} = b_o + \sum_{i=1}^{C} \sum_{u=-1}^{1} \sum_{v=-1}^{1} w_{o,i,u,v}\; x_{i,\,r+u,\,c+v}" terms={[
                 ["y_{o,r,c}", t("output of kernel o at row r, column c", "o번 kernel의 r행 c열 출력")],
                 ["x_{i,r,c}", t("input map i at row r, column c, defined as 0 outside the image", "i번 입력 map의 r행 c열 값. 이미지 바깥에서는 0으로 정의한다")],
-                ["w_{o,i,u,v}", t("weight of kernel o for input map i at offset (u, v)", "o번 kernel이 i번 입력 map의 상대 위치 (u, v)에 적용하는 가중치")],
+                ["w_{o,i,u,v}", t("weight of kernel o for input map i at offset (u, v)", "o번 kernel이 i번 입력 map의 offset (u, v)에 적용하는 weight")],
                 ["b_o", t("bias of kernel o", "o번 kernel의 bias")],
                 ["C", t("number of input maps", "입력 map의 개수")],
-                ["u, v", t("row and column offsets within the kernel", "kernel 내부의 행, 열 상대 위치")],
+                ["u, v", t("row and column offsets within the kernel", "kernel 내부의 행, 열 offset")],
             ]}/>
             <T en={<>
                 <p>
@@ -65,7 +65,7 @@ const Cnn = () => {
                     표현력에 영향을 주지 않는다. Kernel 하나를 모든 위치에 적용한 출력을 feature map이라고 한다.
                 </p>
                 <p>
-                    가중치에는 위치를 나타내는 첨자가 없으므로 이 layer는 translation equivariant하다. 경계를 제외하면, 입력을{" "}
+                    Weight에는 위치를 나타내는 index가 없으므로 이 layer는 translation equivariant하다. 경계를 제외하면, 입력을{" "}
                     <M x="(a, b)"/>만큼 평행이동할 때 모든 feature map도 <M x="(a, b)"/>만큼 평행이동한다. 각 convolution 뒤에는{" "}
                     <M x="\operatorname{ReLU}(y) = \max(0, y)"/>를 적용한다. 선형 convolution 두 개의 합성은 다시 선형 convolution이므로
                     비선형 함수가 필요하다.
@@ -78,8 +78,8 @@ const Cnn = () => {
                 sensitivity of the output to small translations. The receptive field of a unit is the set of input pixels on which its value
                 depends. Its width satisfies the recurrence
             </p>} ko={<p>
-                Max pooling은 서로 겹치지 않는 2×2 블록을 각 블록의 최댓값으로 대체한다. 공간 해상도는 절반이 되고, 작은 평행이동에 대한
-                출력의 민감도가 낮아진다. 어떤 unit의 값이 의존하는 입력 픽셀의 집합을 receptive field라고 하며, 그 폭은 다음 점화식을 따른다.
+                Max pooling은 서로 겹치지 않는 2×2 블록을 각 블록의 최댓값으로 대체한다. 공간 해상도는 절반이 되고, 작은 평행이동에 대한 출력의 sensitivity가 낮아진다. 어떤
+                unit의 값이 의존하는 입력 픽셀의 집합을 receptive field라고 하며, 그 폭은 다음 점화식을 따른다.
             </p>}/>
             <Equation x="R_l = R_{l-1} + (k_l - 1)\, J_{l-1}, \qquad J_l = J_{l-1}\, s_l, \qquad R_0 = J_0 = 1" terms={[
                 ["R_l", t("width of the receptive field after layer l, in input pixels", "l번째 layer 이후 receptive field의 폭(입력 픽셀 단위)")],
@@ -101,10 +101,10 @@ const Cnn = () => {
             <Equation x="p_k = \frac{e^{z_k}}{\sum_j e^{z_j}}, \qquad L = -\log p_y, \qquad \frac{\partial L}{\partial z_k} = p_k - \mathbb{1}[k = y]" terms={[
                 ["z_k", t("score of class k", "class k의 score")],
                 ["p_k", t("predicted probability of class k", "class k의 예측 확률")],
-                ["j", t("summation index over the ten classes", "열 개의 class에 대한 합의 첨자")],
+                ["j", t("summation index over the ten classes", "열 개의 class에 대한 합의 index")],
                 ["y", t("correct class", "정답 class")],
-                ["L", t("loss", "손실")],
-                ["\\mathbb{1}[k = y]", t("indicator, 1 if k = y and 0 otherwise", "지시함수. k = y이면 1, 그렇지 않으면 0")],
+                ["L", t("loss", "loss")],
+                ["\\mathbb{1}[k = y]", t("indicator, 1 if k = y and 0 otherwise", "indicator function. k = y이면 1, 그렇지 않으면 0")],
             ]}/>
             <T en={<p>
                 Because a kernel weight is applied at every position, its gradient is the sum of the gradients over positions. Max pooling
@@ -112,9 +112,9 @@ const Cnn = () => {
                 of 64, and a learning rate decreasing linearly from <M x="2 \times 10^{-3}"/> to 0. Each batch was translated by up to two
                 pixels in each direction as data augmentation.
             </p>} ko={<p>
-                Kernel의 가중치는 모든 위치에 적용되므로, 그 기울기는 위치별 기울기의 합이다. Max pooling은 각 블록의 최대 원소에만 기울기를
-                전파한다. 학습에는 Adam을 사용했으며 4 epoch, batch size 64, learning rate는 <M x="2 \times 10^{-3}"/>에서 0까지 선형으로
-                감소시켰다. Data augmentation으로 각 batch를 가로와 세로로 최대 두 픽셀 평행이동했다.
+                Kernel의 weight는 모든 위치에 적용되므로, 그 gradient는 위치별 gradient의 합이다. Max pooling은 각 블록의 최대 원소에만 gradient를 전파한다.
+                학습에는 Adam을 사용했으며 4 epoch, batch size 64, learning rate는 <M x="2 \times 10^{-3}"/>에서 0까지 선형으로 감소시켰다.
+                Data augmentation으로 각 batch를 가로와 세로로 최대 두 픽셀 평행이동했다.
             </p>}/>
 
             <h2>Demo</h2>

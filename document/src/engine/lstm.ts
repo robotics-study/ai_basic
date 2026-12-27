@@ -42,8 +42,8 @@ export const run = (w: Weights, tokens: number[], known: LstmStep[] = []): LstmS
     return steps
 }
 
-// The norm of d log p(target) / d c_t for every step t.
-export const influence = (w: Weights, steps: LstmStep[], target: number): number[] => {
+// Norm of the gradient of -log p(target) with respect to the cell state c_t at every step t.
+export const gradientNorms = (w: Weights, steps: LstmStep[], target: number): number[] => {
     const n = steps[0].h.length
     let dh = lossGradient(w, steps[steps.length - 1].scores, target)
     let dc: Float64Array = new Float64Array(n)

@@ -32,7 +32,7 @@ for (const kind of ["rnn", "lstm"]) {
     const w = weights(`story_${kind}`)
     const steps = engine[kind].run(w, [...golden[kind].text].map((c) => w.about.alphabet.indexOf(c)))
     compare(`${kind} scores`, golden[kind].scores, steps[steps.length - 1].scores)
-    compare(`${kind} influence`, golden[kind].influence, engine[kind].influence(w, steps, 1))
+    compare(`${kind} gradient norms`, golden[kind].gradientNorms, engine[kind].gradientNorms(w, steps, 1))
 }
 {
     const {text, ...want} = golden.transformer

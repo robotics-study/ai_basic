@@ -28,12 +28,12 @@ const Loaded = ({kind, models}: {kind: Kind; models: Record<Kind, Weights>}) => 
     const gated = usePrefix(tokens, (x, known: lstm.LstmStep[]) => lstm.run(models.lstm, x, known))
     const scores = (kind === "rnn" ? plain : gated)[tokens.length - 1].scores
 
-    // 두 모델 모두 자기가 가장 유력하게 본 글자에 대한 영향을 잰다.
+    // 두 모델 모두 자기가 가장 유력하게 본 글자에 대한 gradient norm을 잰다.
     const reach = useMemo(() => {
         const favourite = (s: Float64Array) => s.indexOf(Math.max(...s))
         return {
-            rnn: relative(rnn.influence(models.rnn, plain, favourite(plain[plain.length - 1].scores))),
-            lstm: relative(lstm.influence(models.lstm, gated, favourite(gated[gated.length - 1].scores))),
+            rnn: relative(rnn.gradientNorms(models.rnn, plain, favourite(plain[plain.length - 1].scores))),
+            lstm: relative(lstm.gradientNorms(models.lstm, gated, favourite(gated[gated.length - 1].scores))),
         }
     }, [models, plain, gated])
 
@@ -57,10 +57,14 @@ const Loaded = ({kind, models}: {kind: Kind; models: Record<Kind, Weights>}) => 
             <p className="hint">{kind === "rnn" ? t(
                 "Figure 1. Layers of the RNN at the selected step. The input layer consists of the one-hot character x(t) and the previous hidden state h(t-1). Each plane shows all 256 components; cyan is positive and red is negative. Selecting a unit displays its computation and the 14 components of h(t-1) that contribute most.",
                 "그림 1. 선택한 step에서 RNN의 layer. 입력 layer는 글자의 one-hot 벡터 x(t)와 이전 hidden state h(t-1)로 이루어진다. 각 판은 256개 성분 전체이며, 하늘색은 양수, 빨간색은 음수이다. Unit을 선택하면 계산식과, h(t-1)에서 기여가 가장 큰 14개 성분이 표시된다.") : t(
-                "Figure 1. Layers of the LSTM at the selected step. The gate layer is computed from x(t) and h(t-1); gates range from dark (0) to yellow (1). The cell c(t) combines c(t-1), the forget and input gates and the candidate, component by component. The hidden state h(t) is the cell filtered by the output gate. Selecting a unit displays its computation and its inputs.",
-                "그림 1. 선택한 step에서 LSTM의 layer. Gate layer는 x(t)와 h(t-1)로 계산되며, gate는 0에서 어둡고 1에서 노랗다. Cell c(t)는 c(t-1), forget gate, input gate, candidate를 성분별로 결합한 것이다. Hidden state h(t)는 cell에 output gate를 적용한 것이다. Unit을 선택하면 계산식과 그 입력이 표시된다.")}</p>
+                "Figure 1. Layers of the LSTM at the selected step. The gate layer is computed from x(t) and h(t-1); gates range from dark (0) to yellow (1). The cell c(t) combines c(t-1), the forget and input gates and the candidate, component by component. The hidden state h(t) is tanh of the cell multiplied by the output gate. Selecting a unit displays its computation and its inputs.",
+                "그림 1. 선택한 step에서 LSTM의 layer. Gate layer는 x(t)와 h(t-1)로 계산되며, gate는 0에서 어둡고 1에서 노랗다. Cell c(t)는 c(t-1), forget gate, input gate, candidate를 성분별로 결합한 것이다. Hidden state h(t)는 cell의 tanh에 output gate를 곱한 것이다. Unit을 선택하면 계산식과 입력 unit이 표시된다.")}</p>
             <Writer writer={writer} scores={scores}>
-                <p className="hint">{t("Influence of earlier states", "이전 상태의 influence")}</p>
+                <p className="hint">{kind === "rnn" ? t(
+                    "Norm of the gradient of the loss with respect to h(t), divided by its value at the last step",
+                    "Loss의 h(t)에 대한 gradient의 norm을 마지막 step의 값으로 나눈 것") : t(
+                    "Norm of the gradient of the loss with respect to h(t) (RNN) and c(t) (LSTM), divided by its value at the last step",
+                    "Loss의 h(t)(RNN), c(t)(LSTM)에 대한 gradient의 norm을 마지막 step의 값으로 나눈 것")}</p>
                 <LagChart series={(kind === "rnn" ? ["rnn"] as const : ["rnn", "lstm"] as const).map((k) => ({
                     name: k.toUpperCase(), color: k === "rnn" ? "#f43f5e" : "#0ea5c6", values: [...reach[k]].reverse(),
                 }))}/>

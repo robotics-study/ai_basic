@@ -24,11 +24,12 @@ def step(params: Params, token: int, h: Array) -> tuple[Array, Array]:
     return params["V"] @ h + params["c"], h
 
 
-def influence(params: Params, tokens: list[int], target: int) -> list[float]:
-    """How strongly each earlier hidden state still affects the prediction of `target`.
+def gradient_norms(params: Params, tokens: list[int], target: int) -> list[float]:
+    """Norm of the gradient of the loss with respect to the hidden state at every time step.
 
-    Entry t is the norm of d log p(target) / d h_t. Going back one step multiplies the gradient
-    by the same matrix U and by tanh' <= 1, so it usually shrinks geometrically.
+    The loss is -log p(target) at the last step, and entry t is the norm of dL / d h_t.
+    Going back one step multiplies the gradient by the same matrix U and by tanh' <= 1, so it
+    usually shrinks geometrically.
     """
     h, states = start(params), []
     scores: Array = np.zeros(len(params["c"]))

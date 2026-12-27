@@ -119,7 +119,7 @@ const Loaded = ({w}: {w: Weights}) => {
             </div>
             <LlmView data={data} head={head} source={source} onPick={pick}/>
             <div className="formula">
-                <small>{t(`block ${block + 1}, query head ${head + 1} with key-value group ${group}: token ${now + 1} ${quoted(now)} reads token ${j + 1} ${quoted(j)}`,
+                <small>{t(`block ${block + 1}, query head ${head + 1} with key-value group ${group}: token ${now + 1} ${quoted(now)} attends to token ${j + 1} ${quoted(j)}`,
                     `block ${block + 1}, query head ${head + 1}(key-value group ${group}): token ${now + 1} ${quoted(now)}가 token ${j + 1} ${quoted(j)}를 참조`)}</small>
                 <M x={`\\alpha_{${now + 1},${j + 1}} = \\operatorname{softmax}_j\\!\\left( \\frac{(R_{${now + 1}} q_{${now + 1}})^{\\top} (R_{${j + 1}} k^{(${group})}_{${j + 1}})}{\\sqrt{${40}}} \\right) = ${share[j].toFixed(3)}`}/>
             </div>
@@ -154,7 +154,7 @@ const Loaded = ({w}: {w: Weights}) => {
                 {full && <span role="status">{t(`The context of ${limit} tokens is full.`, `context ${limit} token이 가득 찼다.`)}</span>}
             </div>
             <div className="prob-list">
-                <p className="hint">{t(`Next-token distribution at token ${now + 1} (${kept.size} ${kept.size === 1 ? "candidate" : "candidates"} kept by top-p)`, `token ${now + 1} 다음 token의 분포(top-p로 남은 후보 ${kept.size}개)`)}</p>
+                <p className="hint">{t(`Next-token distribution at token ${now + 1} (${kept.size} ${kept.size === 1 ? "candidate" : "candidates"} kept by top-p)`, `token ${now + 1} 다음 token의 분포(top-p sampling으로 남은 후보 ${kept.size}개)`)}</p>
                 {ranked.map((i) => (
                     <div key={i} className={kept.has(i) ? "prob" : "prob out"}><code>{show(tokenizer.vocabulary[i])}</code>
                         <span><i style={{width: `${100 * probs[i]}%`}}/></span>{(100 * probs[i]).toFixed(1)}%</div>

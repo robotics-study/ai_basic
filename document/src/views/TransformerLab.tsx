@@ -65,13 +65,13 @@ const Loaded = ({w}: {w: Weights}) => {
             </div>
             <TransformerView data={data} entry={entry} onPick={pick}/>
             <div className="formula">
-                <small>{t(`block ${block + 1}, head ${head + 1}: position ${now + 1} ${quoted(now)} reads position ${j + 1} ${quoted(j)}`,
+                <small>{t(`block ${block + 1}, head ${head + 1}: position ${now + 1} ${quoted(now)} attends to position ${j + 1} ${quoted(j)}`,
                     `block ${block + 1}, head ${head + 1}: 위치 ${now + 1} ${quoted(now)}가 위치 ${j + 1} ${quoted(j)}를 참조`)}</small>
                 <M x={`e_{${now + 1},${j + 1}} = \\frac{q_{${now + 1}}^{\\top} k_{${j + 1}}}{\\sqrt{d_h}} = ${logits[head][j].toFixed(2)}, \\quad \\alpha_{${now + 1},${j + 1}} = \\frac{\\exp e_{${now + 1},${j + 1}}}{\\sum_{i \\le ${now + 1}} \\exp e_{${now + 1},i}} = ${share[j].toFixed(3)}`}/>
             </div>
             <Reading writer={writer} shade={share}/>
             <p className="hint">{t(
-                "Figure 1. One transformer block. Each row of a plane is a character position, and the last 16 positions are drawn with the first 32 of 96 components. In a head, row i and column j give the weight with which position i reads position j; dark is 0 and yellow is 1. The upper triangle is zero because of the causal mask. The feed-forward plane shows the 384 hidden units at the selected position. Orange pipes are residual connections. The shading of the text above shows the weights of the selected head over the entire input.",
+                "Figure 1. One transformer block. Each row of a plane is a character position, and the last 16 positions are drawn with the first 32 of 96 components. In a head, row i and column j give the weight with which position i attends to position j; dark is 0 and yellow is 1. The upper triangle is zero because of the causal mask. The feed-forward plane shows the 384 hidden units at the selected position. Orange pipes are residual connections. The shading of the text above shows the weights of the selected head over the entire input.",
                 "그림 1. Transformer block 하나. 판의 한 행은 글자 위치 하나이며, 마지막 16개 위치에 대해 96개 성분 중 처음 32개를 나타낸다. Head에서 i행 j열은 위치 i가 위치 j를 참조하는 weight이고, 어두운 색은 0, 노란색은 1이다. Causal mask 때문에 위쪽 삼각형은 0이다. Feed-forward 판은 선택한 위치의 hidden unit 384개이다. 주황색 관은 residual connection이다. 위 글의 음영은 선택한 head가 입력 전체에 부여한 weight이다.")}</p>
             <Writer writer={writer} scores={positions[positions.length - 1].scores}>
                 <p className="hint">{t("Weights of all heads at the selected position, by distance", "선택한 위치에서 거리에 따른 각 head의 weight")}</p>

@@ -16,7 +16,7 @@ export interface ClipData {
     image: Float64Array
     vision: Float64Array[]          // ViT 마지막 block의 17행
     imageEmbedding: Float64Array
-    words: string[]                 // 선택한 설명문과 <end>
+    words: string[]                 // 선택한 caption과 <end>
     text: Float64Array[]
     textEmbedding: Float64Array
     attention: Float64Array         // class token이 patch 16개를 읽는 weight, head 평균

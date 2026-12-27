@@ -5,7 +5,7 @@ import pytest
 import torch
 
 from ai.core import load_weights, save_weights
-from ai.sequence import lstm, measure_influence, rnn
+from ai.sequence import lstm, measure_gradient_norms, rnn
 from ai.sequence.train_chars import ALPHABET, CharModel, encode, train
 
 
@@ -39,7 +39,7 @@ def test_lstm_matches_pytorch() -> None:
         assert all(((0 < g) & (g < 1)).all() for g in gates.values())
 
 
-def test_influence_matches_autograd() -> None:
+def test_gradient_norms_match_autograd() -> None:
     """Rebuild both cells in PyTorch and compare the gradient of every earlier state."""
     tokens, target = encode("a red ball").tolist(), 5
     for kind, module in (("rnn", rnn), ("lstm", lstm)):
@@ -64,7 +64,7 @@ def test_influence_matches_autograd() -> None:
         (p["V"] @ h + p["c"]).log_softmax(0)[target].backward()
         want = [float(s.grad.norm()) for s in kept if s.grad is not None]
         assert len(want) == len(kept)
-        np.testing.assert_allclose(module.influence(params, tokens, target), want, rtol=1e-6)
+        np.testing.assert_allclose(module.gradient_norms(params, tokens, target), want, rtol=1e-6)
 
 
 def test_training_beats_uniform_guessing(tmp_path: Path) -> None:
@@ -78,12 +78,12 @@ def test_training_beats_uniform_guessing(tmp_path: Path) -> None:
         np.testing.assert_allclose(params["U"], model.export()["U"], atol=1e-7)
 
 
-def test_median_influence_is_reported_for_both_cells(
+def test_median_gradient_norms_is_reported_for_both_cells(
         tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     (tmp_path / "t.txt").write_text("a small dog ran home. " * 100)
     for kind in ("rnn", "lstm"):
         save_weights(tmp_path / f"{kind}.bin", CharModel(kind, 5).export())
-    measure_influence.main([str(tmp_path / f) for f in ("t.txt", "rnn.bin", "lstm.bin")])
+    measure_gradient_norms.main([str(tmp_path / f) for f in ("t.txt", "rnn.bin", "lstm.bin")])
     lines = capsys.readouterr().out.splitlines()
     assert [line.split()[0] for line in lines] == ["distance", "rnn", "lstm"]
     assert all(float(v) >= 0 for line in lines[1:] for v in line.split()[1:])
