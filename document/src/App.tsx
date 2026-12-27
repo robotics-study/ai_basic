@@ -82,7 +82,10 @@ const Article = ({page}: {page: PageInfo}) => {
     const [menu, setMenu] = useState(false)
     const at = PAGES.indexOf(page)
     useTitle(`${page.title[lang]} · ${SITE}`, page.blurb[lang])
-    useEffect(() => window.scrollTo(0, 0), [page])
+    // 최신 브라우저의 scrollTo는 Promise를 돌려준다. effect가 그 값을 정리 함수로 착각하지 않게 버린다.
+    useEffect(() => {
+        window.scrollTo(0, 0)
+    }, [page])
     const Body = page.body
     return (
         <>
