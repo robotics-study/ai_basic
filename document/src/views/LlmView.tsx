@@ -17,6 +17,7 @@ const SIZE = 40             // head의 차원
 
 export interface LlmBlockData {
     tokens: string[]
+    reader: number                      // 창 안에서 읽는 token의 행
     into: Float64Array[]
     keys: Float64Array[][]              // [group][token]
     weights: Float64Array[][]           // [head][읽는 token][읽히는 token], 창 안만
@@ -82,7 +83,8 @@ const build = (stage: Stage) => {
         return flat.map((v) => v / (2 * spread || 1))
     }
     return {
-        paint: ({tokens, into, keys, weights, mixed, gate, up, hidden, out, predictions}: LlmBlockData) => {
+        paint: (data: LlmBlockData) => {
+            const {tokens, into, keys, weights, mixed, gate, up, hidden, out, predictions} = data
             ;[into, mixed, out].forEach((rows, i) => streams[i].paint(matrix(rows, SHOWN), signed))
             kv.forEach((tile, g) => tile.paint(matrix(keys[g], SIZE), signed))
             maps.forEach((tile, h) => {
@@ -97,7 +99,7 @@ const build = (stage: Stage) => {
             })
             empty(names)
             tokens.forEach((text, i) => {
-                const name = label(text, 0.56, i === tokens.length - 1 ? "#eab308" : "#8b9bb4")
+                const name = label(text, 0.56, i === data.reader ? "#eab308" : "#8b9bb4")
                 name.position.copy(onPlane(INTO, 0, (i + 0.5) / WINDOW, 0.03)).add(new THREE.Vector3(-0.35 - 0.1 * text.length, 0, 0))
                 names.add(name)
             })
@@ -105,9 +107,8 @@ const build = (stage: Stage) => {
             if (predictions) paintBars(predictions)
             redraw()
         },
-        mark: (head: number, source: number, {tokens, weights}: LlmBlockData) => {
+        mark: (head: number, source: number, {tokens, weights, reader: now}: LlmBlockData) => {
             empty(marks)
-            const now = tokens.length - 1
             const line = (i: number) => (i + 0.5) / WINDOW
             const strip = (p: Plane, i: number, color: string) => marks.add(segments(frame(p, 0, i / WINDOW, 1, (i + 1) / WINDOW), color))
             const group = KV[Math.floor(head / (HEADS / GROUPS))]

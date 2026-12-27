@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import numpy as np
+import pytest
 import torch
 
 from ai.core import load_weights, save_weights
@@ -51,13 +52,15 @@ def test_int8_rows_round_trip(tmp_path: Path) -> None:
     np.testing.assert_allclose(back["g"], params["g"], atol=1e-6)
 
 
-def test_training_and_measurement(tmp_path: Path, capsys) -> None:
+def test_training_and_measurement(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     text = "".join(f"once a {w} sat on a mat with a {v}. " for w in ("cat", "dog", "fox")
                    for v in ("hat", "bat", "cup")) * 60
     (tmp_path / "t.txt").write_text(text)
     train_llm.main([str(tmp_path / "t.txt"), str(tmp_path / "m.bin"), "2"], vocabulary=140)
     params, about = load_weights(tmp_path / "m.bin")
-    assert params["token"].shape == (140, 160) and len(about["merges"]) == 140 - 97
+    merges = about["merges"]
+    assert isinstance(merges, list) and len(merges) == 140 - 97
+    assert params["token"].shape == (140, 160)
     capsys.readouterr()
     measure_llm.main([str(tmp_path / "t.txt"), str(tmp_path / "m.bin")], windows=2)
     row = capsys.readouterr().out.splitlines()[1].split()
