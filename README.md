@@ -40,7 +40,7 @@ and every layer drawn in 3D.*
 | Attention | [Attention](https://robotics-study.github.io/ai_basic/algo/attention/?lang=ko) | 로봇 명령을 동작열로 번역, 단어와 동작의 정렬 | 여섯 절 이하의 명령 1,000개씩 모두 정답 |
 | | [Transformer](https://robotics-study.github.io/ai_basic/algo/transformer/?lang=ko) | block과 head별 attention weight, 글 생성 | 글자당 0.821 nat |
 | Language Models | [LLM](https://robotics-study.github.io/ai_basic/algo/llm/?lang=ko) | BPE token, GQA, top-p sampling, KV cache | token당 1.838 nat, int8 weight 1.5 MB |
-| Multimodal Models | VLM | 준비 중 | |
+| Multimodal Models | [VLM](https://robotics-study.github.io/ai_basic/algo/vlm/?lang=ko) | 장면을 편집하며 CLIP의 설명문 점수와 VLM의 답, 답이 읽는 patch | 물체 1~3개 장면에서 질문 유형별 정확도 97.7% 이상 |
 | | VLA | 준비 중 | |
 
 ## 🚀 실행
@@ -71,10 +71,13 @@ python -m ai.sequence.train_chars lstm <텍스트 파일> $W/story_lstm.bin 6000
 python -m ai.attention.train_commands $W/commands_attention.bin                  # attention 유무 비교표도 출력한다
 python -m ai.attention.train_transformer <텍스트 파일> $W/story_transformer.bin
 python -m ai.language.train_llm <텍스트 파일> $W/story_llm.bin                         # vocabulary도 함께 학습한다
+python -m ai.multimodal.train_clip $W/scenes_clip.bin                            # --no-swaps: VLM 페이지 표 1의 둘째 줄
+python -m ai.multimodal.train_vlm $W/scenes_clip.bin $W/scenes_vlm.bin
 
 python -m ai.sequence.measure_influence <텍스트 파일> $W/story_{rnn,lstm}.bin          # LSTM 페이지의 표 1
 python -m ai.attention.measure_context <텍스트 파일> $W/story_{lstm,transformer}.bin   # Transformer 페이지의 표 1
 python -m ai.language.measure_llm <텍스트 파일> <float32 weight> $W/story_llm.bin       # LLM 페이지의 표 1
+python -m ai.multimodal.measure_vlm $W/scenes_clip.bin $W/scenes_vlm.bin              # VLM 페이지의 표 1, 2
 python -m ai.export_golden <MNIST .gz 폴더> && (cd ../document && yarn check:parity)
 ```
 
@@ -82,7 +85,7 @@ python -m ai.export_golden <MNIST .gz 폴더> && (cd ../document && yarn check:p
 
 - MNIST: Y. LeCun, C. Cortes, C. J. C. Burges. 예시 버튼의 숫자 열 개는 테스트 이미지다.
 - [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories) (CDLA-Sharing-1.0): `TinyStoriesV2-GPT4-valid.txt`의 앞 90%로 학습하고 나머지로 손실을 측정했다.
-- 로봇 명령은 `python/ai/attention/commands.py`의 규칙으로 생성한다.
+- 로봇 명령은 `python/ai/attention/commands.py`의 규칙으로, 도형 장면은 `python/ai/multimodal/scenes.py`의 규칙으로 생성한다.
 
 ## 관련 저장소
 

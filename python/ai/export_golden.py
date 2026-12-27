@@ -15,6 +15,8 @@ from ai.attention import seq2seq, transformer
 from ai.core import load_weights
 from ai.language import llm
 from ai.language.bpe import Tokenizer
+from ai.multimodal import clip, vlm
+from ai.multimodal.scenes import INDEX, Scene, caption, render
 from ai.sequence import lstm, rnn
 from ai.vision import cnn
 from ai.vision.cnn_train import load
@@ -22,6 +24,8 @@ from ai.vision.cnn_train import load
 DOCS = Path(__file__).resolve().parents[2] / "document"
 TEXT = "once upon a time, there was a little girl"
 COMMAND = "left after walk twice then back"
+SCENE: Scene = ((0, "red", "circle"), (1, "green", "square"), (2, "blue", "triangle"),
+                (3, "yellow", "cross"))
 STORY = "Once upon a time, Lily found a “shiny” red ball—it was 42 cm wide!<|endoftext|>Tom"
 
 
@@ -65,6 +69,19 @@ def golden(mnist: Path) -> dict[str, object]:
     trace = llm.forward(params, tokens, int(str(about["heads"])))
     out["llm"] = {"text": STORY, "tokens": tokens, "scores": trace["scores"][-1].tolist(),
                   "weights": trace["weights"][2][3, -1].tolist()}
+    vision, _ = load_weights(DOCS / "src/weights/scenes_clip.bin")
+    decoder, _ = load_weights(DOCS / "src/weights/scenes_vlm.bin")
+    image = render(SCENE)
+    captions = [caption(SCENE), caption(SCENE[:2]), "a red cross at the top left".split()]
+    seen = vlm.image_tokens(vision, decoder, image)
+    question = "what color is the triangle".split()
+    words = vlm.answer(vision, decoder, image, question)
+    tokens = [INDEX[w] for w in [*question, "?", *words]]
+    out["vlm"] = {"scene": [list(o) for o in SCENE], "captions": captions, "question": question,
+                  "image": image.ravel().tolist(),
+                  "embedding": clip.embed_image(vision, image).tolist(),
+                  "similarity": clip.similarity(vision, image, captions).tolist(), "tokens": tokens,
+                  "scores": np.asarray(vlm.forward(decoder, seen, tokens)["scores"])[-1].tolist()}
     return out
 
 

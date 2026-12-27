@@ -17,10 +17,10 @@ export interface Position {
     scores: Float64Array
 }
 
-const row = (m: Tensor, i: number): Float64Array => Float64Array.from(m.data.subarray(i * m.shape[1], (i + 1) * m.shape[1]))
-const plus = (a: Float64Array, b: ArrayLike<number>): Float64Array => a.map((v, i) => v + b[i])
+export const row = (m: Tensor, i: number): Float64Array => Float64Array.from(m.data.subarray(i * m.shape[1], (i + 1) * m.shape[1]))
+export const plus = (a: Float64Array, b: ArrayLike<number>): Float64Array => a.map((v, i) => v + b[i])
 
-const norm = (x: Float64Array, gain: Tensor, bias: Tensor): Float64Array => {
+export const norm = (x: Float64Array, gain: Tensor, bias: Tensor): Float64Array => {
     const mean = x.reduce((a, b) => a + b, 0) / x.length
     const scale = Math.sqrt(x.reduce((a, b) => a + (b - mean) ** 2, 0) / x.length + 1e-5)
     return x.map((v, i) => (v - mean) / scale * gain.data[i] + bias.data[i])
