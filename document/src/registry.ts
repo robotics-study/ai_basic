@@ -2,6 +2,7 @@ import {ComponentType, lazy} from "react"
 import {Localized} from "./i18n"
 
 export const REPO = "https://github.com/robotics-study/ai_basic"
+export const HOME = "https://robotics-study.github.io/ai_basic/"
 
 export type SectionId = "vision" | "sequence" | "attention" | "language" | "multimodal"
 
@@ -16,8 +17,8 @@ export const SECTIONS: SectionInfo[] = [
     {
         id: "vision", title: {en: "Vision", ko: "Vision"}, body: lazy(() => import("./pages/intro/Vision")),
         desc: {
-            en: "Convolutional networks for images.",
-            ko: "이미지를 다루는 convolutional network.",
+            en: "Convolutional networks for images: convolution, pooling and feature maps.",
+            ko: "이미지를 다루는 convolutional network. Convolution, pooling, feature map을 다룬다.",
         },
     },
     {
@@ -28,7 +29,7 @@ export const SECTIONS: SectionInfo[] = [
         },
     },
     {
-        id: "attention", title: {en: "Attention", ko: "Attention"}, body: lazy(() => import("./pages/intro/AttentionModels")),
+        id: "attention", title: {en: "Attention Models", ko: "Attention Models"}, body: lazy(() => import("./pages/intro/AttentionModels")),
         desc: {
             en: "Attention between two sequences, and models built from self-attention.",
             ko: "두 sequence 사이의 attention과 self-attention으로 구성한 모델.",

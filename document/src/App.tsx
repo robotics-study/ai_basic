@@ -5,18 +5,10 @@ import {PageInfo, PAGES, REPO, SectionId, SectionInfo, SECTIONS} from "./registr
 import Highlights from "./ui/Highlights"
 import Logo from "./ui/Logo"
 import {Footer, PageToc, SideNav, TopBar, useTo} from "./ui/Shell"
+import {usePageMeta} from "./ui/usePageMeta"
 
 const SITE = "AI · Study"
 const Hero = lazy(() => import("./views/Hero"))
-
-const useTitle = (title: string, description: string) => {
-    const lang = useLang()
-    useEffect(() => {
-        document.title = title
-        document.documentElement.lang = lang
-        document.querySelector('meta[name="description"]')?.setAttribute("content", description)
-    }, [title, description, lang])
-}
 
 const SourceLinks = ({page, label}: {page: PageInfo; label: (language: string) => ReactNode}) => (
     <>
@@ -33,7 +25,7 @@ const Home = () => {
     const intro = t(
         "Study notes on neural network architectures. Each page gives the formulation and analysis of one model, together with a 3D visualisation computed in the browser from trained parameters.",
         "신경망 구조에 대한 학습 노트. 각 페이지는 모델 하나의 정식화와 분석을 다루며, 학습된 파라미터로 브라우저에서 계산한 3D 시각화를 포함한다.")
-    useTitle(SITE, intro)
+    usePageMeta(SITE, intro, "")
     return (
         <>
             <TopBar/>
@@ -110,7 +102,7 @@ const Reading = ({path, section, slug, eyebrow, title, description, links, body:
     body: ComponentType; prev?: Turn; next?: Turn
 }) => {
     const [menu, setMenu] = useState(false)
-    useTitle(`${title} · ${SITE}`, description)
+    usePageMeta(`${title} · ${SITE}`, description, `${path.slice(1)}/`)
     // 최신 브라우저의 scrollTo는 Promise를 돌려준다. effect가 그 값을 정리 함수로 착각하지 않게 버린다.
     useEffect(() => {
         window.scrollTo(0, 0)
