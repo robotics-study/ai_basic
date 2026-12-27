@@ -1,4 +1,5 @@
 import {T, useTr} from "../i18n"
+import Algorithm from "../ui/Algorithm"
 import {Equation, M} from "../ui/math"
 import Source from "../ui/Source"
 import SequenceLab from "../views/SequenceLab"
@@ -84,6 +85,33 @@ const Rnn = () => {
                 <M x="\sigma < 1"/>이면 gradient는 <M x="T - t"/>에 대해 지수적으로 또는 그보다 빠르게 감소한다. <M x="D_s"/>도 gradient를 줄이므로 이 조건은 충분조건이며 필요조건은 아니다. <M x="\sigma > 1"/>이면 상한이 지수적 증가를 허용한다. 즉{" "}
                 <M x="\sigma > 1"/>은 exploding gradient의 필요조건이다(Pascanu et al., 2013). Gradient norm clipping은 exploding gradient를 막지만 vanishing gradient로 잃은 정보를 복원하지는 못한다.
             </p>}/>
+
+            <Algorithm code={`def generate(prompt, n, τ):
+    h ← 0
+    for x in prompt:
+        h ← tanh(W x + U h + b)                   # 1
+    for i in 1, …, n:
+        p ← softmax((V h + c) / τ)                # 2
+        x ← sample from p                         # 3
+        output x
+        h ← tanh(W x + U h + b)                   # 4`} steps={[
+                {
+                    en: "The hidden state reads the prompt one character at a time. Since x is a one-hot vector, W x is a column of W.",
+                    ko: "Hidden state가 prompt를 한 글자씩 읽는다. x가 one-hot vector이므로 W x는 W의 한 열이다.",
+                },
+                {
+                    en: "The logits are divided by the temperature before the softmax.",
+                    ko: "Softmax 전에 logit을 temperature로 나눈다.",
+                },
+                {
+                    en: "The next character is drawn from the predicted distribution.",
+                    ko: "예측한 분포에서 다음 글자를 뽑는다.",
+                },
+                {
+                    en: "The sampled character is the next input. The cost of one step does not depend on the length of the text.",
+                    ko: "뽑은 글자가 다음 입력이 된다. Step 하나의 계산량은 글의 길이와 무관하다.",
+                },
+            ]}/>
 
             <h2>Demo</h2>
             <T en={<p>

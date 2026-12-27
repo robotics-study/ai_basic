@@ -1,4 +1,5 @@
 import {T, useTr} from "../i18n"
+import Algorithm from "../ui/Algorithm"
 import {Equation, M} from "../ui/math"
 import Source from "../ui/Source"
 import VlaLab from "../views/VlaLab"
@@ -96,6 +97,30 @@ const Vla = () => {
                 et al., 2017). 여기서는 실행하는 행동을 확률 0.3으로 무작위로 바꾸고 label은 항상 expert의 행동으로 둔다. 그러면 데이터에 expert 경로에서 조금 벗어난
                 상태로부터 돌아오는 행동도 들어간다.
             </p>}/>
+
+            <Algorithm code={`def control(instruction):
+    repeat at every control step:
+        image ← camera
+        H ← projector(image encoder(image))               # 1
+        tokens ← instruction followed by "?"
+        for slot in (x, y, gripper):
+            z ← logits of the next token from decoder(H, tokens)
+            a ← argmax of z over the action tokens of slot  # 2
+            append a to tokens
+        move by (Δx, Δy) and set the gripper              # 3`} steps={[
+                {
+                    en: "The image is encoded again at every step, so the policy reacts to the current scene.",
+                    ko: "Step마다 이미지를 다시 encoding하므로 policy는 현재 장면에 따라 움직인다.",
+                },
+                {
+                    en: "Only the action tokens that are valid for the slot are compared. The previous action tokens are part of the input.",
+                    ko: "해당 자리에 허용되는 action token만 비교한다. 앞에서 정한 action token은 입력에 포함된다.",
+                },
+                {
+                    en: "The action tokens are converted back to a displacement and a gripper command.",
+                    ko: "Action token을 이동량과 gripper 명령으로 되돌린다.",
+                },
+            ]}/>
 
             <h2>Demo</h2>
             <T en={<p>

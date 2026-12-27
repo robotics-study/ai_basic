@@ -1,4 +1,5 @@
 import {T, useTr} from "../i18n"
+import Algorithm from "../ui/Algorithm"
 import {Equation, M} from "../ui/math"
 import Source from "../ui/Source"
 import CnnLab from "../views/CnnLab"
@@ -116,6 +117,31 @@ const Cnn = () => {
                 학습에는 Adam을 사용했으며 4 epoch, batch size 64, learning rate는 <M x="2 \times 10^{-3}"/>에서 0까지 선형으로 감소시켰다.
                 Data augmentation으로 각 batch를 가로와 세로로 최대 두 픽셀 평행이동했다.
             </p>}/>
+
+            <Algorithm code={`def cnn(x):
+    for layer in 1, 2:
+        a ← conv(x, W, b) with zero padding       # 1
+        a ← max(0, a)                             # 2
+        x ← maximum of each 2 × 2 block of a      # 3
+    z ← W_fcᵀ flatten(x) + b_fc                   # 4
+    return softmax(z)`} steps={[
+                {
+                    en: "The same 3 × 3 kernels are applied at every position. Zero padding keeps the height and width.",
+                    ko: "모든 위치에 같은 3 × 3 kernel을 적용한다. Zero padding을 쓰므로 높이와 너비가 유지된다.",
+                },
+                {
+                    en: "ReLU is applied to every element.",
+                    ko: "ReLU를 원소마다 적용한다.",
+                },
+                {
+                    en: "Max pooling halves the height and the width.",
+                    ko: "Max pooling으로 높이와 너비가 절반이 된다.",
+                },
+                {
+                    en: "The fully connected layer computes one logit per class from all remaining activations.",
+                    ko: "Fully connected layer는 남은 activation 전체에서 class마다 logit 하나를 계산한다.",
+                },
+            ]}/>
 
             <h2>Demo</h2>
             <T en={<p>
