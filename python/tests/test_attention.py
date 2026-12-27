@@ -1,4 +1,7 @@
+from pathlib import Path
+
 import numpy as np
+import pytest
 import torch
 
 from ai.attention import (
@@ -63,11 +66,14 @@ def test_without_positions_the_order_of_the_past_is_invisible() -> None:
     np.testing.assert_allclose(a["scores"][-1], b["scores"][-1])
 
 
-def test_commands_write_weights(tmp_path, monkeypatch, capsys) -> None:
+def test_commands_write_weights(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setattr(train_commands, "TESTED", range(1, 3))
     train_commands.main([str(tmp_path / "c.bin"), "500"])
     params, about = load_weights(tmp_path / "c.bin")
-    assert about["words"] == WORDS and len(about["exact_match"]) == 2
+    scores = about["exact_match"]
+    assert about["words"] == WORDS and isinstance(scores, list) and len(scores) == 2
     assert params["dec.C"].shape == (256, 64)
 
     (tmp_path / "t.txt").write_text("a small dog ran home. " * 400)

@@ -2,6 +2,7 @@ import gzip
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from ai import export_golden
 from ai.core import load_weights
@@ -19,7 +20,7 @@ def fake_mnist(folder: Path, n: int = 200) -> None:
     labels = np.arange(n, dtype=np.uint8) % 10
     images = np.zeros((n, 28, 28), np.uint8)
     for image, label in zip(images, labels, strict=True):
-        image[6:22, 2 * label + 4] = 255
+        image[6:22, 2 * int(label) + 4] = 255
     for split in ("train", "t10k"):
         write_idx(folder / f"{split}-images-idx3-ubyte.gz", images)
         write_idx(folder / f"{split}-labels-idx1-ubyte.gz", labels)
@@ -28,10 +29,10 @@ def fake_mnist(folder: Path, n: int = 200) -> None:
 def test_load_scales_pixels(tmp_path: Path) -> None:
     fake_mnist(tmp_path)
     x, y = cnn_train.load(tmp_path, "train")
-    assert x.shape == (200, 1, 28, 28) and x.max() == 1 and y[13] == 3
+    assert x.shape == (200, 1, 28, 28) and np.max(x) == 1 and y[13] == 3
 
 
-def test_training_learns_an_easy_set(tmp_path: Path, monkeypatch) -> None:
+def test_training_learns_an_easy_set(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake_mnist(tmp_path)
     # A shift would turn one bar into the next digit's bar, so leave the images in place here.
     monkeypatch.setattr(cnn_train, "shift", lambda x, rng: x)
@@ -48,7 +49,7 @@ def test_shift_moves_at_most_two_pixels() -> None:
         assert abs(r - 14) <= 2 and abs(c - 14) <= 2
 
 
-def test_golden_covers_every_engine(tmp_path: Path, monkeypatch) -> None:
+def test_golden_covers_every_engine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake_mnist(tmp_path)
     (tmp_path / "src/data").mkdir(parents=True)
     (tmp_path / "src/weights").symlink_to(export_golden.DOCS / "src/weights")
