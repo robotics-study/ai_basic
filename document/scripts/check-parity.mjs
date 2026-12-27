@@ -1,0 +1,37 @@
+// 브라우저 엔진이 python과 같은 숫자를 내는지 확인한다. 기준값은 python -m ai.export_golden이 쓴다.
+import {readFileSync} from "node:fs"
+import {dirname, join} from "node:path"
+import {fileURLToPath} from "node:url"
+import {build} from "esbuild"
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..")
+const {outputFiles} = await build({
+    stdin: {
+        contents: ["weights", "cnn", "rnn", "lstm"].map((m) => `export * as ${m} from "./src/engine/${m}.ts"`).join("\n"),
+        resolveDir: root, loader: "ts",
+    },
+    bundle: true, format: "esm", write: false,
+})
+const engine = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString("base64")}`)
+const golden = JSON.parse(readFileSync(join(root, "scripts/golden.json"), "utf8"))
+const digits = JSON.parse(readFileSync(join(root, "src/data/digits.json"), "utf8"))
+const weights = (name) => engine.weights.parseWeights(Uint8Array.from(readFileSync(join(root, `src/weights/${name}.bin`))).buffer)
+
+let failed = 0
+const compare = (name, want, got) => {
+    const gap = want.length === got.length ? Math.max(...want.map((v, i) => Math.abs(v - got[i]) / Math.max(1, Math.abs(v)))) : Infinity
+    const ok = gap < 1e-6
+    failed += ok ? 0 : 1
+    console.log(`${ok ? "ok  " : "FAIL"} ${name} (${want.length} values, largest gap ${gap.toExponential(1)})`)
+}
+
+const {digit, ...layers} = golden.cnn
+const trace = engine.cnn.forward(weights("digits_cnn"), digits[digit].map((v) => v / 255))
+for (const [name, want] of Object.entries(layers)) compare(`cnn ${name}`, want, trace[name].data ?? trace[name])
+for (const kind of ["rnn", "lstm"]) {
+    const w = weights(`story_${kind}`)
+    const steps = engine[kind].run(w, [...golden[kind].text].map((c) => w.about.alphabet.indexOf(c)))
+    compare(`${kind} scores`, golden[kind].scores, steps[steps.length - 1].scores)
+    compare(`${kind} influence`, golden[kind].influence, engine[kind].influence(w, steps, 1))
+}
+process.exit(failed ? 1 : 0)
