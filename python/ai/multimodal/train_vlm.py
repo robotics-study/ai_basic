@@ -25,14 +25,14 @@ CONTEXT = 64    # 16 image tokens, a question of at most 7 words, ?, an answer a
 
 class Decoder(nn.Module):
     def __init__(self, vision: int = 64, width: int = WIDTH, heads: int = 4,
-                 depth: int = 3) -> None:
+                 depth: int = 3, vocabulary: int = len(VOCABULARY)) -> None:
         super().__init__()
         self.m = nn.ModuleDict({"up": nn.Linear(vision, width), "down": nn.Linear(width, width)})
-        self.token = nn.Embedding(len(VOCABULARY), width)
+        self.token = nn.Embedding(vocabulary, width)
         self.position = nn.Embedding(CONTEXT, width)
         self.blocks = nn.ModuleList(Block(width, heads) for _ in range(depth))
         self.norm = nn.LayerNorm(width)
-        self.head = nn.Linear(width, len(VOCABULARY))
+        self.head = nn.Linear(width, vocabulary)
 
     def forward(self, features: Tensor, tokens: Tensor) -> Tensor:
         image = self.m["down"](self.m["up"](features).relu())

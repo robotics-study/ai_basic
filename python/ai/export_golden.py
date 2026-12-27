@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ai.action import tabletop, vla
 from ai.attention import seq2seq, transformer
 from ai.core import load_weights
 from ai.language import llm
@@ -82,6 +83,17 @@ def golden(mnist: Path) -> dict[str, object]:
                   "embedding": clip.embed_image(vision, image).tolist(),
                   "similarity": clip.similarity(vision, image, captions).tolist(), "tokens": tokens,
                   "scores": np.asarray(vlm.forward(decoder, seen, tokens)["scores"])[-1].tolist()}
+    policy, _ = load_weights(DOCS / "src/weights/tabletop_vla.bin")
+    things = tuple(tabletop.Thing(x, y, c, s) for x, y, c, s in (
+        (8, 8, "red", "circle"), (24, 8, "blue", "cross"), (24, 24, "yellow", "square")))
+    world = tabletop.step(tabletop.World(things, 9, 9), 0, 0, True)
+    words = "put the blue cross at the bottom left".split()
+    camera = tabletop.render(world)
+    dx, dy, close = vla.act(policy, camera, words)
+    seen = vlm.image_tokens(policy, policy, camera)
+    scores = np.asarray(vlm.forward(policy, seen, vla.prompt(words))["scores"])[-1]
+    out["vla"] = {"words": words, "image": camera.ravel().tolist(), "action": [dx, dy, int(close)],
+                  "scores": scores.tolist()}
     return out
 
 
