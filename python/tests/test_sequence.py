@@ -1,4 +1,7 @@
+from pathlib import Path
+
 import numpy as np
+import pytest
 import torch
 
 from ai.core import load_weights, save_weights
@@ -59,11 +62,12 @@ def test_influence_matches_autograd() -> None:
             if kind == "lstm":
                 h = o.sigmoid() * torch.tanh(c)
         (p["V"] @ h + p["c"]).log_softmax(0)[target].backward()
-        want = [float(s.grad.norm()) for s in kept]
+        want = [float(s.grad.norm()) for s in kept if s.grad is not None]
+        assert len(want) == len(kept)
         np.testing.assert_allclose(module.influence(params, tokens, target), want, rtol=1e-6)
 
 
-def test_training_beats_uniform_guessing(tmp_path) -> None:
+def test_training_beats_uniform_guessing(tmp_path: Path) -> None:
     data = encode("the cat sat on the mat. " * 200)
     for kind in ("rnn", "lstm"):
         model, loss = train(kind, data, 250, hidden=24, size=16, length=24, lr=1e-2)
@@ -74,7 +78,8 @@ def test_training_beats_uniform_guessing(tmp_path) -> None:
         np.testing.assert_allclose(params["U"], model.export()["U"], atol=1e-7)
 
 
-def test_median_influence_is_reported_for_both_cells(tmp_path, capsys) -> None:
+def test_median_influence_is_reported_for_both_cells(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     (tmp_path / "t.txt").write_text("a small dog ran home. " * 100)
     for kind in ("rnn", "lstm"):
         save_weights(tmp_path / f"{kind}.bin", CharModel(kind, 5).export())

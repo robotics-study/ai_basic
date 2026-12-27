@@ -73,17 +73,22 @@ export const Writer = ({writer, scores, children}: {writer: WriterState; scores:
         // 나머지 함수는 상태만 바꾼다.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [writing, text, scores, temperature])
+    const full = text.length >= limit
     return (
         <>
             <textarea value={text} rows={3} maxLength={limit} spellCheck={false} onChange={(e) => edit(e.target.value)}
                       aria-label={t("Input text", "입력 글")}/>
             <div className="row">
-                <button className="primary" disabled={text.length >= limit} onClick={() => setWriting(!writing)}>
-                    {writing ? t("Stop", "정지") : t("Generate", "생성")}
+                <button className="primary" onClick={() => {
+                    if (full) edit(START)
+                    setWriting(!writing)
+                }}>
+                    {writing ? t("Stop", "정지") : full ? t("Generate again", "처음부터 다시 생성") : t("Generate", "생성")}
                 </button>
                 <button className="chip" onClick={() => edit(START)}>{t("Reset", "초기화")}</button>
                 <label>temperature <input type="range" min={0.2} max={1.4} step={0.1} value={temperature}
                                           onChange={(e) => setTemperature(Number(e.target.value))}/> {temperature.toFixed(1)}</label>
+                {full && <span role="status">{t(`The maximum length of ${limit} characters has been reached.`, `최대 길이인 ${limit}글자에 도달했다.`)}</span>}
             </div>
             <div className="bench">
                 <div>

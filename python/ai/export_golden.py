@@ -13,6 +13,8 @@ import numpy as np
 
 from ai.attention import seq2seq, transformer
 from ai.core import load_weights
+from ai.language import llm
+from ai.language.bpe import Tokenizer
 from ai.sequence import lstm, rnn
 from ai.vision import cnn
 from ai.vision.cnn_train import load
@@ -20,6 +22,7 @@ from ai.vision.cnn_train import load
 DOCS = Path(__file__).resolve().parents[2] / "document"
 TEXT = "once upon a time, there was a little girl"
 COMMAND = "left after walk twice then back"
+STORY = "Once upon a time, Lily found a “shiny” red ball—it was 42 cm wide!<|endoftext|>Tom"
 
 
 def golden(mnist: Path) -> dict[str, object]:
@@ -57,6 +60,11 @@ def golden(mnist: Path) -> dict[str, object]:
     out["seq2seq"] = {"command": COMMAND, **{
         k: np.concatenate([s[k] for s in steps]).tolist()
         for k in ("scores", "weights", "context")}}
+    params, about = load_weights(DOCS / "src/weights/story_llm.bin")
+    tokens = Tokenizer([(str(a), str(b)) for a, b in about["merges"]]).encode(STORY)  # type: ignore[attr-defined]
+    trace = llm.forward(params, tokens, int(str(about["heads"])))
+    out["llm"] = {"text": STORY, "tokens": tokens, "scores": trace["scores"][-1].tolist(),
+                  "weights": trace["weights"][2][3, -1].tolist()}
     return out
 
 

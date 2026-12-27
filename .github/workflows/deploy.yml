@@ -28,7 +28,7 @@ jobs:
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -e ".[dev]"
       - run: ruff check .
-      - run: mypy ai
+      - run: mypy ai tests
       - run: pytest -q --cov=ai --cov-fail-under=90
 
   build:
