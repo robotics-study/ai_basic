@@ -7,7 +7,7 @@ import {build} from "esbuild"
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const {outputFiles} = await build({
     stdin: {
-        contents: ["weights", "cnn", "rnn", "lstm", "transformer", "seq2seq"].map((m) => `export * as ${m} from "./src/engine/${m}.ts"`).join("\n"),
+        contents: ["weights", "cnn", "rnn", "lstm", "transformer", "seq2seq", "bpe", "llm"].map((m) => `export * as ${m} from "./src/engine/${m}.ts"`).join("\n"),
         resolveDir: root, loader: "ts",
     },
     bundle: true, format: "esm", write: false,
@@ -47,5 +47,15 @@ for (const kind of ["rnn", "lstm"]) {
     const words = [...command.split(" "), "."].map((x) => w.about.words.indexOf(x))
     const steps = engine.seq2seq.decode(w, words, w.about.symbols.indexOf("."))
     for (const name of Object.keys(want)) compare(`seq2seq ${name}`, want[name], steps.flatMap((s) => [...s[name]]))
+}
+{
+    const {text, tokens, ...want} = golden.llm
+    const w = weights("story_llm")
+    const tokenizer = new engine.bpe.Tokenizer(w.about.merges)
+    const got = tokenizer.encode(text)
+    compare("bpe tokens", tokens, got)
+    const last = engine.llm.run(w, got).at(-1)
+    compare("llm scores", want.scores, last.scores)
+    compare("llm weights", want.weights, last.blocks[2].weights[3])
 }
 process.exit(failed ? 1 : 0)

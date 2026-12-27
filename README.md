@@ -39,8 +39,9 @@ and every layer drawn in 3D.*
 | | [LSTM](https://robotics-study.github.io/ai_basic/algo/lstm/?lang=ko) | gate와 cell의 계산, RNN과의 비교 | 글자당 0.845 nat |
 | Attention | [Attention](https://robotics-study.github.io/ai_basic/algo/attention/?lang=ko) | 로봇 명령을 동작열로 번역, 단어와 동작의 정렬 | 여섯 절 이하의 명령 1,000개씩 모두 정답 |
 | | [Transformer](https://robotics-study.github.io/ai_basic/algo/transformer/?lang=ko) | block과 head별 attention weight, 글 생성 | 글자당 0.821 nat |
-| Language Models | LLM | 준비 중 | |
-| Multimodal Models | Multimodal | 준비 중 | |
+| Language Models | [LLM](https://robotics-study.github.io/ai_basic/algo/llm/?lang=ko) | BPE token, GQA, top-p sampling, KV cache | token당 1.838 nat, int8 weight 1.5 MB |
+| Multimodal Models | VLM | 준비 중 | |
+| | VLA | 준비 중 | |
 
 ## 🚀 실행
 
@@ -69,9 +70,11 @@ python -m ai.vision.cnn_train <MNIST .gz 폴더> $W/digits_cnn.bin
 python -m ai.sequence.train_chars lstm <텍스트 파일> $W/story_lstm.bin 6000      # rnn도 같다
 python -m ai.attention.train_commands $W/commands_attention.bin                  # attention 유무 비교표도 출력한다
 python -m ai.attention.train_transformer <텍스트 파일> $W/story_transformer.bin
+python -m ai.language.train_llm <텍스트 파일> $W/story_llm.bin                         # vocabulary도 함께 학습한다
 
 python -m ai.sequence.measure_influence <텍스트 파일> $W/story_{rnn,lstm}.bin          # LSTM 페이지의 표 1
 python -m ai.attention.measure_context <텍스트 파일> $W/story_{lstm,transformer}.bin   # Transformer 페이지의 표 1
+python -m ai.language.measure_llm <텍스트 파일> <float32 weight> $W/story_llm.bin       # LLM 페이지의 표 1
 python -m ai.export_golden <MNIST .gz 폴더> && (cd ../document && yarn check:parity)
 ```
 

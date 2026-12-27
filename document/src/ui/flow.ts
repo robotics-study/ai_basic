@@ -15,6 +15,7 @@ export interface Pipe {
 export interface Prediction {
     char: string
     probability: number
+    excluded?: boolean      // sampling에서 제외된 후보. 흐리게 그린다.
 }
 
 // 판은 입력 쪽(-x)과 독자 쪽(+z) 사이를 본다. 옆으로 완전히 세우면 칸이 눌려 보인다.
@@ -123,14 +124,15 @@ export const addBars = (parent: THREE.Object3D, x: number, top: number) => {
     parent.add(title, bars)
     return (predictions: Prediction[]) => {
         empty(bars)
-        predictions.forEach(({char, probability}, i) => {
+        predictions.forEach(({char, probability, excluded}, i) => {
             const y = top - i * 0.66
             const width = 0.06 + 2.6 * probability
             const bar = new THREE.Mesh(new THREE.BoxGeometry(width, 0.42, 0.42),
-                new THREE.MeshLambertMaterial({color: i === 0 ? "#22d3ee" : "#6366f1"}))
+                new THREE.MeshLambertMaterial({color: excluded ? "#94a3b8" : i === 0 ? "#22d3ee" : "#6366f1", transparent: excluded, opacity: excluded ? 0.4 : 1}))
             bar.position.set(x + width / 2, y, 0)
             const name = label(char, 0.62)
-            name.position.set(x - 0.4, y, 0)
+            // 이름의 오른쪽 끝을 막대 바로 앞에 맞춘다. token은 여러 글자일 수 있다.
+            name.position.set(x - 0.15 - name.scale.x / 2, y, 0)
             bars.add(bar, name)
         })
     }

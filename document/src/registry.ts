@@ -67,10 +67,19 @@ export const PAGES: PageInfo[] = [
             ko: "Multi-head self-attention, position embedding, residual connection, layer normalization을 다루고, 비슷한 크기의 LSTM과 비교한다.",
         },
     },
+    {
+        slug: "llm", section: "language", title: {en: "Large Language Models (LLM)", ko: "LLM"}, body: lazy(() => import("./pages/Llm")),
+        topics: ["BPE", "RoPE", "GQA", "SwiGLU", "Top-p", "RLHF"],
+        source: {python: "python/ai/language/llm.py", typescript: "document/src/engine/llm.ts"},
+        blurb: {
+            en: "Subword tokens, rotary positions, grouped-query attention and SwiGLU in a small pretrained model, with scaling laws, decoding, int8 weights and post-training.",
+            ko: "Subword token, rotary position, grouped-query attention, SwiGLU를 갖춘 작은 pretrained 모델과 scaling law, decoding, int8 weight, post-training.",
+        },
+    },
 ]
 
 // 아직 쓰지 않은 주제.
 export const PLANNED: Array<{section: SectionId; title: Localized}> = [
-    {section: "language", title: {en: "Large Language Models", ko: "LLM"}},
-    {section: "multimodal", title: {en: "Multimodal Models", ko: "Multimodal"}},
+    {section: "multimodal", title: {en: "Vision-Language Models (VLM)", ko: "VLM"}},
+    {section: "multimodal", title: {en: "Vision-Language-Action Models (VLA)", ko: "VLA"}},
 ]

@@ -169,6 +169,13 @@ input[type="range"] { accent-color: var(--accent); vertical-align: middle; }
 .verdict .good { color: #10b981; font-weight: 600; }
 .verdict .bad { color: #f43f5e; font-weight: 600; }
 .notice.small { padding: 6px 0; font-size: .86rem; }
+.tokens { display: flex; flex-wrap: wrap; gap: 3px; margin: 10px 0 4px; }
+.tokens button { padding: 1px 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--text); font: .84rem/1.5 var(--mono); white-space: pre; }
+.tokens button:nth-child(even) { background: var(--surface-2); }
+.tokens button.on { outline: 2px solid var(--accent); }
+.prob-list { max-width: 420px; }
+.prob-list .prob { grid-template-columns: 76px 1fr 48px; }
+.prob.out { opacity: .45; }
 @media (max-width: 1080px) {
     .layout { grid-template-columns: 250px minmax(0, 1fr); }
     .toc { display: none; }
