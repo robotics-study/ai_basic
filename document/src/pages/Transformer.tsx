@@ -1,4 +1,5 @@
 import {T, useTr} from "../i18n"
+import Algorithm from "../ui/Algorithm"
 import {Equation, M} from "../ui/math"
 import Source from "../ui/Source"
 import TransformerLab from "../views/TransformerLab"
@@ -121,6 +122,39 @@ const Transformer = () => {
                 <li><strong>Feed-forward network.</strong> Weight가 고정되면 attention은 value에 대해 선형이다. Feed-forward network는 각 위치에
                     비선형 변환을 제공하며, block 파라미터의 약 3분의 2를 차지한다.</li>
             </ul>}/>
+
+            <Algorithm code={`def transformer(w₁, …, wₙ):
+    X ← token embeddings + position embeddings     # 1
+    for each block:
+        Z ← LayerNorm(X)
+        for each head:
+            Q, K, V ← Z W_q, Z W_k, Z W_v
+            A ← softmax(Q Kᵀ / √d_h + M)           # 2
+            head ← A V
+        X ← X + concat(heads) W_o                  # 3
+        X ← X + FFN(LayerNorm(X))                  # 4
+    return LayerNorm(X) Vᵀ_out + c                 # 5`} steps={[
+                {
+                    en: "Attention does not depend on the order of its inputs, so the position is added to the token embedding.",
+                    ko: "Attention은 입력의 순서에 의존하지 않으므로 token embedding에 위치 정보를 더한다.",
+                },
+                {
+                    en: "The causal mask M sets the scores of later positions to −∞, which gives them zero weight.",
+                    ko: "Causal mask M은 뒤에 오는 위치의 score를 −∞로 만들어 weight가 0이 되게 한다.",
+                },
+                {
+                    en: "The outputs of all heads are concatenated, projected and added to the residual stream.",
+                    ko: "모든 head의 출력을 이어 붙이고 projection한 뒤 residual connection으로 더한다.",
+                },
+                {
+                    en: "The feed-forward network is applied to every position separately.",
+                    ko: "Feed-forward network는 위치마다 따로 적용한다.",
+                },
+                {
+                    en: "Row i contains the logits of token i + 1.",
+                    ko: "i번째 행은 i + 1번째 token의 logit이다.",
+                },
+            ]}/>
 
             <h2>Demo</h2>
             <T en={<p>

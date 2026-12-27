@@ -1,4 +1,5 @@
 import {T, useTr} from "../i18n"
+import Algorithm from "../ui/Algorithm"
 import {Equation, M} from "../ui/math"
 import Source from "../ui/Source"
 import CommandLab from "../views/CommandLab"
@@ -106,6 +107,35 @@ const Attention = () => {
                 right는 각각 action F, B, L, R에 해당하고, twice와 thrice는 앞의 action을 반복한다. 접속사 then은 뒤의 절을 끝에 덧붙이고, after는 뒤의
                 절을 지금까지 얻은 모든 action의 앞에 놓는다. 예를 들어 “walk twice after left”의 답은 L F F이다. After가 있으면 출력의 순서가 입력의 순서와 달라진다.
             </p>}/>
+
+            <Algorithm code={`def translate(x₁, …, xₙ):
+    h₁, …, hₙ ← encoder LSTM over the words        # 1
+    K, V ← W_k h, W_v h
+    s ← hₙ;   y ← <end>
+    repeat:
+        α ← softmax(K W_q s / √d)                  # 2
+        c ← Σⱼ αⱼ vⱼ                               # 3
+        s ← decoder LSTM(s, y, c)                  # 4
+        y ← most probable action given s
+        output y
+    until y = <end>`} steps={[
+                {
+                    en: "The keys and values are computed once for the whole command.",
+                    ko: "Key와 value는 명령 전체에 대해 한 번만 계산한다.",
+                },
+                {
+                    en: "The query comes from the previous decoder state. The weights are non-negative and sum to one.",
+                    ko: "Query는 이전 decoder state에서 계산한다. Weight는 음이 아니며 합이 1이다.",
+                },
+                {
+                    en: "The context vector is the weighted sum of the values.",
+                    ko: "Context vector는 value의 weighted sum이다.",
+                },
+                {
+                    en: "The decoder reads the previous action and the context vector. The end token serves as the first input.",
+                    ko: "Decoder는 이전 action과 context vector를 입력으로 받는다. 첫 입력은 end token이다.",
+                },
+            ]}/>
 
             <h2>Demo</h2>
             <T en={<p>

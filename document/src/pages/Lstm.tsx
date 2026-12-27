@@ -1,4 +1,5 @@
 import {T, useTr} from "../i18n"
+import Algorithm from "../ui/Algorithm"
 import {Equation, M} from "../ui/math"
 import Source from "../ui/Source"
 import SequenceLab from "../views/SequenceLab"
@@ -70,6 +71,30 @@ const Lstm = () => {
                 이 식에는 <M x="U"/>의 반복 곱이 없다. Forget gate가 1에 가깝게 유지되는 성분은 gradient를 거의 감쇠 없이 전달하며, gate의 값은 학습으로
                 정해진다. <M x="f_s < 1"/>이므로 곱은 여전히 감소한다. 따라서 vanishing gradient는 완화될 뿐 제거되지는 않는다. 전체 gradient에는 gate와 hidden state를 통과하는 경로도 포함되며, 아래의 측정값은 모든 경로를 포함한다.
             </p>}/>
+
+            <Algorithm code={`def lstm_step(x, h, c):
+    f, i, o ← σ(W x + U h + b)   for each gate     # 1
+    g ← tanh(W_g x + U_g h + b_g)                  # 2
+    c ← f ⊙ c + i ⊙ g                              # 3
+    h ← o ⊙ tanh(c)                                # 4
+    return h, c`} steps={[
+                {
+                    en: "Each gate has its own weights and takes values between 0 and 1.",
+                    ko: "Gate마다 weight가 따로 있으며 값은 0과 1 사이이다.",
+                },
+                {
+                    en: "The candidate values are computed from the same inputs.",
+                    ko: "같은 입력에서 candidate value를 계산한다.",
+                },
+                {
+                    en: "The cell state is updated by addition. The forget gate scales the old content and the input gate scales the candidate.",
+                    ko: "Cell state는 덧셈으로 갱신한다. Forget gate는 이전 내용에, input gate는 candidate에 곱한다.",
+                },
+                {
+                    en: "The output gate selects the part of the cell state that the next step and the output layer read.",
+                    ko: "Output gate는 cell state 가운데 다음 step과 output layer가 읽을 부분을 정한다.",
+                },
+            ]}/>
 
             <h2>Demo</h2>
             <T en={<p>

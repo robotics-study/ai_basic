@@ -3,14 +3,51 @@ import {Localized} from "./i18n"
 
 export const REPO = "https://github.com/robotics-study/ai_basic"
 
-type SectionId = "vision" | "sequence" | "attention" | "language" | "multimodal"
+export type SectionId = "vision" | "sequence" | "attention" | "language" | "multimodal"
 
-export const SECTIONS: Array<{id: SectionId; title: Localized}> = [
-    {id: "vision", title: {en: "Vision", ko: "Vision"}},
-    {id: "sequence", title: {en: "Sequence Models", ko: "Sequence Models"}},
-    {id: "attention", title: {en: "Attention", ko: "Attention"}},
-    {id: "language", title: {en: "Language Models", ko: "Language Models"}},
-    {id: "multimodal", title: {en: "Multimodal Models", ko: "Multimodal Models"}},
+export interface SectionInfo {
+    id: SectionId
+    title: Localized
+    desc: Localized
+    body: ComponentType
+}
+
+export const SECTIONS: SectionInfo[] = [
+    {
+        id: "vision", title: {en: "Vision", ko: "Vision"}, body: lazy(() => import("./pages/intro/Vision")),
+        desc: {
+            en: "Convolutional networks for images.",
+            ko: "이미지를 다루는 convolutional network.",
+        },
+    },
+    {
+        id: "sequence", title: {en: "Sequence Models", ko: "Sequence Models"}, body: lazy(() => import("./pages/intro/Sequence")),
+        desc: {
+            en: "Recurrent networks for sequences of variable length, and the vanishing gradient.",
+            ko: "길이가 일정하지 않은 sequence를 다루는 recurrent network와 vanishing gradient.",
+        },
+    },
+    {
+        id: "attention", title: {en: "Attention", ko: "Attention"}, body: lazy(() => import("./pages/intro/AttentionModels")),
+        desc: {
+            en: "Attention between two sequences, and models built from self-attention.",
+            ko: "두 sequence 사이의 attention과 self-attention으로 구성한 모델.",
+        },
+    },
+    {
+        id: "language", title: {en: "Language Models", ko: "Language Models"}, body: lazy(() => import("./pages/intro/Language")),
+        desc: {
+            en: "Tokenization, architecture, decoding and post-training of large language models.",
+            ko: "Large language model의 tokenization, 구조, decoding, post-training.",
+        },
+    },
+    {
+        id: "multimodal", title: {en: "Multimodal Models", ko: "Multimodal Models"}, body: lazy(() => import("./pages/intro/Multimodal")),
+        desc: {
+            en: "Models that combine images with text, and models that output robot actions.",
+            ko: "이미지와 텍스트를 함께 다루는 모델과 robot action을 출력하는 모델.",
+        },
+    },
 ]
 
 export interface PageInfo {
@@ -95,6 +132,3 @@ export const PAGES: PageInfo[] = [
         },
     },
 ]
-
-// 아직 쓰지 않은 주제.
-export const PLANNED: Array<{section: SectionId; title: Localized}> = []

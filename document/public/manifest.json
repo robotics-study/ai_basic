@@ -1,0 +1,9 @@
+{
+  "name": "AI · Study",
+  "short_name": "AI",
+  "description": "Study notes on neural network architectures: CNN, RNN, LSTM, attention, transformers, LLMs, VLMs and VLAs, with trained models that run in the browser and layers drawn in 3D.",
+  "start_url": "/ai_basic/",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020"
+}

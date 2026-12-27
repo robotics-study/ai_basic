@@ -1,4 +1,5 @@
 import {T, useTr} from "../i18n"
+import Algorithm from "../ui/Algorithm"
 import {Equation, M} from "../ui/math"
 import Source from "../ui/Source"
 import LlmLab from "../views/LlmLab"
@@ -173,6 +174,37 @@ const Llm = () => {
                 cache에는 <M x="2 L n g d_h"/>개의 수가 저장된다. 따라서 <M x="g"/>를 4 대신 2로 두는 grouped-query attention은 cache를 절반으로
                 줄인다. Demo도 이 cache를 사용한다.
             </p>}/>
+
+            <Algorithm code={`def llm(w₁, …, wₙ):
+    X ← token embeddings                           # 1
+    for each block:
+        Q, K, V ← projections of RMSNorm(X)
+        rotate row t of Q and K by the angles t θᵢ   # 2
+        repeat every head of K and V for its group   # 3
+        X ← X + concat(softmax(Q Kᵀ / √d_h + M) V) W_o
+        X ← X + SwiGLU(RMSNorm(X))                 # 4
+    return RMSNorm(X) Eᵀ                           # 5`} steps={[
+                {
+                    en: "The input consists of subword tokens. No position embedding is added.",
+                    ko: "입력은 subword token이다. Position embedding은 더하지 않는다.",
+                },
+                {
+                    en: "After the rotation the scores depend on relative positions only.",
+                    ko: "회전 후의 score는 상대 위치에만 의존한다.",
+                },
+                {
+                    en: "In grouped-query attention several query heads share one key head and one value head, which reduces the KV cache.",
+                    ko: "Grouped-query attention에서는 여러 query head가 key head와 value head 하나를 공유하므로 KV cache가 작아진다.",
+                },
+                {
+                    en: "The feed-forward network has a multiplicative gate.",
+                    ko: "Feed-forward network에 곱셈 gate가 있다.",
+                },
+                {
+                    en: "The embedding matrix E is also the output matrix (weight tying).",
+                    ko: "Embedding matrix E를 output matrix로도 쓴다(weight tying).",
+                },
+            ]}/>
 
             <h2>Demo</h2>
             <T en={<p>

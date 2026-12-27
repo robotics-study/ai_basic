@@ -1,4 +1,5 @@
 import {T, useTr} from "../i18n"
+import Algorithm from "../ui/Algorithm"
 import {Equation, M} from "../ui/math"
 import Source from "../ui/Source"
 import VlmLab from "../views/VlmLab"
@@ -158,6 +159,33 @@ const Vlm = () => {
                 cross-attention layer를 끼워 넣고(Alayrac et al., 2022), BLIP-2는 별도의 transformer로 이미지를 소수의 query token으로
                 압축한다(Li et al., 2023).
             </p>}/>
+
+            <Algorithm code={`def answer(image, question):
+    Z ← patch outputs of the frozen CLIP image encoder   # 1
+    H ← W₂ ReLU(W₁ LayerNorm(Z) + b₁) + b₂               # 2
+    tokens ← question followed by "?"
+    repeat:
+        X ← [H; embeddings of tokens] + positions
+        w ← most probable next word of decoder(X)        # 3
+        append w to tokens
+    until w = <end>                                      # 4`} steps={[
+                {
+                    en: "The class token is discarded, and one vector per patch remains.",
+                    ko: "Class token은 버리고 patch마다 벡터 하나를 쓴다.",
+                },
+                {
+                    en: "The projector maps the patch vectors to the embedding dimension of the decoder. It is computed once per image.",
+                    ko: "Projector는 patch 벡터를 decoder의 embedding 차원으로 옮긴다. 이미지마다 한 번만 계산한다.",
+                },
+                {
+                    en: "The decoder attends to the image tokens and to all previous words.",
+                    ko: "Decoder는 image token과 앞의 모든 단어에 attention을 적용한다.",
+                },
+                {
+                    en: "Decoding is greedy and stops at the end token.",
+                    ko: "Greedy decoding을 쓰며 end token에서 멈춘다.",
+                },
+            ]}/>
 
             <h2>{t("Demo: Questions and Answers", "Demo: 질문과 답")}</h2>
             <T en={<p>
