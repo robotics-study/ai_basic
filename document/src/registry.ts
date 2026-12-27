@@ -1,42 +1,76 @@
 import {ComponentType, lazy} from "react"
 import {Localized} from "./i18n"
 
+export const REPO = "https://github.com/robotics-study/ai_basic"
+
+type SectionId = "vision" | "sequence" | "attention" | "language" | "multimodal"
+
+export const SECTIONS: Array<{id: SectionId; title: Localized}> = [
+    {id: "vision", title: {en: "Vision", ko: "Vision"}},
+    {id: "sequence", title: {en: "Sequence Models", ko: "Sequence Models"}},
+    {id: "attention", title: {en: "Attention", ko: "Attention"}},
+    {id: "language", title: {en: "Language Models", ko: "Language Models"}},
+    {id: "multimodal", title: {en: "Multimodal Models", ko: "Multimodal Models"}},
+]
+
 export interface PageInfo {
     slug: string
+    section: SectionId
     title: Localized
     blurb: Localized
+    topics: string[]
+    source: {python: string; typescript: string}
     body: ComponentType
 }
 
 // 배열 순서가 읽는 순서다.
 export const PAGES: PageInfo[] = [
     {
-        slug: "cnn", title: {en: "Convolutional Networks (CNN)", ko: "CNN"}, body: lazy(() => import("./pages/Cnn")),
+        slug: "cnn", section: "vision", title: {en: "Convolutional Networks (CNN)", ko: "CNN"}, body: lazy(() => import("./pages/Cnn")),
+        topics: ["CNN"], source: {python: "python/ai/vision/cnn.py", typescript: "document/src/engine/cnn.ts"},
         blurb: {
             en: "Convolution, parameter sharing, pooling and the receptive field, with the activations of a digit classifier shown in 3D.",
             ko: "Convolution, parameter sharing, pooling, receptive field를 다루고, 숫자 분류 모델의 activation을 3D로 나타낸다.",
         },
     },
     {
-        slug: "rnn", title: {en: "Recurrent Networks (RNN)", ko: "RNN"}, body: lazy(() => import("./pages/Rnn")),
+        slug: "rnn", section: "sequence", title: {en: "Recurrent Networks (RNN)", ko: "RNN"}, body: lazy(() => import("./pages/Rnn")),
+        topics: ["RNN"], source: {python: "python/ai/sequence/rnn.py", typescript: "document/src/engine/rnn.ts"},
         blurb: {
             en: "Character-level language modelling, backpropagation through time, and a measurement of the vanishing gradient.",
             ko: "글자 단위 language model, backpropagation through time, vanishing gradient의 측정.",
         },
     },
     {
-        slug: "lstm", title: {en: "Long Short-Term Memory (LSTM)", ko: "LSTM"}, body: lazy(() => import("./pages/Lstm")),
+        slug: "lstm", section: "sequence", title: {en: "Long Short-Term Memory (LSTM)", ko: "LSTM"}, body: lazy(() => import("./pages/Lstm")),
+        topics: ["LSTM"], source: {python: "python/ai/sequence/lstm.py", typescript: "document/src/engine/lstm.ts"},
         blurb: {
             en: "Cell state and gating, the gradient along the cell state, and an empirical comparison with the RNN.",
             ko: "Cell state와 gate의 정식화, cell state를 따르는 기울기의 분석, RNN과의 실험적 비교.",
         },
     },
+    {
+        slug: "attention", section: "attention", title: {en: "Attention", ko: "Attention"}, body: lazy(() => import("./pages/Attention")),
+        topics: ["Cross-attention", "Query · Key · Value"],
+        source: {python: "python/ai/attention/seq2seq.py", typescript: "document/src/engine/seq2seq.ts"},
+        blurb: {
+            en: "The fixed-length bottleneck, scaled dot-product attention, and the alignment learned by a model that translates robot commands into actions.",
+            ko: "고정 길이 벡터의 병목, scaled dot-product attention, 로봇 명령을 동작열로 번역하는 모델이 학습한 정렬.",
+        },
+    },
+    {
+        slug: "transformer", section: "attention", title: {en: "Transformer", ko: "Transformer"}, body: lazy(() => import("./pages/Transformer")),
+        topics: ["Self-attention", "Transformer"],
+        source: {python: "python/ai/attention/transformer.py", typescript: "document/src/engine/transformer.ts"},
+        blurb: {
+            en: "Multi-head self-attention, position embeddings, residual connections and layer normalisation, compared with an LSTM of similar size.",
+            ko: "Multi-head self-attention, position embedding, residual connection, layer normalization을 다루고, 비슷한 크기의 LSTM과 비교한다.",
+        },
+    },
 ]
 
-// 아직 쓰지 않은 주제. 홈에 순서만 보여 준다.
-export const PLANNED: Localized[] = [
-    {en: "Attention", ko: "Attention"},
-    {en: "Transformer", ko: "Transformer"},
-    {en: "Large language models", ko: "LLM"},
-    {en: "Multimodal models", ko: "Multimodal"},
+// 아직 쓰지 않은 주제.
+export const PLANNED: Array<{section: SectionId; title: Localized}> = [
+    {section: "language", title: {en: "Large Language Models", ko: "LLM"}},
+    {section: "multimodal", title: {en: "Multimodal Models", ko: "Multimodal"}},
 ]

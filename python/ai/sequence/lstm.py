@@ -25,14 +25,19 @@ def start(params: Params) -> tuple[Array, Array]:
     return np.zeros(n), np.zeros(n)
 
 
+def cell(z: Array, c: Array) -> tuple[Array, Array, dict[str, Array]]:
+    """Apply the gates, given their stacked inputs z = W x + U h + b. Return h, c and the gates."""
+    i, f, g, o = np.split(z, 4)
+    gates = {"input": sigmoid(i), "forget": sigmoid(f), "output": sigmoid(o)}
+    c = gates["forget"] * c + gates["input"] * np.tanh(g)
+    return gates["output"] * np.tanh(c), c, gates
+
+
 def step(params: Params, token: int, state: tuple[Array, Array]
          ) -> tuple[Array, tuple[Array, Array], dict[str, Array]]:
     """Read one character. Return the scores, the new (h, c) and the gate values."""
     h, c = state
-    i, f, g, o = np.split(params["W"][:, token] + params["U"] @ h + params["b"], 4)
-    gates = {"input": sigmoid(i), "forget": sigmoid(f), "output": sigmoid(o)}
-    c = gates["forget"] * c + gates["input"] * np.tanh(g)
-    h = gates["output"] * np.tanh(c)
+    h, c, gates = cell(params["W"][:, token] + params["U"] @ h + params["b"], c)
     return params["V"] @ h + params["c"], (h, c), gates
 
 

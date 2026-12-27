@@ -5,7 +5,8 @@
 - `python/ai/<분야>/<모델>.py`: numpy 순전파. 사이트에 소스로 그대로 보이므로 주석은 영어로 쓴다. 학습은 `*_train.py`, `train_*.py`가 맡고 PyTorch를 써도 된다.
 - `document/src/engine/`: 같은 계산의 TypeScript 구현. 주석은 영어. 두 구현이 같은 숫자를 내는지 `yarn check:parity`로 확인한다.
 - `document/src/weights/*.bin`: 브라우저가 받는 weight. 형식은 `python/ai/core.py`에 있다.
-- `document/src/views/`: 3D 장면(`useScene` 위에 만든다)과 실험대. `document/src/pages/`: 본문. 목차는 `registry.ts`.
+- `document/src/views/`: 3D 장면(`useScene` 위에 만든다)과 실험대. `document/src/pages/`: 본문. 목차와 묶음(`SECTIONS`)은 `registry.ts`.
+- 상단 바, 사이드바, 목차, footer는 `ui/Shell.tsx`에 있고 자매 사이트(reinforce_learning_basic 등)와 치수와 색을 맞춘다. 새 3D 그림은 `ui/flow.ts`의 판, 관, 막대를 쓴다.
 - 3D 장면은 회전, 이동, 확대와 축소를 모두 지원한다(`StageBox`). 모델의 layer를 왼쪽에서 오른쪽으로 세우고, unit을 누르면 연결선과 계산식을 보여 준다. 여러 time step을 한꺼번에 늘어놓지 않는다.
 - 본문에 적는 수치는 저장소의 weight로 실제로 잰 값이어야 한다.
 - 모든 수식은 `Equation`의 `terms`로 기호를 전부 설명한다.

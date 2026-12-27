@@ -8,8 +8,8 @@ export interface Stage {
     redraw: () => void
     // 장면이 보이는 동안 화면마다 부른다. 움직임을 줄여 달라고 설정한 독자에게는 부르지 않는다.
     animate: (tick: (seconds: number) => void) => void
-    // 그림을 눌렀을 때 맞은 물체와 그 위의 위치를 알려 준다.
-    onPick: (targets: () => THREE.Object3D[], use: (hit: THREE.Intersection) => void) => void
+    // 그림을 눌렀을 때 맞은 물체와 그 위의 위치를 알려 준다. 돌려준 함수를 부르면 더는 알리지 않는다.
+    onPick: (targets: () => THREE.Object3D[], use: (hit: THREE.Intersection) => void) => () => void
 }
 
 export interface View {
@@ -91,7 +91,7 @@ export const useScene = <H,>(view: View, build: (stage: Stage) => H) => {
             reset: place,
         }
 
-        const pickers: Array<(ray: THREE.Raycaster) => void> = []
+        const pickers = new Set<(ray: THREE.Raycaster) => void>()
         let down = [0, 0]
         const press = (e: PointerEvent) => {
             down = [e.clientX, e.clientY]
@@ -112,10 +112,14 @@ export const useScene = <H,>(view: View, build: (stage: Stage) => H) => {
         setHandle(build({
             scene, redraw,
             animate: (tick) => ticks.push(tick),
-            onPick: (targets, use) => pickers.push((ray) => {
-                const [hit] = ray.intersectObjects(targets(), false)
-                if (hit) use(hit)
-            }),
+            onPick: (targets, use) => {
+                const pick = (ray: THREE.Raycaster) => {
+                    const [hit] = ray.intersectObjects(targets(), false)
+                    if (hit) use(hit)
+                }
+                pickers.add(pick)
+                return () => void pickers.delete(pick)
+            },
         }))
 
         let placed = false

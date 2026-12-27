@@ -1,10 +1,12 @@
-import {Suspense, useEffect, useState} from "react"
-import {Link, Route, Routes, useLocation, useParams} from "react-router-dom"
+import {lazy, Suspense, useEffect, useState} from "react"
+import {Link, Route, Routes, useParams} from "react-router-dom"
 import {useLang, useTr} from "./i18n"
-import {PageInfo, PAGES, PLANNED} from "./registry"
+import {PageInfo, PAGES, PLANNED, REPO, SECTIONS} from "./registry"
+import Logo from "./ui/Logo"
+import {Footer, PageToc, SideNav, TopBar, useTo} from "./ui/Shell"
 
-const REPO = "https://github.com/robotics-study/ai_basic"
 const SITE = "AI · Study"
+const Hero = lazy(() => import("./views/Hero"))
 
 const useTitle = (title: string, description: string) => {
     const lang = useLang()
@@ -15,119 +17,115 @@ const useTitle = (title: string, description: string) => {
     }, [title, description, lang])
 }
 
-const Header = () => {
-    const lang = useLang()
-    const {pathname} = useLocation()
-    const t = useTr()
-    return (
-        <header>
-            <Link to={{pathname: "/", search: lang === "ko" ? "?lang=ko" : ""}} className="brand">AI<span> study</span></Link>
-            <nav>
-                <a href={`https://robotics-study.github.io/reinforce_learning_basic/${lang === "ko" ? "?lang=ko" : ""}`}>{t("RL notes", "강화학습 노트")}</a>
-                <a href={REPO}>GitHub</a>
-                <Link to={{pathname, search: lang === "ko" ? "" : "?lang=ko"}}>{lang === "ko" ? "English" : "한국어"}</Link>
-            </nav>
-        </header>
-    )
-}
-
 const Home = () => {
     const t = useTr()
     const lang = useLang()
+    const to = useTo()
     const intro = t(
         "Study notes on neural network architectures. Each page gives the formulation and analysis of one model, together with a 3D visualisation computed in the browser from trained parameters.",
         "신경망 구조에 대한 학습 노트. 각 페이지는 모델 하나의 정식화와 분석을 다루며, 학습된 파라미터로 브라우저에서 계산한 3D 시각화를 포함한다.")
     useTitle(SITE, intro)
     return (
-        <main className="home">
-            <h1>AI study</h1>
-            <p className="lead">{intro}</p>
-            <ol className="cards">
-                {PAGES.map((p, i) => (
-                    <li key={p.slug}><Link to={{pathname: `/algo/${p.slug}`, search: lang === "ko" ? "?lang=ko" : ""}}>
-                        <small>{i + 1}</small><h2>{p.title[lang]}</h2><p>{p.blurb[lang]}</p>
-                    </Link></li>
+        <>
+            <TopBar/>
+            <main className="home">
+                <div className="hero">
+                    <Logo size={46} id="logo-hero"/>
+                    <h1>artificial intelligence <b>study</b></h1>
+                    <p>{intro}</p>
+                    <div className="topics">
+                        {PAGES.flatMap((p) => p.topics).concat("Python / TypeScript").map((x) => <span key={x}>{x}</span>)}
+                    </div>
+                    <div className="actions">
+                        <Link className="start" to={to(`/algo/${PAGES[0].slug}`)}>{t("Start reading", "학습 시작")}</Link>
+                        <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </div>
+                </div>
+                <Suspense fallback={<div className="stage"/>}><Hero/></Suspense>
+                {SECTIONS.map(({id, title}) => (
+                    <section key={id}>
+                        <h2>{title[lang]}</h2>
+                        <div className="cards">
+                            {PAGES.filter((p) => p.section === id).map((p) => (
+                                <Link key={p.slug} to={to(`/algo/${p.slug}`)}><h3>{p.title[lang]}</h3><p>{p.blurb[lang]}</p></Link>
+                            ))}
+                            {PLANNED.filter((p) => p.section === id).map((p) => (
+                                <div key={p.title.en}><h3>{p.title[lang]}</h3><p>{t("In preparation", "준비 중")}</p></div>
+                            ))}
+                        </div>
+                    </section>
                 ))}
-                {PLANNED.map((p, i) => (
-                    <li key={p.en} className="planned"><small>{PAGES.length + i + 1}</small><h2>{p[lang]}</h2>
-                        <p>{t("In preparation", "준비 중")}</p></li>
-                ))}
-            </ol>
-        </main>
-    )
-}
-
-const Toc = ({page}: {page: PageInfo}) => {
-    const lang = useLang()
-    const t = useTr()
-    const [heads, setHeads] = useState<string[]>([])
-    // 본문은 나중에 도착하므로 렌더된 제목을 지켜보다가 읽는다.
-    useEffect(() => {
-        const article = document.querySelector("article")
-        if (!article) return
-        const read = () => {
-            const found = [...article.querySelectorAll("h2")]
-            found.forEach((h, i) => {
-                h.id = `s${i + 1}`
-            })
-            const names = found.map((h) => h.textContent ?? "")
-            setHeads((old) => (old.join("\n") === names.join("\n") ? old : names))
-        }
-        const watch = new MutationObserver(read)
-        watch.observe(article, {childList: true, subtree: true})
-        read()
-        return () => watch.disconnect()
-    }, [page, lang])
-    return (
-        <aside>
-            {PAGES.map((p) => (
-                <Link key={p.slug} aria-current={p === page ? "page" : undefined}
-                      to={{pathname: `/algo/${p.slug}`, search: lang === "ko" ? "?lang=ko" : ""}}>{p.title[lang]}</Link>
-            ))}
-            <hr/>
-            <small>{t("On this page", "이 페이지")}</small>
-            {heads.map((h, i) => <a key={h} className="sub" href={`#s${i + 1}`}>{h}</a>)}
-        </aside>
-    )
-}
-
-const Article = () => {
-    const {slug} = useParams()
-    const lang = useLang()
-    const t = useTr()
-    const at = PAGES.findIndex((p) => p.slug === slug)
-    const page: PageInfo | undefined = PAGES[at]
-    useTitle(page ? `${page.title[lang]} · ${SITE}` : SITE, page?.blurb[lang] ?? "")
-    useEffect(() => window.scrollTo(0, 0), [slug])
-    if (!page) return <main className="home"><h1>{t("Page not found", "페이지를 찾을 수 없습니다")}</h1><Link to="/">AI study</Link></main>
-    const Body = page.body
-    const search = lang === "ko" ? "?lang=ko" : ""
-    return (
-        <div className="layout">
-            <Toc page={page}/>
-            <main>
-                <article>
-                    <h1>{page.title[lang]}</h1>
-                    <Suspense fallback={<p className="notice">…</p>}><Body key={page.slug}/></Suspense>
-                </article>
-                <nav className="around">
-                    {PAGES[at - 1] && <Link to={{pathname: `/algo/${PAGES[at - 1].slug}`, search}}>← {PAGES[at - 1].title[lang]}</Link>}
-                    {PAGES[at + 1] && <Link className="next" to={{pathname: `/algo/${PAGES[at + 1].slug}`, search}}>{PAGES[at + 1].title[lang]} →</Link>}
-                </nav>
             </main>
-        </div>
+            <Footer/>
+        </>
     )
+}
+
+const Missing = () => {
+    const t = useTr()
+    const to = useTo()
+    return (
+        <>
+            <TopBar/>
+            <main className="home"><div className="hero">
+                <h1>{t("Page not found", "페이지를 찾을 수 없습니다")}</h1><Link to={to("/")}>{t("Home", "홈")}</Link>
+            </div></main>
+            <Footer/>
+        </>
+    )
+}
+
+const Article = ({page}: {page: PageInfo}) => {
+    const lang = useLang()
+    const t = useTr()
+    const to = useTo()
+    const [menu, setMenu] = useState(false)
+    const at = PAGES.indexOf(page)
+    useTitle(`${page.title[lang]} · ${SITE}`, page.blurb[lang])
+    useEffect(() => window.scrollTo(0, 0), [page])
+    const Body = page.body
+    return (
+        <>
+            <TopBar onMenu={() => setMenu(!menu)}/>
+            <div className="layout">
+                <SideNav page={page} open={menu} onLeave={() => setMenu(false)}/>
+                <main>
+                    <article>
+                        <p className="eyebrow">{SECTIONS.find((s) => s.id === page.section)?.title[lang]}</p>
+                        <h1>{page.title[lang]}</h1>
+                        <div className="code-links">
+                            <small>{t("Source code", "소스 코드")}</small>
+                            {Object.entries(page.source).map(([name, path]) => (
+                                <a key={name} href={`${REPO}/blob/main/${path}`} target="_blank" rel="noopener noreferrer">&lt;&gt; {name}</a>
+                            ))}
+                        </div>
+                        <Suspense fallback={<p className="notice">…</p>}><Body key={page.slug}/></Suspense>
+                        <nav className="around">
+                            {PAGES[at - 1] && <Link to={to(`/algo/${PAGES[at - 1].slug}`)}>← {PAGES[at - 1].title[lang]}</Link>}
+                            {PAGES[at + 1] && <Link className="next" to={to(`/algo/${PAGES[at + 1].slug}`)}>{PAGES[at + 1].title[lang]} →</Link>}
+                        </nav>
+                    </article>
+                </main>
+                <PageToc page={page}/>
+            </div>
+            {menu && <div className="backdrop" onClick={() => setMenu(false)}/>}
+            <Footer/>
+        </>
+    )
+}
+
+const Chosen = () => {
+    const {slug} = useParams()
+    const page = PAGES.find((p) => p.slug === slug)
+    return page ? <Article page={page}/> : <Missing/>
 }
 
 const App = () => (
-    <>
-        <Header/>
-        <Routes>
-            <Route path="/" element={<Home/>}/>
-            <Route path="/algo/:slug" element={<Article/>}/>
-            <Route path="*" element={<Article/>}/>
-        </Routes>
-    </>
+    <Routes>
+        <Route path="/" element={<Home/>}/>
+        <Route path="/algo/:slug" element={<Chosen/>}/>
+        <Route path="*" element={<Missing/>}/>
+    </Routes>
 )
 
 export default App

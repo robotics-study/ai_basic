@@ -2,8 +2,9 @@ import {useEffect} from "react"
 import * as THREE from "three"
 import {useTr} from "../i18n"
 import StageBox from "../ui/StageBox"
-import {heat, label, signed, Tile} from "../ui/tiles"
-import {dispose, Stage, useScene} from "../ui/useScene"
+import {addBars, addPipes, empty, frame, onPlane, Pipe, Plane, Point, Prediction, segments, stand, titleAbove} from "../ui/flow"
+import {heat, label, signed, Tile, visible} from "../ui/tiles"
+import {Stage, useScene} from "../ui/useScene"
 
 // 한 step의 계산을 왼쪽에서 오른쪽으로 놓은 layer들. 이전 step의 상태도 입력 layer에 함께 둔다.
 
@@ -23,16 +24,11 @@ export interface Link extends Unit {
 export interface StepData {
     planes: Partial<Record<PlaneName, Float64Array>>
     token: number
-    predictions: Array<{char: string; probability: number}>
+    predictions: Prediction[]
 }
 
-type Point = [number, number, number]
-
-interface PlaneSpec {
+interface PlaneSpec extends Plane {
     title: string
-    x: number
-    y: number
-    side: number
     gate?: boolean
 }
 
@@ -40,8 +36,7 @@ interface Layout {
     planes: Partial<Record<PlaneName, PlaneSpec>>
     letters: {x: number; y: number; side: number}
     bars: number
-    // 신호가 지나는 관. 같은 stage의 신호는 동시에 움직인다. 흐린 관은 다음 step으로 넘어가는 상태다.
-    pipes: Array<{path: Point[]; color: string; stage?: number}>
+    pipes: Pipe[]          // 흐린 관은 다음 step으로 넘어가는 상태다
     from: Point
     target: Point
 }
@@ -52,15 +47,6 @@ const INPUT = "#0ea5c6"
 const OUT = "#10b981"
 const GATE = "#c9a227"
 const CELLS = 16
-// 판은 입력 쪽(-x)과 독자 쪽(+z) 사이를 본다. 옆으로 완전히 세우면 칸이 눌려 보인다.
-const TURN = 0.8
-const ACROSS = new THREE.Vector3(Math.cos(TURN), 0, Math.sin(TURN))
-const FRONT = new THREE.Vector3(-Math.sin(TURN), 0, Math.cos(TURN))
-
-// 가운데가 (x, y)이고 한 변이 side인 판 위의 점. right와 down은 0..1이다.
-const onPlane = ({x, y, side}: {x: number; y: number; side: number}, right: number, down: number, lift = 0.03): THREE.Vector3 =>
-    new THREE.Vector3(x, y + (0.5 - down) * side, 0).addScaledVector(ACROSS, (right - 0.5) * side).addScaledVector(FRONT, lift)
-
 const LAYOUTS: Record<Kind, Layout> = {
     rnn: {
         letters: {x: -8, y: 3, side: 3.4},
@@ -110,123 +96,48 @@ const LAYOUTS: Record<Kind, Layout> = {
     },
 }
 
-const v = ([x, y, z]: Point) => new THREE.Vector3(x, y, z)
-
-const pipe = (path: Point[], color: string, faint: boolean): THREE.Group => {
-    const group = new THREE.Group()
-    const radius = faint ? 0.05 : 0.09
-    const material = () => new THREE.MeshLambertMaterial({color, transparent: faint, opacity: faint ? 0.45 : 1})
-    const up = new THREE.Vector3(0, 1, 0)
-    path.slice(1).forEach((to, i) => {
-        const [a, b] = [v(path[i]), v(to)]
-        const last = i === path.length - 2
-        const way = b.clone().sub(a)
-        const length = way.length() - (last ? 0.45 : 0)
-        way.normalize()
-        const rod = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 12), material())
-        rod.quaternion.setFromUnitVectors(up, way)
-        rod.position.copy(a).addScaledVector(way, length / 2)
-        group.add(rod)
-        if (last) {
-            const tip = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.45, 16), material())
-            tip.quaternion.copy(rod.quaternion)
-            tip.position.copy(b).addScaledVector(way, -0.225)
-            group.add(tip)
-        }
-    })
-    return group
+const cellAt = (p: PlaneSpec, k: number) => onPlane(p, (k % CELLS + 0.5) / CELLS, (Math.floor(k / CELLS) + 0.5) / CELLS)
+const cellFrame = (p: PlaneSpec, k: number) => {
+    const [row, col] = [Math.floor(k / CELLS), k % CELLS]
+    return frame(p, col / CELLS, row / CELLS, (col + 1) / CELLS, (row + 1) / CELLS)
 }
 
-const along = (path: Point[], t: number): THREE.Vector3 => {
-    const points = path.map(v)
-    const lengths = points.slice(1).map((p, i) => p.distanceTo(points[i]))
-    let left = t * lengths.reduce((a, b) => a + b, 0)
-    const i = lengths.findIndex((n) => left <= n || ((left -= n), false))
-    return i < 0 ? points[points.length - 1] : points[i].clone().lerp(points[i + 1], left / lengths[i])
-}
-
-const cellAt = (p: PlaneSpec, k: number, [down, right]: [number, number] = [0.5, 0.5]): THREE.Vector3 =>
-    onPlane(p, (k % CELLS + right) / CELLS, (Math.floor(k / CELLS) + down) / CELLS)
-
-const SECONDS = 1
-
-const buildFor = (kind: Kind, alphabet: string) => ({scene, redraw, animate, onPick}: Stage) => {
+const buildFor = (kind: Kind, alphabet: string) => (stage: Stage) => {
+    const {scene, redraw, onPick} = stage
     const layout = LAYOUTS[kind]
     const tiles = (Object.entries(layout.planes) as Array<[PlaneName, PlaneSpec]>).map(([name, spec]) => {
         const tile = new Tile(CELLS, CELLS, spec.side)
-        tile.mesh.position.set(spec.x, spec.y, 0)
-        tile.mesh.rotation.y = -TURN
-        const title = label(spec.title, 0.6)
-        title.position.set(spec.x, spec.y + spec.side / 2 + 0.34, 0)
-        scene.add(tile.mesh, title)
+        stand(tile.mesh, spec)
+        scene.add(tile.mesh, titleAbove(spec, spec.title))
         return {name, spec, tile}
     })
 
     const {letters} = layout
     const pitch = letters.side / 6
     const letterAt = (i: number, lift = 0.06) => onPlane(letters, (i % 6 + 0.5) / 6, (Math.floor(i / 6) + 0.5) / 6, lift)
-    const inputTitle = label("x(t)", 0.6)
-    inputTitle.position.set(letters.x, letters.y + letters.side / 2 + 0.42, 0)
     const slate = new THREE.Mesh(new THREE.PlaneGeometry(letters.side, letters.side),
         new THREE.MeshBasicMaterial({color: "#131b34", side: THREE.DoubleSide}))
-    slate.position.set(letters.x, letters.y, 0)
-    slate.rotation.y = -TURN
+    stand(slate, letters)
     const lamp = new THREE.Mesh(new THREE.PlaneGeometry(pitch, pitch), new THREE.MeshBasicMaterial({color: "#facc15", side: THREE.DoubleSide}))
-    lamp.rotation.y = -TURN
-    scene.add(inputTitle, slate, lamp)
+    stand(lamp, letters)
+    scene.add(titleAbove(letters, "x(t)"), slate, lamp)
     ;[...alphabet].forEach((c, i) => {
-        const sprite = label(c === " " ? "␣" : c === "\n" ? "↵" : c, pitch * 0.95, "#9fb0cc")
+        const sprite = label(visible(c), pitch * 0.95, "#9fb0cc")
         sprite.position.copy(letterAt(i, 0.2))
         scene.add(sprite)
     })
 
-    const outTitle = label("prediction", 0.6)
-    const barsTop = kind === "rnn" ? 3 : 0.6
-    outTitle.position.set(layout.bars + 0.6, barsTop + 0.9, 0)
-    scene.add(outTitle)
-    layout.pipes.forEach(({path, color, stage}) => scene.add(pipe(path, color, stage === undefined)))
+    addPipes(stage, layout.pipes)
+    const paintBars = addBars(scene, layout.bars, kind === "rnn" ? 3 : 0.6)
     const back = label("next step", 0.55)
     back.position.set(kind === "rnn" ? -4 : 1.5, kind === "rnn" ? -4.8 : -5.95, 0)
-    scene.add(back)
-
-    const flows = layout.pipes.flatMap(({path, stage}) => (stage === undefined ? [] : [{path, stage}]))
-    const balls = flows.map(() => {
-        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 14), new THREE.MeshBasicMaterial({color: "#ff5c8a"}))
-        ball.visible = false
-        scene.add(ball)
-        return ball
-    })
-    const stages = Math.max(...flows.map((f) => f.stage)) + 1
-    animate((now) => {
-        const phase = now / SECONDS % (stages + 0.8)
-        flows.forEach(({path, stage}, i) => {
-            balls[i].visible = phase >= stage && phase < stage + 1
-            if (balls[i].visible) balls[i].position.copy(along(path, phase - stage))
-        })
-    })
-
-    const bars = new THREE.Group()
     const lines = new THREE.Group()
-    scene.add(bars, lines)
-    const empty = (group: THREE.Group) => {
-        dispose(group)
-        group.clear()
-    }
+    scene.add(back, lines)
     return {
         paint: ({planes, token, predictions}: StepData) => {
             for (const {name, spec, tile} of tiles) tile.paint(planes[name]!, spec.gate ? heat : signed)
             lamp.position.copy(letterAt(token))
-            empty(bars)
-            predictions.forEach(({char, probability}, i) => {
-                const y = barsTop - i * 0.66
-                const width = 0.06 + 2.6 * probability
-                const bar = new THREE.Mesh(new THREE.BoxGeometry(width, 0.42, 0.42),
-                    new THREE.MeshLambertMaterial({color: i === 0 ? "#22d3ee" : STATE}))
-                bar.position.set(layout.bars + width / 2, y, 0)
-                const name = label(char, 0.62)
-                name.position.set(layout.bars - 0.4, y, 0)
-                bars.add(bar, name)
-            })
+            paintBars(predictions)
             redraw()
         },
         mark: (unit: Unit, links: Link[], usesInput: boolean, token: number) => {
@@ -234,17 +145,13 @@ const buildFor = (kind: Kind, alphabet: string) => ({scene, redraw, animate, onP
             const spec = layout.planes[unit.plane]
             if (!spec) return
             const own = cellAt(spec, unit.k)
-            const draw = (points: THREE.Vector3[], color: string) => lines.add(new THREE.LineSegments(
-                new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({color})))
-            const frame = (p: PlaneSpec, k: number) => ([[0, 0], [0, 1], [1, 1], [1, 0]] as Array<[number, number]>)
-                .flatMap((c, i, all) => [cellAt(p, k, c), cellAt(p, k, all[(i + 1) % 4])])
-            draw(frame(spec, unit.k), "#f59e0b")
+            lines.add(segments(cellFrame(spec, unit.k), "#f59e0b"))
             for (const link of links) {
                 const source = layout.planes[link.plane]
                 if (!source) continue
-                draw([...frame(source, link.k), cellAt(source, link.k), own], link.positive ? "#22b8d4" : "#f43f5e")
+                lines.add(segments([...cellFrame(source, link.k), cellAt(source, link.k), own], link.positive ? "#22b8d4" : "#f43f5e"))
             }
-            if (usesInput) draw([letterAt(token), own], "#facc15")
+            if (usesInput) lines.add(segments([letterAt(token), own], "#facc15"))
             redraw()
         },
         listen: (use: (unit: Unit) => void) => onPick(() => tiles.map((x) => x.tile.mesh), (hit) => {
@@ -270,7 +177,7 @@ const LayerView = ({kind, alphabet, step, unit, links, usesInput, onPick}: Layer
     const t = useTr()
     const {from, target} = LAYOUTS[kind]
     const {box, handle, error, move} = useScene({from, target, fov: 30}, buildFor(kind, alphabet))
-    useEffect(() => void handle?.listen(onPick), [handle, onPick])
+    useEffect(() => handle?.listen(onPick), [handle, onPick])
     useEffect(() => void handle?.paint(step), [handle, step])
     useEffect(() => void handle?.mark(unit, links, usesInput, step.token), [handle, unit, links, usesInput, step])
     return <StageBox box={box} error={error} move={move}

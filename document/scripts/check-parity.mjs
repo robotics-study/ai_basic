@@ -7,7 +7,7 @@ import {build} from "esbuild"
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const {outputFiles} = await build({
     stdin: {
-        contents: ["weights", "cnn", "rnn", "lstm"].map((m) => `export * as ${m} from "./src/engine/${m}.ts"`).join("\n"),
+        contents: ["weights", "cnn", "rnn", "lstm", "transformer", "seq2seq"].map((m) => `export * as ${m} from "./src/engine/${m}.ts"`).join("\n"),
         resolveDir: root, loader: "ts",
     },
     bundle: true, format: "esm", write: false,
@@ -33,5 +33,19 @@ for (const kind of ["rnn", "lstm"]) {
     const steps = engine[kind].run(w, [...golden[kind].text].map((c) => w.about.alphabet.indexOf(c)))
     compare(`${kind} scores`, golden[kind].scores, steps[steps.length - 1].scores)
     compare(`${kind} influence`, golden[kind].influence, engine[kind].influence(w, steps, 1))
+}
+{
+    const {text, ...want} = golden.transformer
+    const w = weights("story_transformer")
+    const last = engine.transformer.run(w, [...text].map((c) => w.about.alphabet.indexOf(c))).at(-1)
+    const got = {scores: last.scores, stream: last.blocks.at(-1).out, weights: last.blocks[1].weights[2]}
+    for (const name of Object.keys(want)) compare(`transformer ${name}`, want[name], got[name])
+}
+{
+    const {command, ...want} = golden.seq2seq
+    const w = weights("commands_attention")
+    const words = [...command.split(" "), "."].map((x) => w.about.words.indexOf(x))
+    const steps = engine.seq2seq.decode(w, words, w.about.symbols.indexOf("."))
+    for (const name of Object.keys(want)) compare(`seq2seq ${name}`, want[name], steps.flatMap((s) => [...s[name]]))
 }
 process.exit(failed ? 1 : 0)
