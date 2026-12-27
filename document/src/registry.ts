@@ -85,9 +85,16 @@ export const PAGES: PageInfo[] = [
             ko: "합성 장면으로 학습한 Vision Transformer와 CLIP, 결합 테스트, 고정된 image token을 읽고 장면을 설명하고 질문에 답하는 decoder.",
         },
     },
+    {
+        slug: "vla", section: "multimodal", title: {en: "Vision-Language-Action Models (VLA)", ko: "VLA"}, body: lazy(() => import("./pages/Vla")),
+        topics: ["RT-2", "Action tokens", "Behavior cloning", "DART", "Co-fine-tuning", "Robot arm"],
+        source: {python: "python/ai/action/vla.py", typescript: "document/src/engine/vla.ts"},
+        blurb: {
+            en: "The vision-language model with action tokens in its vocabulary, fine-tuned on demonstrations to drive a simulated arm, with a test of transfer to an instruction the robot data never contains.",
+            ko: "Vision-language model의 vocabulary에 행동 token을 추가하고 시연으로 fine-tuning하여 모의 로봇 팔을 조종한다. 로봇 데이터에 없는 지시로의 전이를 시험한다.",
+        },
+    },
 ]
 
 // 아직 쓰지 않은 주제.
-export const PLANNED: Array<{section: SectionId; title: Localized}> = [
-    {section: "multimodal", title: {en: "Vision-Language-Action Models (VLA)", ko: "VLA"}},
-]
+export const PLANNED: Array<{section: SectionId; title: Localized}> = []

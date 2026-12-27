@@ -7,7 +7,7 @@ import {build} from "esbuild"
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const {outputFiles} = await build({
     stdin: {
-        contents: ["weights", "cnn", "rnn", "lstm", "transformer", "seq2seq", "bpe", "llm", "scenes", "clip", "vlm"].map((m) => `export * as ${m} from "./src/engine/${m}.ts"`).join("\n"),
+        contents: ["weights", "cnn", "rnn", "lstm", "transformer", "seq2seq", "bpe", "llm", "scenes", "clip", "vlm", "tabletop", "vla"].map((m) => `export * as ${m} from "./src/engine/${m}.ts"`).join("\n"),
         resolveDir: root, loader: "ts",
     },
     bundle: true, format: "esm", write: false,
@@ -70,5 +70,18 @@ for (const kind of ["rnn", "lstm"]) {
     compare("vlm answer", tokens, engine.vlm.answer(decoder, seen, question))
     const {scores} = engine.vlm.forward(decoder, seen, tokens)
     compare("vlm scores", want.scores, scores.at(-1))
+}
+{
+    const {words, ...want} = golden.vla
+    const policy = weights("tabletop_vla")
+    const things = [[8, 8, "red", "circle"], [24, 8, "blue", "cross"], [24, 24, "yellow", "square"]].map(([x, y, color, shape]) => ({x, y, color, shape}))
+    const world = engine.tabletop.step({things, x: 9, y: 9, closed: false, held: null}, 0, 0, true)
+    const camera = engine.tabletop.render(world)
+    compare("tabletop pixels", want.image, camera)
+    const decision = engine.vla.act(policy, camera, words)
+    compare("vla action", want.action, [decision.dx, decision.dy, Number(decision.close)])
+    const vocabulary = policy.about.vocabulary
+    const {scores} = engine.vlm.forward(policy, engine.vlm.imageTokens(policy, policy, camera), [...words, "?"].map((x) => vocabulary.indexOf(x)))
+    compare("vla scores", want.scores, scores.at(-1))
 }
 process.exit(failed ? 1 : 0)

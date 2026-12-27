@@ -38,7 +38,7 @@ const normalise = (rows: Float64Array[]) => {
     return flat.map((v) => v / (2 * s || 1))
 }
 
-const build = (stage: Stage) => {
+const builder = (encoder: string) => (stage: Stage) => {
     const {scene, redraw} = stage
     const place = (tile: Tile, plane: Plane, title: string, parent: THREE.Object3D = scene) => {
         stand(tile.mesh, plane)
@@ -52,7 +52,7 @@ const build = (stage: Stage) => {
     stand(overlay.mesh, IMAGE)
     overlay.mesh.translateZ(0.04)
     scene.add(overlay.mesh)
-    const features = place(new Tile(SHOWN, PATCHES, FEATURES.side, FEATURES.height), FEATURES, "CLIP patches (frozen)")
+    const features = place(new Tile(SHOWN, PATCHES, FEATURES.side, FEATURES.height), FEATURES, encoder)
     const tokens = place(new Tile(SHOWN, PATCHES, TOKENS.side, TOKENS.height), TOKENS, "projector")
     addPipes(stage, [
         {path: [[-10.7, 0, 0], [-8.8, 0, 0]], color: MAIN, stage: 0},
@@ -107,9 +107,9 @@ const build = (stage: Stage) => {
     }
 }
 
-const VlmView = ({data}: {data: VlmData}) => {
+const VlmView = ({data, encoder = "CLIP patches (frozen)"}: {data: VlmData; encoder?: string}) => {
     const t = useTr()
-    const {box, handle, error, move} = useScene({from: [-4, 3.5, 38], target: [-0.5, -0.5, 0], fov: 30}, build)
+    const {box, handle, error, move} = useScene({from: [-4, 3.5, 38], target: [-0.5, -0.5, 0], fov: 30}, builder(encoder))
     useEffect(() => void handle?.paint(data), [handle, data])
     return <StageBox box={box} error={error} move={move} label={t("Vision-language model in 3D", "vision-language model을 나타낸 3D 그림")}/>
 }

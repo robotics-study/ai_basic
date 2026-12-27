@@ -190,6 +190,13 @@ input[type="range"] { accent-color: var(--accent); vertical-align: middle; }
 .prob .caption small { color: var(--muted); margin-right: 6px; }
 .row.questions { flex-wrap: wrap; }
 @media (max-width: 860px) { .scene-editor { grid-template-columns: 1fr; } .prob-list.wide .prob { grid-template-columns: 24px 1fr 60px 44px; } }
+.robot { display: grid; grid-template-columns: 1fr 200px; gap: 12px; align-items: start; }
+.robot .camera { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.robot .camera small { color: var(--muted); }
+.robot .slot { display: flex; gap: 2px; font: .72rem/1.6 var(--mono); }
+.robot .slot span { padding: 0 3px; border-radius: 3px; background: var(--surface-2); }
+.robot .slot span.on { background: var(--accent); color: #fff; }
+@media (max-width: 860px) { .robot { grid-template-columns: 1fr; } }
 @media (max-width: 1080px) {
     .layout { grid-template-columns: 250px minmax(0, 1fr); }
     .toc { display: none; }
