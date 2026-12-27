@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ai.attention import seq2seq, transformer
 from ai.core import load_weights
 from ai.sequence import lstm, rnn
 from ai.vision import cnn
@@ -18,6 +19,7 @@ from ai.vision.cnn_train import load
 
 DOCS = Path(__file__).resolve().parents[2] / "document"
 TEXT = "once upon a time, there was a little girl"
+COMMAND = "left after walk twice then back"
 
 
 def golden(mnist: Path) -> dict[str, object]:
@@ -42,6 +44,19 @@ def golden(mnist: Path) -> dict[str, object]:
             "text": TEXT, "scores": scores.tolist(),
             "influence": module.influence(params, tokens, 1),
         }
+    params, about = load_weights(DOCS / "src/weights/story_transformer.bin")
+    tokens = [str(about["alphabet"]).index(c) for c in TEXT]
+    trace = transformer.forward(params, tokens, int(str(about["heads"])))
+    out["transformer"] = {
+        "text": TEXT, "scores": trace["scores"][-1].tolist(),
+        "stream": trace["stream"][-1][-1].tolist(), "weights": trace["weights"][1][2, -1].tolist(),
+    }
+    params, about = load_weights(DOCS / "src/weights/commands_attention.bin")
+    words = [list(about["words"]).index(w) for w in [*COMMAND.split(), "."]]  # type: ignore[call-overload]
+    steps = seq2seq.decode(params, words, list(about["symbols"]).index("."))  # type: ignore[call-overload]
+    out["seq2seq"] = {"command": COMMAND, **{
+        k: np.concatenate([s[k] for s in steps]).tolist()
+        for k in ("scores", "weights", "context")}}
     return out
 
 

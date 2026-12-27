@@ -52,17 +52,15 @@ def batch(data: Tensor, size: int, length: int, rng: np.random.Generator) -> tup
     return rows[:, :-1], rows[:, 1:]
 
 
-def loss_of(model: CharModel, x: Tensor, y: Tensor) -> Tensor:
+def loss_of(model: nn.Module, x: Tensor, y: Tensor) -> Tensor:
     return nn.functional.cross_entropy(model(x).flatten(0, 1), y.flatten())
 
 
-def train(kind: str, data: Tensor, steps: int, hidden: int = 256, size: int = 128,
-          length: int = 160, lr: float = 3e-3, device: str = "cpu") -> tuple[CharModel, float]:
-    """Return the model and its loss on the last tenth of the text, which it never trains on."""
-    torch.manual_seed(0)
+def fit(model: nn.Module, data: Tensor, steps: int, size: int = 128, length: int = 160,
+        lr: float = 3e-3, device: str = "cpu", name: str = "model") -> float:
+    """Train in place. Return the loss on the last tenth of the text, which it never trains on."""
     rng = np.random.default_rng(0)
     cut = len(data) * 9 // 10
-    model = CharModel(kind, hidden).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     plan = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
     for t in range(1, steps + 1):
@@ -74,11 +72,18 @@ def train(kind: str, data: Tensor, steps: int, hidden: int = 256, size: int = 12
         opt.step()
         plan.step()
         if t % 500 == 0:
-            print(f"{kind} {t}/{steps} loss {loss.item():.3f}", flush=True)
+            print(f"{name} {t}/{steps} loss {loss.item():.3f}", flush=True)
     with torch.no_grad():
         held = [loss_of(model, *(b.to(device) for b in batch(data[cut:], size, length, rng)))
                 for _ in range(20)]
-    return model, float(torch.stack(held).mean())
+    return float(torch.stack(held).mean())
+
+
+def train(kind: str, data: Tensor, steps: int, hidden: int = 256, size: int = 128,
+          length: int = 160, lr: float = 3e-3, device: str = "cpu") -> tuple[CharModel, float]:
+    torch.manual_seed(0)
+    model = CharModel(kind, hidden).to(device)
+    return model, fit(model, data, steps, size, length, lr, device, kind)
 
 
 def main(argv: list[str]) -> None:

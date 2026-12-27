@@ -3,7 +3,7 @@ import {Weights} from "./weights"
 
 const sigmoid = (x: number) => 1 / (1 + Math.exp(-x))
 
-export interface LstmStep {
+export interface Cell {
     h: Float64Array
     c: Float64Array
     before: Float64Array        // the cell before this step
@@ -11,7 +11,21 @@ export interface LstmStep {
     forget: Float64Array
     output: Float64Array
     content: Float64Array       // candidate content g
+}
+
+export interface LstmStep extends Cell {
     scores: Float64Array
+}
+
+// Applies the gates, given their stacked inputs z = W x + U h + b.
+export const cell = (z: Float64Array, before: Float64Array): Cell => {
+    const n = before.length
+    const input = z.slice(0, n).map(sigmoid)
+    const forget = z.slice(n, 2 * n).map(sigmoid)
+    const content = z.slice(2 * n, 3 * n).map(Math.tanh)
+    const output = z.slice(3 * n).map(sigmoid)
+    const c = before.map((v, i) => forget[i] * v + input[i] * content[i])
+    return {h: c.map((v, i) => output[i] * Math.tanh(v)), c, before, input, forget, output, content}
 }
 
 export const run = (w: Weights, tokens: number[], known: LstmStep[] = []): LstmStep[] => {
@@ -20,15 +34,10 @@ export const run = (w: Weights, tokens: number[], known: LstmStep[] = []): LstmS
     let h: Float64Array = steps.at(-1)?.h ?? new Float64Array(n)
     let c: Float64Array = steps.at(-1)?.c ?? new Float64Array(n)
     for (const token of tokens.slice(steps.length)) {
-        const z = drive(w, token, h)
-        const input = z.slice(0, n).map(sigmoid)
-        const forget = z.slice(n, 2 * n).map(sigmoid)
-        const content = z.slice(2 * n, 3 * n).map(Math.tanh)
-        const output = z.slice(3 * n).map(sigmoid)
-        const before = c
-        c = before.map((v, i) => forget[i] * v + input[i] * content[i])
-        h = c.map((v, i) => output[i] * Math.tanh(v))
-        steps.push({h, c, before, input, forget, output, content, scores: read(w, h)})
+        const next = cell(drive(w, token, h), c)
+        h = next.h
+        c = next.c
+        steps.push({...next, scores: read(w, h)})
     }
     return steps
 }

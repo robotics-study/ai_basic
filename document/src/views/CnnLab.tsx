@@ -8,7 +8,7 @@ import {css, heat, signed} from "../ui/tiles"
 import {useWeights} from "../ui/useWeights"
 import CnnView, {Unit} from "./CnnView"
 
-const SAMPLES = digits.map((d) => d.map((v) => v / 255))
+export const SAMPLES = digits.map((d) => d.map((v) => v / 255))
 
 const Grid = ({values, color}: {values: number[]; color: (v: number) => string}) => (
     <div className="grid3">
@@ -62,7 +62,7 @@ const Arithmetic = ({trace, unit, w}: {trace: CnnTrace; unit: Unit; w: Record<st
 }
 
 // 처음에는 첫 conv layer에서 가장 크게 반응한 칸을 고른다.
-const strongest = ({relu1: {data, size}}: CnnTrace): Unit => {
+export const strongest = ({relu1: {data, size}}: CnnTrace): Unit => {
     const i = data.indexOf(Math.max(...data))
     return {layer: "relu1", map: Math.floor(i / size / size), row: Math.floor(i / size) % size, col: i % size}
 }

@@ -130,7 +130,7 @@ const build = ({scene, redraw, onPick}: Stage) => {
 const CnnView = ({trace, unit, onPick}: {trace: CnnTrace; unit: Unit; onPick: (unit: Unit) => void}) => {
     const t = useTr()
     const {box, handle, error, move} = useScene({from: [-13.5, 6.5, 19.5], target: [-0.6, 0, 0]}, build)
-    useEffect(() => void handle?.listen(onPick), [handle, onPick])
+    useEffect(() => handle?.listen(onPick), [handle, onPick])
     useEffect(() => void handle?.paint(trace), [handle, trace])
     useEffect(() => void handle?.mark(unit), [handle, unit])
     return <StageBox box={box} error={error} move={move}

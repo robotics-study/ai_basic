@@ -74,3 +74,6 @@ export const label = (text: string, height = 0.42, color = "#8b9bb4"): THREE.Spr
     sprite.scale.set(height * canvas.width / canvas.height, height, 1)
     return sprite
 }
+
+// 눈에 보이지 않는 글자를 기호로 바꾼다.
+export const visible = (c: string) => (c === " " ? "␣" : c === "\n" ? "↵" : c)
