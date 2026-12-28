@@ -14,7 +14,7 @@ Array = NDArray[np.float64]
 
 
 def init_params(rng: np.random.Generator) -> Params:
-    """He initialisation keeps the variance of the activations steady under ReLU."""
+    """He initialization keeps the variance of the activations steady under ReLU."""
     return {
         "conv1.w": rng.normal(0, np.sqrt(2 / 9), (8, 1, 3, 3)),
         "conv1.b": np.zeros(8),

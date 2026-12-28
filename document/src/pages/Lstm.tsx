@@ -308,7 +308,7 @@ const Lstm = () => {
 
             <h2>{t("Comparison with the RNN", "RNN과의 비교")}</h2>
             <T en={<p>
-                Both models have hidden dimension 256 and were trained for 6,000 steps on the same data with the same optimiser
+                Both models have hidden dimension 256 and were trained for 6,000 steps on the same data with the same optimizer
                 settings. Table 1 reports the median of this ratio over 100 random windows of 100 characters from held-out
                 text, with the actual next character as the target.
             </p>} ko={<p>
@@ -344,13 +344,13 @@ const Lstm = () => {
                 표의 결과와 일치한다. 거리 5에서는 두 모델이 비슷하고, 20 이상에서 차이가 나타난다.
             </p>}/>
 
-            <h2>{t("Initialisation of the Forget Gate", "Forget gate의 initialization")}</h2>
+            <h2>{t("Initialization of the Forget Gate", "Forget gate의 initialization")}</h2>
             <T en={<p>
                 With weights near 0 and <M x="b_f = 0"/>, every forget gate starts near <M x="\sigma(0) = 0.5"/>, and the cell path transmits{" "}
                 <M x="0.5^{10} \approx 0.001"/> of the gradient over 10 steps. A network in this state receives almost no signal that a longer memory would be
                 useful. With <M x="b_f = 1"/> the initial value is <M x="\sigma(1) = 0.731"/> and the factor is{" "}
                 <M x="0.731^{10} = 0.044"/>, which is 45 times larger. Jozefowicz et al. (2015) report that a forget-gate bias of 1 closes the gap between the LSTM and
-                the GRU, described below, in their experiments. The models on this page use the default initialisation of PyTorch, whose biases are
+                the GRU, described below, in their experiments. The models on this page use the default initialization of PyTorch, whose biases are
                 random values around 0, and do not apply this technique.
             </p>} ko={<p>
                 Weight가 0에 가깝고 <M x="b_f = 0"/>이면 모든 forget gate는 <M x="\sigma(0) = 0.5"/> 근처에서 시작하며, cell path는 10 step에

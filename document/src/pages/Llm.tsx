@@ -1,6 +1,7 @@
 import {T, useTr} from "../i18n"
 import Algorithm from "../ui/Algorithm"
 import {Equation, M} from "../ui/math"
+import {PageLink} from "../ui/PageLink"
 import Source from "../ui/Source"
 import {Example, Proof, Theorem} from "../ui/Statement"
 import LlmLab from "../views/LlmLab"
@@ -16,13 +17,13 @@ const Llm = () => {
         <>
             <T en={<p>
                 A large language model (LLM) is a decoder-only transformer trained to predict the next token on a large corpus, and then adapted
-                to follow instructions. Its architecture differs from the transformer of the previous page in a few components: subword tokens,
-                rotary position embeddings, RMS normalisation, grouped-query attention and a gated feed-forward network. This page describes these
+                to follow instructions. Its architecture differs from that of the page <PageLink slug="transformer"/> in a few components: subword tokens,
+                rotary position embeddings, RMS normalization, grouped-query attention and a gated feed-forward network. This page describes these
                 components using a model of 1.47 million parameters that contains all of them, and then discusses scaling laws, decoding and
                 post-training.
             </p>} ko={<p>
                 LLM(large language model)은 대규모 corpus에서 다음 token을 예측하도록 학습한 뒤, instruction을 따르도록 추가로 학습한 decoder-only
-                transformer이다. 앞 페이지의 transformer와 구조가 다른 부분은 몇 가지 구성 요소뿐이다. Subword token, rotary position embedding,
+                transformer이다. <PageLink slug="transformer"/> 페이지의 모델과 구조가 다른 부분은 몇 가지 구성 요소뿐이다. Subword token, rotary position embedding,
                 RMS normalization, grouped-query attention, gate가 있는 feed-forward network가 그것이다. 이 페이지에서는 이 요소를 모두 갖춘
                 파라미터 147만 개의 모델로 각 요소를 설명하고, scaling law, decoding, post-training을 다룬다.
             </p>}/>
@@ -46,7 +47,7 @@ const Llm = () => {
             <T en={<p>
                 The expected loss decomposes into the entropy of the data and the Kullback-Leibler divergence between data and model:{" "}
                 <M x="\mathbb{E}_{w \sim p}[-\log p_\theta(w)] = H(p) + \operatorname{KL}(p \,\|\, p_\theta)"/>. The divergence is non-negative and zero only
-                for <M x="p_\theta = p"/>. Minimising the loss therefore fits the data distribution, and the loss cannot fall below the entropy of the
+                for <M x="p_\theta = p"/>. Minimizing the loss therefore fits the data distribution, and the loss cannot fall below the entropy of the
                 text. A model that assigns probability <M x="1/K"/> to each of <M x="K"/> tokens has perplexity <M x="K"/>, so perplexity can be read as
                 the size of a uniform choice with the same loss. The model on this page has a held-out loss of 1.838 nats per token (Table 1) and
                 hence a perplexity of 6.28, compared with 2,048 for a uniform guess. Perplexities of models with different tokenizers are not comparable,
@@ -79,11 +80,11 @@ const Llm = () => {
                 Merges are learned on the training portion only and stop when the vocabulary reaches 2,048 entries. A new text is
                 encoded by applying the merges in the order in which they were learned. On the held-out text a token covers 3.64
                 characters on average, so the context of 256 tokens corresponds to about 930 characters, compared with 160 characters
-                on the previous page. Frequent words such as “ the” become single tokens, and rare names are split into several
+                on the page <PageLink slug="transformer"/>. Frequent words such as “ the” become single tokens, and rare names are split into several
                 subword units.
             </p>} ko={<p>
                 Merge는 training split에서만 학습하고, vocabulary가 2,048개가 되면 멈춘다. 새로운 글은 merge를 학습한 순서대로 적용하여 encoding한다. 학습에
-                사용하지 않은 글에서 token 하나는 평균 3.64글자에 해당한다. 따라서 256 token의 context는 약 930글자로, 앞 페이지의 160글자보다 길다. “ the”처럼 자주
+                사용하지 않은 글에서 token 하나는 평균 3.64글자에 해당한다. 따라서 256 token의 context는 약 930글자로, <PageLink slug="transformer"/> 페이지의 160글자보다 길다. “ the”처럼 자주
                 나오는 단어는 token 하나가 되고, 드문 이름은 여러 subword unit으로 나뉜다.
             </p>}/>
 
@@ -147,7 +148,7 @@ const Llm = () => {
             ]}/>
             <T en={<p>
                 The attention score depends on the positions only through their offset. No parameters are learned for positions, and the
-                rotation is defined for any position, although a model generalises poorly to offsets that it has not seen during training.
+                rotation is defined for any position, although a model generalizes poorly to offsets that it has not seen during training.
             </p>} ko={<p>
                 Attention score는 두 위치의 거리를 통해서만 위치에 의존한다. 위치에 대해 학습하는 파라미터가 없고 회전은 모든 위치에서 정의된다. 다만 학습에 나오지 않은 거리에는 모델이
                 잘 일반화되지 않는다.
@@ -156,10 +157,10 @@ const Llm = () => {
                 As an example, take one pair with <M x="\theta = 0.5"/>, <M x="q = (1, 0)"/> and <M x="k = (0.6, 0.8)"/>. For positions 2 and 1 the
                 offset is −1, and the score is <M x="0.6\cos 0.5 + 0.8 \sin 0.5 = 0.910"/>. Positions 9 and 8 give the same value, and positions 2 and 5
                 give <M x="0.6 \cos 1.5 - 0.8 \sin 1.5 = -0.756"/>. With <M x="d_h = 40"/> there are 20 pairs. The first completes a turn in{" "}
-                <M x="2\pi = 6.3"/> positions and distinguishes neighbouring tokens, and the last needs 39,600 positions and changes little within the
+                <M x="2\pi = 6.3"/> positions and distinguishes neighboring tokens, and the last needs 39,600 positions and changes little within the
                 context of 256. To extend the context of a trained model, Chen et al. (2023) replace the position <M x="m"/> by{" "}
                 <M x="m L / L'"/>, where <M x="L"/> is the trained and <M x="L'"/> the new length. All angles then stay in the range seen in training, and a
-                short fine-tuning adapts the model to the smaller angle between neighbours.
+                short fine-tuning adapts the model to the smaller angle between neighbors.
             </p>} ko={<p>
                 예를 들어 <M x="\theta = 0.5"/>인 쌍 하나에서 <M x="q = (1, 0)"/>, <M x="k = (0.6, 0.8)"/>이라 하자. 위치가 2와 1이면 거리는 −1이고
                 score는 <M x="0.6\cos 0.5 + 0.8 \sin 0.5 = 0.910"/>이다. 위치가 9와 8이어도 같은 값이고, 2와 5이면{" "}
@@ -169,7 +170,7 @@ const Llm = () => {
                 fine-tuning으로 이웃 token 사이의 작아진 각도에 적응시킨다.
             </p>}/>
 
-            <h2>{t("Normalisation, Attention and Feed-Forward Network", "Normalization, attention, feed-forward network")}</h2>
+            <h2>{t("Normalization, Attention and Feed-Forward Network", "Normalization, attention, feed-forward network")}</h2>
             <Equation x="\begin{aligned} \operatorname{RMSNorm}(x) &= g \odot \frac{x}{\sqrt{\frac{1}{d} \sum_i x_i^2 + \epsilon}} \\ \operatorname{SwiGLU}(x) &= W_{\text{down}} \big( \operatorname{SiLU}(W_{\text{gate}}\, x) \odot W_{\text{up}}\, x \big), \qquad \operatorname{SiLU}(z) = \frac{z}{1 + e^{-z}} \end{aligned}" terms={[
                 ["x", t("vector of one position, dimension d = 160", "한 위치의 벡터. 차원 d = 160")],
                 ["g", t("learned gain", "학습되는 gain")],
@@ -179,7 +180,7 @@ const Llm = () => {
                 ["\\odot", t("element-wise product", "element-wise product")],
             ]}/>
             <T en={<ul>
-                <li><strong>RMSNorm</strong> (Zhang &amp; Sennrich, 2019) omits the subtraction of the mean and the bias of layer normalisation.
+                <li><strong>RMSNorm</strong> (Zhang &amp; Sennrich, 2019) omits the subtraction of the mean and the bias of layer normalization.
                     It is cheaper and performs comparably.</li>
                 <li><strong>SwiGLU</strong> (Shazeer, 2020). One projection, after SiLU, scales the other component by component. With three
                     matrices instead of two, the hidden dimension is reduced to about <M x="\tfrac{8}{3} d"/> to keep the number of parameters
@@ -210,7 +211,7 @@ const Llm = () => {
 
             <h2>{t("Pretraining and Scaling Laws", "Pretraining과 scaling law")}</h2>
             <T en={<p>
-                Pretraining minimises the average negative log-likelihood of each token given the preceding tokens. For large models the loss
+                Pretraining minimizes the average negative log-likelihood of each token given the preceding tokens. For large models the loss
                 after training follows an empirical law in the number of parameters <M x="N"/> and the number of training tokens <M x="D"/>
                 (Kaplan et al., 2020). Hoffmann et al. (2022) fitted
             </p>} ko={<p>
@@ -228,7 +229,7 @@ const Llm = () => {
                 The second term is the loss due to the finite model and the third the loss due to the finite data. The training cost follows from
                 counting operations. A forward pass uses each weight in about one multiplication and one addition per token, that
                 is <M x="2N"/> operations, and the backward pass costs about twice as much, so <M x="C \approx 6ND"/> (Kaplan et al., 2020). For a fixed
-                budget <M x="C"/>, a larger model must be trained on fewer tokens, which leads to a constrained minimisation.
+                budget <M x="C"/>, a larger model must be trained on fewer tokens, which leads to a constrained minimization.
             </p>} ko={<p>
                 둘째 항은 모델이 유한해서 생기는 loss이고, 셋째 항은 데이터가 유한해서 생기는 loss이다. 학습 계산량은 연산의 수를 세어 얻는다. Forward 계산에서는 token마다 weight 하나에
                 곱셈과 덧셈이 약 한 번씩 필요하므로 <M x="2N"/>번의 연산이 들고, backward 계산에는 그 두 배가 든다. 따라서 <M x="C \approx 6ND"/>이다(Kaplan et
@@ -264,7 +265,7 @@ const Llm = () => {
             <T en={<p>
                 The condition <M x="\alpha A / N^{\alpha} = \beta B / D^{\beta}"/> states that a small relative increase of the model and of the data lowers the
                 loss by the same amount. With the constants above, the exponents are <M x="0.28/0.62 = 0.45"/> for <M x="N^\star"/> and 0.55
-                for <M x="D^\star"/>, so model size and data should grow at similar rates. Kaplan et al. had obtained 0.73 and 0.27, which favours
+                for <M x="D^\star"/>, so model size and data should grow at similar rates. Kaplan et al. had obtained 0.73 and 0.27, which favors
                 much larger models.
             </p>} ko={<p>
                 조건 <M x="\alpha A / N^{\alpha} = \beta B / D^{\beta}"/>는 모델과 데이터를 같은 작은 비율로 늘렸을 때 loss가 같은 양만큼 줄어든다는 뜻이다. 위의 상수를 쓰면{" "}
@@ -313,10 +314,10 @@ const Llm = () => {
                 <li><strong>Temperature.</strong> The scores are divided by <M x="\tau"/> before the softmax. The ratio of two probabilities
                     becomes <M x="e^{(z_a - z_b)/\tau}"/>, so <M x="\tau < 1"/> sharpens the distribution, <M x="\tau \to 0"/> selects the maximum
                     and <M x="\tau \to \infty"/> gives the uniform distribution.</li>
-                <li><strong>Top-k sampling.</strong> Only the <M x="k"/> most probable tokens are kept and renormalised. The number of candidates does not
+                <li><strong>Top-k sampling.</strong> Only the <M x="k"/> most probable tokens are kept and renormalized. The number of candidates does not
                     depend on the shape of the distribution.</li>
                 <li><strong>Top-p (nucleus) sampling.</strong> The smallest set of tokens whose probabilities sum to at least <M x="p"/> is kept and
-                    renormalised (Holtzman et al., 2019). The number of candidates adapts to the distribution:</li>
+                    renormalized (Holtzman et al., 2019). The number of candidates adapts to the distribution:</li>
             </ul>} ko={<ul>
                 <li><strong>Temperature.</strong> Softmax 이전의 score를 <M x="\tau"/>로 나눈다. 두 확률의 비는{" "}
                     <M x="e^{(z_a - z_b)/\tau}"/>가 된다. 따라서 <M x="\tau < 1"/>이면 분포가 뾰족해지고, <M x="\tau \to 0"/>이면 최댓값만
@@ -424,15 +425,15 @@ const Llm = () => {
 
             <h2>Demo</h2>
             <T en={<p>
-                The model has four blocks of width 160 and was pretrained on the same stories as the previous pages. Figure 1 shows one block for
+                The model has four blocks of width 160 and was pretrained on the same stories as the character-level models of the preceding sections. Figure 1 shows one block for
                 the last twelve tokens. Selecting an entry of a head displays the computation of its weight.
             </p>} ko={<p>
-                모델은 width가 160인 block 네 개로 이루어지며, 앞 페이지들과 같은 이야기 corpus로 pretraining했다. 그림 1은 마지막 12개 token에 대한 block
+                모델은 width가 160인 block 네 개로 이루어지며, 앞 절의 글자 단위 모델과 같은 이야기 corpus로 pretraining했다. 그림 1은 마지막 12개 token에 대한 block
                 하나를 나타낸다. Head의 한 칸을 선택하면 weight의 계산식이 표시된다.
             </p>}/>
             <LlmLab/>
 
-            <h2>{t("Results and Quantisation", "결과와 quantization")}</h2>
+            <h2>{t("Results and Quantization", "결과와 quantization")}</h2>
             <T en={<p>
                 The model was trained for 5,000 steps with batches of 64 windows of 256 tokens. Table 1 reports the loss on 200 random windows of
                 held-out text. For comparison with the character-level models, the loss per token is divided by the average number of characters
@@ -490,118 +491,29 @@ const Llm = () => {
             </p>}/>
 
             <h2>Post-Training</h2>
-            <T en={<p>
-                A pretrained model continues text and does not answer requests. Instruction-following models are obtained in further stages.
-            </p>} ko={<p>
-                Pretraining만 한 모델은 글을 이어 쓸 뿐 요청에 답하지는 않는다. Instruction을 따르는 모델은 추가 단계를 거쳐 얻는다.
-            </p>}/>
-            <h3>{t("Supervised fine-tuning and human feedback", "Supervised fine-tuning과 human feedback")}</h3>
-            <T en={<p>
-                In supervised fine-tuning, training continues with the same objective on pairs of an instruction and an answer written by people. Only
-                the tokens of the answer enter the loss. This teaches the format of an answer, but the loss treats every deviation from the reference
-                answer alike. Reinforcement learning from human feedback (RLHF) uses comparisons instead (Ouyang et al., 2022). People choose the better
-                of two answers <M x="y_w"/> and <M x="y_l"/> to a prompt <M x="x"/>, a reward model <M x="r"/> is fitted to these choices, and the language model
-                is optimised against the reward while staying close to the supervised model:
-            </p>} ko={<p>
-                Supervised fine-tuning에서는 사람이 작성한 instruction과 답의 쌍으로 같은 목적 함수의 학습을 계속한다. Loss에는 답의 token만 들어간다. 이 단계에서 모델은 답의 형식을 배우지만,
-                loss는 기준 답과 다른 모든 답을 똑같이 취급한다. RLHF(reinforcement learning from human feedback)는 그 대신 비교를 쓴다(Ouyang et al., 2022). 사람이
-                prompt <M x="x"/>에 대한 두 답 <M x="y_w"/>, <M x="y_l"/> 중 나은 쪽을 고르고, 이 선택에 맞추어 reward model <M x="r"/>를 학습한 뒤, supervised 모델에서 크게 벗어나지
-                않게 하면서 reward를 최대화하도록 language model을 학습한다.
-            </p>}/>
-            <Equation x="\begin{gathered} P(y_w \succ y_l \mid x) = \sigma\big( r(x, y_w) - r(x, y_l) \big), \\[6pt] \max_{\pi}\; \mathbb{E}_{y \sim \pi(\cdot \mid x)}\big[ r(x, y) \big] - \beta \operatorname{KL}\big( \pi(\cdot \mid x) \,\|\, \pi_{\text{ref}}(\cdot \mid x) \big) \end{gathered}" terms={[
-                ["y_w, y_l", t("preferred and rejected answer", "선호된 답과 선택되지 않은 답")],
-                ["r(x, y)", t("new term: reward of answer y to prompt x", "새로 추가된 항. prompt x에 대한 답 y의 reward")],
-                ["\\sigma", t("logistic function 1/(1 + e^{−u})", "logistic 함수 1/(1 + e^{−u})")],
-                ["\\pi, \\pi_{\\text{ref}}", t("language model being trained and the supervised model", "학습하는 language model과 supervised 모델")],
-                ["\\beta", t("weight of the divergence from the supervised model", "supervised 모델과의 divergence에 대한 weight")],
-            ]}/>
-            <T en={<p>
-                Without the second term the optimum would place all probability on the answer with the highest reward, including answers that
-                exploit errors of the reward model. RLHF solves this problem with PPO. Direct preference optimization (DPO) eliminates the reward model
-                (Rafailov et al., 2023).
-            </p>} ko={<p>
-                둘째 항이 없으면 최적해는 reward가 가장 높은 답에 모든 확률을 두며, 여기에는 reward model의 오류를 이용하는 답도 포함된다. RLHF는 이 문제를 PPO로 푼다. DPO(direct
-                preference optimization)는 reward model을 없앤다(Rafailov et al., 2023).
-            </p>}/>
-            <Theorem title="DPO">
-                <T en={<p>
-                    If the preferences follow the model above and <M x="\pi"/> is the maximiser of the regularised objective for the reward <M x="r"/>, then
-                    fitting <M x="r"/> to the preferences by maximum likelihood is equivalent to minimising
-                </p>} ko={<p>
-                    선호가 위의 모델을 따르고 <M x="\pi"/>가 reward <M x="r"/>에 대한 regularized 목적 함수의 최적해이면, <M x="r"/>를 maximum likelihood로 선호 데이터에 맞추는 것은
-                    다음을 최소화하는 것과 같다.
-                </p>}/>
-                <Equation x="\mathcal{L}_{\text{DPO}}(\pi) = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma\!\left( \beta \log \frac{\pi(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \right) \right]" terms={[
-                    ["(x, y_w, y_l)", t("prompt with preferred and rejected answer from the data", "데이터의 prompt, 선호된 답, 선택되지 않은 답")],
-                    ["\\pi, \\pi_{\\text{ref}}", t("language model being trained and the fixed supervised model", "학습하는 language model과 고정된 supervised 모델")],
-                    ["\\beta", t("weight of the divergence", "divergence의 weight")],
-                    ["\\sigma", t("logistic function", "logistic 함수")],
-                ]}/>
-            </Theorem>
-            <Proof>
-                <T en={<p>
-                    Fix <M x="x"/> and define <M x="\pi^\star(y) = \pi_{\text{ref}}(y)\, e^{r(y)/\beta} / Z"/> with <M x="Z = \sum_y \pi_{\text{ref}}(y)\, e^{r(y)/\beta}"/>.
-                    Taking logarithms gives <M x="r(y) = \beta \log(\pi^\star(y)/\pi_{\text{ref}}(y)) + \beta \log Z"/>. Inserted into the objective,
-                </p>} ko={<p>
-                    <M x="x"/>를 고정하고 <M x="\pi^\star(y) = \pi_{\text{ref}}(y)\, e^{r(y)/\beta} / Z"/>,{" "}
-                    <M x="Z = \sum_y \pi_{\text{ref}}(y)\, e^{r(y)/\beta}"/>로 정의하자. 로그를 취하면{" "}
-                    <M x="r(y) = \beta \log(\pi^\star(y)/\pi_{\text{ref}}(y)) + \beta \log Z"/>이다. 이를 목적 함수에 대입하면 다음과 같다.
-                </p>}/>
-                <Equation x="\sum_y \pi(y) \left[ \beta \log \frac{\pi^\star(y)}{\pi_{\text{ref}}(y)} + \beta \log Z - \beta \log \frac{\pi(y)}{\pi_{\text{ref}}(y)} \right] = \beta \log Z - \beta \operatorname{KL}(\pi \,\|\, \pi^\star)" terms={[
-                    ["\\pi^\\star", t("candidate for the maximiser", "최적해의 후보")],
-                    ["Z", t("normalising constant, which depends on x but not on y", "normalization 상수. x에는 의존하지만 y에는 의존하지 않는다")],
-                    ["\\beta", t("weight of the divergence", "divergence의 weight")],
-                ]}/>
-                <T en={<p>
-                    The divergence is non-negative and vanishes only at <M x="\pi = \pi^\star"/>, so <M x="\pi^\star"/> is the unique maximiser. Conversely, every
-                    Policy <M x="\pi"/> is the maximiser for the reward <M x="\beta \log(\pi/\pi_{\text{ref}}) + \beta \log Z(x)"/>. In the difference{" "}
-                    <M x="r(x, y_w) - r(x, y_l)"/> the term <M x="\beta \log Z(x)"/> cancels, because it is the same for both answers. Inserting the
-                    difference into the preference model and taking the negative log-likelihood gives the stated loss.
-                </p>} ko={<p>
-                    Divergence는 음이 아니고 <M x="\pi = \pi^\star"/>일 때만 0이므로 <M x="\pi^\star"/>가 유일한 최적해이다. 거꾸로 모든
-                    Policy <M x="\pi"/>는 reward가 <M x="\beta \log(\pi/\pi_{\text{ref}}) + \beta \log Z(x)"/>일 때의 최적해이다. 차이{" "}
-                    <M x="r(x, y_w) - r(x, y_l)"/>에서 <M x="\beta \log Z(x)"/>는 두 답에 공통이므로 소거된다. 이 차이를 선호 모델에 대입하고 negative log-likelihood를 취하면 위의
-                    loss를 얻는다.
-                </p>}/>
-            </Proof>
-            <T en={<p>
-                DPO requires only log-likelihoods of the two answers under both models and no sampling. Its training data, however, are fixed, whereas
-                RLHF evaluates answers generated by the current model. For problems whose answers can be checked automatically, such as mathematics and
-                code, the check itself can serve as the reward, and long reasoning can emerge from reinforcement learning (DeepSeek-AI, 2025). The
-                algorithms are treated in detail on the <a href={`${RL}/rlhf`}>RLHF</a>, <a href={`${RL}/dpo`}>DPO</a> and{" "}
-                <a href={`${RL}/grpo`}>GRPO</a> pages of the reinforcement learning notes.
-            </p>} ko={<p>
-                DPO는 두 모델에서 두 답의 log-likelihood만 계산하면 되고 sampling이 필요 없다. 다만 학습 데이터가 고정되어 있다. RLHF는 현재 모델이 생성한 답을 평가한다. 수학이나 코드처럼
-                답을 자동으로 확인할 수 있는 문제에서는 확인 결과를 그대로 reward로 쓸 수 있으며, 강화학습 과정에서 긴 reasoning이 나타날 수 있다(DeepSeek-AI, 2025). 알고리즘의 자세한 내용은
-                강화학습 노트의 <a href={`${RL}/rlhf?lang=ko`}>RLHF</a>, <a href={`${RL}/dpo?lang=ko`}>DPO</a>,{" "}
-                <a href={`${RL}/grpo?lang=ko`}>GRPO</a> 페이지에 있다.
-            </p>}/>
-
-            <h3>LoRA</h3>
-            <T en={<p>
-                Updating all weights of a large model for every task requires gradients, optimiser states and a full copy of the weights per task. LoRA
-                freezes the weights and learns a low-rank update (Hu et al., 2021):
-            </p>} ko={<p>
-                큰 모델의 모든 weight를 task마다 갱신하려면 전체 gradient와 optimizer state가 필요하고, task마다 weight 전체를 따로 저장해야 한다. LoRA는 기존 weight를 고정하고
-                low-rank update만 학습한다(Hu et al., 2021).
-            </p>}/>
-            <Equation x="W' = W + \frac{\alpha}{r} B A, \qquad B \in \mathbb{R}^{d_{\text{out}} \times r}, \quad A \in \mathbb{R}^{r \times d_{\text{in}}}, \qquad B_{\text{init}} = 0" terms={[
-                ["W", t("frozen pretrained matrix", "고정된 pretrained 행렬")],
-                ["A, B", t("new term: trained matrices; A starts from random values", "새로 추가된 항. 학습하는 행렬. A는 무작위 값에서 시작한다")],
-                ["r", t("rank of the update", "update의 rank")],
-                ["\\alpha", t("constant that scales the update", "update의 크기를 정하는 상수")],
-                ["d_{\\text{in}}, d_{\\text{out}}", t("dimensions of the matrix", "행렬의 차원")],
-            ]}/>
-            <T en={<p>
-                Since <M x="B"/> starts at zero, training starts exactly at the pretrained model. The number of trained parameters per matrix
-                is <M x="r(d_{\text{in}} + d_{\text{out}})"/> instead of <M x="d_{\text{in}} d_{\text{out}}"/>. For a <M x="160 \times 160"/> matrix of the
-                model on this page and <M x="r = 4"/> it would be 1,280 instead of 25,600. After training, <M x="W'"/> can be computed once and replaces{" "}
-                <M x="W"/>, so inference costs nothing extra. The method assumes that the change needed for the task has low rank.
-            </p>} ko={<p>
-                <M x="B"/>가 0에서 시작하므로 학습은 정확히 pretrained 모델에서 출발한다. 행렬 하나에서 학습하는 파라미터 수는 <M x="d_{\text{in}} d_{\text{out}}"/>이 아니라{" "}
-                <M x="r(d_{\text{in}} + d_{\text{out}})"/>이다. 이 페이지 모델의 <M x="160 \times 160"/> 행렬에 <M x="r = 4"/>를 쓴다면 25,600개 대신 1,280개이다. 학습이 끝나면{" "}
-                <M x="W'"/>을 한 번 계산하여 <M x="W"/>를 대체할 수 있으므로 inference 비용은 늘지 않는다. 이 방법은 task에 필요한 변화의 rank가 낮다고 가정한다.
-            </p>}/>
+            <T en={<>
+                <p>
+                    A pretrained model continues text and does not answer requests. In supervised fine-tuning, training continues with the same objective on pairs of an instruction and an answer, and only the tokens of the answer enter the loss.
+                    The page <PageLink slug="instruction-tuning"/> derives this objective and the methods that train only a small part of the parameters, such as the low-rank updates of LoRA (Hu et al., 2021).
+                </p>
+                <p>
+                    Reinforcement learning from human feedback (RLHF) uses comparisons of answers. A reward model is fitted to the choices of people, and the language model is trained to maximize this reward minus a multiple of its divergence from the
+                    supervised model (Ouyang et al., 2022). Direct preference optimization (DPO) expresses the reward by the log-likelihood ratio of the two models and minimizes a logistic loss on the comparisons, without a separate reward model (Rafailov et al., 2023). For
+                    answers that can be checked automatically, the check itself serves as the reward (DeepSeek-AI, 2025). The pages <a href={`${RL}/rlhf`}>RLHF</a>, <a href={`${RL}/dpo`}>DPO</a> and <a href={`${RL}/grpo`}>GRPO</a> of the reinforcement
+                    learning notes contain the derivations. The page <PageLink slug="reasoning"/> treats the use of additional computation at inference.
+                </p>
+            </>} ko={<>
+                <p>
+                    Pretraining만 한 모델은 글을 이어 쓸 뿐 요청에 답하지는 않는다. Supervised fine-tuning에서는 instruction과 답의 쌍으로 같은 목적 함수의 학습을 계속하며, loss에는 답의 token만 넣는다. 이 목적 함수와, LoRA의 low-rank update(Hu et al., 2021)처럼 파라미터의
+                    일부만 학습하는 방법은 <PageLink slug="instruction-tuning"/> 페이지에서 유도한다.
+                </p>
+                <p>
+                    RLHF(reinforcement learning from human feedback)는 답의 비교를 이용한다. 사람의 선택에 맞추어 reward model을 학습하고, 이 reward에서 supervised 모델과의 divergence에 상수를 곱한 값을 뺀 것을 최대화하도록 language model을 학습한다(Ouyang et al.,
+                    2022). DPO(direct preference optimization)는 reward를 두 모델의 log-likelihood ratio로 나타내어, 별도의 reward model 없이 비교 데이터에 대한 logistic loss를 최소화한다(Rafailov et al., 2023). 답을 자동으로 확인할 수 있으면 확인 결과를 그대로
+                    reward로 쓴다(DeepSeek-AI, 2025). 유도 과정은 강화학습 노트의 <a href={`${RL}/rlhf?lang=ko`}>RLHF</a>, <a href={`${RL}/dpo?lang=ko`}>DPO</a>, <a href={`${RL}/grpo?lang=ko`}>GRPO</a> 페이지에 있다. Inference에서 계산을 더 쓰는 방법은{" "}
+                    <PageLink slug="reasoning"/> 페이지에서 다룬다.
+                </p>
+            </>}/>
 
             <h2>Mixture of Experts</h2>
             <T en={<p>
@@ -691,10 +603,10 @@ const Llm = () => {
             <T en={<p>
                 A model of this size writes grammatical short stories but does not retain facts or follow instructions. The cost of
                 attention still grows quadratically with the context, and the key-value cache grows linearly. The input of the model
-                is also limited to text. The next page extends the input to images.
+                is also limited to text. The page <PageLink slug="vlm"/> extends the input to images.
             </p>} ko={<p>
                 이 크기의 모델은 문법에 맞는 짧은 이야기를 쓰지만 사실을 기억하거나 instruction을 따르지는 못한다. Attention의 계산량은 여전히 context 길이의 제곱에 비례하고,
-                key-value cache는 길이에 비례하여 커진다. 또한 이 모델의 입력은 글뿐이다. 다음 페이지에서는 입력을 이미지로 확장한다.
+                key-value cache는 길이에 비례하여 커진다. 또한 이 모델의 입력은 글뿐이다. <PageLink slug="vlm"/> 페이지에서는 입력을 이미지로 확장한다.
             </p>}/>
 
             <h2>Implementation</h2>

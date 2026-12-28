@@ -21,7 +21,7 @@ const Multimodal = () => {
                 ["\\theta", t("parameters of the model", "모델의 파라미터")],
             ]}/>
             <T en={<p>
-                This is the language-model factorisation with an image added to the condition. A transformer reads vectors, not images, so the image is first
+                This is the language-model factorization with an image added to the condition. A transformer reads vectors, not images, so the image is first
                 converted into <M x="N"/> vectors of the same dimension as the token embeddings. Three components are required:
             </p>} ko={<p>
                 이는 language model의 식에 이미지를 조건으로 더한 것이다. Transformer의 입력은 이미지가 아니라 벡터이므로, 먼저 이미지를 token embedding과 차원이 같은

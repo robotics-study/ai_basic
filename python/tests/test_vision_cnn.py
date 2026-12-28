@@ -6,7 +6,7 @@ from ai.vision import cnn
 def test_conv_matches_hand_computed_values() -> None:
     x = np.arange(9.0).reshape(1, 1, 3, 3)
     w = np.zeros((1, 1, 3, 3))
-    w[0, 0, 1, 0], w[0, 0, 1, 2] = -1, 1  # right neighbour minus left neighbour
+    w[0, 0, 1, 0], w[0, 0, 1, 2] = -1, 1  # right neighbor minus left neighbor
     out = cnn.conv(x, w, np.array([0.5]))[0, 0]
     np.testing.assert_allclose(out, [[1.5, 2.5, -0.5], [4.5, 2.5, -3.5], [7.5, 2.5, -6.5]])
 

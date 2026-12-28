@@ -25,26 +25,29 @@ class Block(nn.Module):
         self.q, self.k, self.v, self.o = (nn.Linear(width, width, bias=False) for _ in range(4))
         self.up, self.down = nn.Linear(width, 4 * width), nn.Linear(4 * width, width)
 
-    def forward(self, x: Tensor) -> Tensor:
+    def forward(self, x: Tensor, mask: Tensor | None = None) -> Tensor:
+        """`mask` is true where a position (row) may read another one, and replaces `causal`."""
         b, n, d = x.shape
         z = self.n1(x)
         q, k, v = (m(z).view(b, n, self.heads, -1).transpose(1, 2)
                    for m in (self.q, self.k, self.v))
-        mixed = nn.functional.scaled_dot_product_attention(q, k, v, is_causal=self.causal)
+        mixed = nn.functional.scaled_dot_product_attention(
+            q, k, v, attn_mask=mask, is_causal=self.causal and mask is None)
         x = x + self.o(mixed.transpose(1, 2).reshape(b, n, d))
         return x + self.down(self.up(self.n2(x)).relu())
 
 
 class Transformer(nn.Module):
-    def __init__(self, width: int = 96, heads: int = 4, depth: int = 3) -> None:
+    def __init__(self, width: int = 96, heads: int = 4, depth: int = 3,
+                 symbols: int = len(ALPHABET), context: int = CONTEXT) -> None:
         super().__init__()
-        self.token = nn.Embedding(len(ALPHABET), width)
-        self.position = nn.Embedding(CONTEXT, width)
+        self.token = nn.Embedding(symbols, width)
+        self.position = nn.Embedding(context, width)
         for table in (self.token, self.position):
             nn.init.normal_(table.weight, std=0.02)
         self.blocks = nn.ModuleList(Block(width, heads) for _ in range(depth))
         self.norm = nn.LayerNorm(width)
-        self.head = nn.Linear(width, len(ALPHABET))
+        self.head = nn.Linear(width, symbols)
 
     def forward(self, x: Tensor) -> Tensor:
         z = self.token(x) + self.position(torch.arange(x.shape[1], device=x.device))
@@ -70,7 +73,7 @@ def short(name: str) -> str:
         return SHORT[name]
     layer, _, kind = name.rpartition(".")
     if kind == "weight":
-        # Normalisation layers are named n, n1, n2 and keep a gain; other weights are matrices.
+        # Normalization layers are named n, n1, n2 and keep a gain; other weights are matrices.
         return layer + (".g" if layer.rsplit(".", 1)[-1][0] == "n" else "")
     return layer + ".b" if kind == "bias" else name
 

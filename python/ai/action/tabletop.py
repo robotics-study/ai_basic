@@ -1,6 +1,6 @@
 """A top-down tabletop: shapes in a 2x2 grid of cells and a gripper that moves in the image plane.
 
-Positions are integers p, drawn centred at p - 0.5, so the centre of a cell is 8 or 24. An action
+Positions are integers p, drawn centered at p - 0.5, so the center of a cell is 8 or 24. An action
 moves the gripper by at most 3 pixels along each axis and sets the gripper open or closed.
 """
 
@@ -112,7 +112,7 @@ def step(world: World, dx: int, dy: int, close: bool) -> World:
 
 
 def expert(world: World, goal: Goal) -> tuple[int, int, bool]:
-    """Go to the object, close, carry it to the centre of the cell, open."""
+    """Go to the object, close, carry it to the center of the cell, open."""
     holding = world.held == goal.thing
     thing = world.things[goal.thing]
     tx, ty = centre(goal.cell) if holding else (thing.x, thing.y)

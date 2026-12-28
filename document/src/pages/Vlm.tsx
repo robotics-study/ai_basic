@@ -1,8 +1,9 @@
 import {T, useTr} from "../i18n"
 import Algorithm from "../ui/Algorithm"
 import {Equation, M} from "../ui/math"
+import {PageLink} from "../ui/PageLink"
 import Source from "../ui/Source"
-import {Example, Proof, Theorem} from "../ui/Statement"
+import {Example} from "../ui/Statement"
 import VlmLab from "../views/VlmLab"
 import clip from "../../../python/ai/multimodal/clip.py?raw"
 import vlm from "../../../python/ai/multimodal/vlm.py?raw"
@@ -25,19 +26,19 @@ const Vlm = () => {
             <h2>{t("Problem Statement", "문제 정의")}</h2>
             <T en={<p>
                 Given an image <M x="I"/> and a question <M x="\ell"/>, the model returns a distribution over answers{" "}
-                <M x="y = (y_1, \dots, y_m)"/> and generates them word by word, as the language model of the previous page. The new difficulty is the
+                <M x="y = (y_1, \dots, y_m)"/> and generates them word by word, as the language model of the page <PageLink slug="llm"/>. The new difficulty is the
                 input. An image is an array of numbers without a vocabulary, and image-question-answer triples are far scarcer than text or
                 than images with captions. This determines the usual procedure. An image encoder is first trained on image-caption pairs, a small
                 module then maps its output to the input space of a language model, and only the last step uses questions and answers. Classification
-                networks such as the CNN of the first page are not sufficient here, because they assign one of a fixed list of labels.
+                networks such as the one on the CNN page are not sufficient here, because they assign one of a fixed list of labels.
             </p>} ko={<p>
-                이미지 <M x="I"/>와 질문 <M x="\ell"/>이 주어졌을 때 모델은 답 <M x="y = (y_1, \dots, y_m)"/>의 분포를 출력하고, 앞 페이지의 language model처럼 한 단어씩
+                이미지 <M x="I"/>와 질문 <M x="\ell"/>이 주어졌을 때 모델은 답 <M x="y = (y_1, \dots, y_m)"/>의 분포를 출력하고, <PageLink slug="llm"/> 페이지의 language model처럼 한 단어씩
                 생성한다. 새로운 어려움은 입력에 있다. 이미지는 vocabulary가 없는 수의 배열이고, 이미지와 질문과 답이 모두 있는 데이터는 글이나 caption이 붙은 이미지보다 훨씬 적다. 일반적인
                 학습 절차는 이 조건에서 정해진다. 먼저 이미지와 caption의 쌍으로 image encoder를 학습하고, 작은 module로 그 출력을 language model의 입력 공간에 대응시키며, 질문과 답은 마지막
-                단계에서만 쓴다. 첫 페이지의 CNN과 같은 분류 모델은 정해진 label 목록에서 하나를 고르므로 이 문제에 충분하지 않다.
+                단계에서만 쓴다. CNN 페이지에서 다룬 것과 같은 분류 모델은 정해진 label 목록에서 하나를 고르므로 이 문제에 충분하지 않다.
             </p>}/>
             <T en={<p>
-                A scene is a 32×32 image divided into four cells. Each cell is empty or holds one of four shapes in one of four colours, with a
+                A scene is a 32×32 image divided into four cells. Each cell is empty or holds one of four shapes in one of four colors, with a
                 small random offset, size and noise during training. Captions and answers follow from the scene, for example “a red circle at
                 the top left and a blue square at the bottom right”. Training uses scenes of one to three objects.
             </p>} ko={<p>
@@ -55,10 +56,10 @@ const Vlm = () => {
                 벡터에 대응시킨 뒤, 학습되는 class token을 맨 앞에 붙인다.
             </p>}/>
             <Equation x="z^{(0)} = \big[\, x_{\text{cls}};\; W_p\, \operatorname{vec}(P_1) + b_p;\; \dots;\; W_p\, \operatorname{vec}(P_{16}) + b_p \,\big] + E_{\text{pos}}" terms={[
-                ["P_i", t("new term: the i-th patch of 8×8 pixels in raster order, with three colour channels", "새로 추가된 항. raster order로 i번째인 8×8 픽셀 patch. 색 채널은 세 개")],
+                ["P_i", t("new term: the i-th patch of 8×8 pixels in raster order, with three color channels", "새로 추가된 항. raster order로 i번째인 8×8 픽셀 patch. 색 채널은 세 개")],
                 ["\\operatorname{vec}", t("flattening into a vector of 192 numbers", "192개의 수로 펼친 벡터")],
                 ["W_p, b_p", t("patch projection to width 64", "width 64로의 patch projection")],
-                ["x_{\\text{cls}}", t("new term: learned class token whose final state summarises the image", "새로 추가된 항. 학습되는 class token. 최종 상태가 이미지를 요약한다")],
+                ["x_{\\text{cls}}", t("new term: learned class token whose final state summarizes the image", "새로 추가된 항. 학습되는 class token. 최종 상태가 이미지를 요약한다")],
                 ["E_{\\text{pos}}", t("learned position embeddings for the 17 positions", "17개 위치의 학습되는 position embedding")],
             ]}/>
             <T en={<p>
@@ -71,21 +72,13 @@ const Vlm = () => {
             </p>}/>
 
             <T en={<p>
-                For an image of <M x="H \times W"/> pixels and patches of <M x="P \times P"/> pixels the number of patches
-                is <M x="N = HW/P^2"/>. Here <M x="32 \cdot 32 / 8^2 = 16"/>, and each patch has <M x="8 \cdot 8 \cdot 3 = 192"/> numbers. A smaller patch
-                preserves finer detail in separate tokens. Halving <M x="P"/> multiplies the number of tokens by 4 and the number of attention scores
-                by 16. The patch projection is identical to a convolution with kernel size and stride <M x="P"/>. Apart from it, the
-                model contains no locality. A CNN connects neighbouring pixels by construction, whereas the ViT must learn from data which patches are
-                neighbours, through <M x="E_{\text{pos}}"/>. Dosovitskiy et al. (2020) found that ViTs trained on ImageNet alone are inferior to
-                ResNets of comparable size and reach or exceed them after pretraining on 14 to 300 million images. When the resolution changes, they
-                keep the patch size and interpolate the position embeddings in two dimensions.
+                With patches of 8×8 pixels, the image gives <M x="32 \cdot 32 / 8^2 = 16"/> tokens, and each patch has <M x="8 \cdot 8 \cdot 3 = 192"/> numbers. The
+                page <PageLink slug="vision-transformer"/> derives the patch projection as a convolution, the cost of small patches, and the missing assumption of
+                locality, because of which a ViT needs more training data than a CNN.
             </p>} ko={<p>
-                <M x="H \times W"/> 픽셀 이미지를 <M x="P \times P"/> 픽셀 patch로 나누면 patch의 수는 <M x="N = HW/P^2"/>이다.
-                여기서는 <M x="32 \cdot 32 / 8^2 = 16"/>이고, patch 하나는 <M x="8 \cdot 8 \cdot 3 = 192"/>개의 수이다. Patch가 작을수록 세부 정보가 서로 다른 token에
-                남는다. <M x="P"/>를 절반으로 줄이면 token의 수는 4배, attention score의 수는 16배가 된다. Patch projection은 kernel 크기와 stride가 <M x="P"/>인
-                convolution과 같다. 이를 제외하면 모델에 locality가 없다. CNN은 이웃한 픽셀을 구조적으로 연결하지만, ViT는 어느 patch가 서로 이웃인지를{" "}
-                <M x="E_{\text{pos}}"/>를 통해 데이터에서 학습해야 한다. Dosovitskiy et al.(2020)에 따르면 ViT는 ImageNet만으로 학습하면 비슷한 크기의 ResNet보다 못하지만,
-                이미지 1,400만~3억 장으로 pretraining하면 ResNet과 같거나 더 낫다. 해상도가 바뀌면 patch 크기는 그대로 두고 position embedding을 2차원으로 보간한다.
+                Patch의 크기가 8×8 픽셀이므로 이미지는 token <M x="32 \cdot 32 / 8^2 = 16"/>개가 되고, patch 하나는 <M x="8 \cdot 8 \cdot 3 = 192"/>개의 수이다. Patch projection이
+                convolution과 같다는 것, patch의 크기와 계산량의 관계, ViT에 locality에 대한 가정이 없어 CNN보다 많은 데이터가 필요하다는 것은{" "}
+                <PageLink slug="vision-transformer"/> 페이지에서 다룬다.
             </p>}/>
 
             <h2>{t("Contrastive Pretraining (CLIP)", "Contrastive pretraining(CLIP)")}</h2>
@@ -116,51 +109,27 @@ const Vlm = () => {
                 항은 이미지와 caption을 맞바꾼 것이다. Batch의 나머지 쌍을 negative라 하며, 이들이 모든 embedding이 같아지는 자명한 해를 막는다. 모든 embedding이 같으면 확률은 모두{" "}
                 <M x="1/B"/>이고 loss는 <M x="\log B"/>, 즉 <M x="B = 256"/>에서 5.55이다. 쌍들이 서로 어떻게 작용하는지는 gradient에 나타난다.
             </p>}/>
-            <Theorem title={t("gradient of the contrastive loss", "contrastive loss의 gradient")}>
-                <T en={<p>Let <M x="p"/> be the softmax of <M x="S"/> over each row and <M x="q"/> the softmax over each column. Then</p>}
-                   ko={<p><M x="S"/>의 행별 softmax를 <M x="p"/>, 열별 softmax를 <M x="q"/>라 하면 다음이 성립한다.</p>}/>
-                <Equation x="\frac{\partial \mathcal{L}}{\partial S_{ij}} = \frac{p_{ij} + q_{ij} - 2\,[i = j]}{2B} =: G_{ij}, \qquad \frac{\partial \mathcal{L}}{\partial u_i} = s \sum_{j} G_{ij}\, v_j, \qquad \frac{\partial \mathcal{L}}{\partial s} = \sum_{i,j} G_{ij}\, u_i^{\top} v_j" terms={[
-                    ["S_{ij}", t("score of image i and caption j", "이미지 i와 caption j의 score")],
-                    ["p_{ij}", t("probability of caption j for image i", "이미지 i에 대한 caption j의 확률")],
-                    ["q_{ij}", t("probability of image i for caption j", "caption j에 대한 이미지 i의 확률")],
-                    ["G_{ij}", t("new term: gradient with respect to the score", "새로 추가된 항. score에 대한 gradient")],
-                    ["[i = j]", t("1 for a matching pair, otherwise 0", "맞는 쌍이면 1, 아니면 0")],
-                    ["u_i, v_j, s, B", t("embeddings, inverse temperature and batch size", "embedding, inverse temperature, batch size")],
-                ]}/>
-            </Theorem>
-            <Proof>
-                <T en={<p>
-                    For row <M x="i"/>, <M x="-\log p_{ii} = -S_{ii} + \log \sum_k e^{S_{ik}}"/>. The derivative of the first term with respect
-                    to <M x="S_{ij}"/> is <M x="-[i = j]"/>, and that of the second is <M x="e^{S_{ij}} / \sum_k e^{S_{ik}} = p_{ij}"/>. The other rows do not
-                    contain <M x="S_{ij}"/>. The columns give <M x="q_{ij} - [i = j]"/> in the same way, and the factor <M x="1/(2B)"/> of the loss gives{" "}
-                    <M x="G_{ij}"/>. The remaining two formulas follow from the chain rule with{" "}
-                    <M x="\partial S_{ij}/\partial u_i = s\, v_j"/> and <M x="\partial S_{ij}/\partial s = u_i^{\top} v_j"/>. The normalisation of the
-                    embeddings adds one further step, which removes the component of the gradient along <M x="u_i"/>.
-                </p>} ko={<p>
-                    행 <M x="i"/>에서 <M x="-\log p_{ii} = -S_{ii} + \log \sum_k e^{S_{ik}}"/>이다. 첫째 항을 <M x="S_{ij}"/>로 미분하면{" "}
-                    <M x="-[i = j]"/>이고, 둘째 항을 미분하면 <M x="e^{S_{ij}} / \sum_k e^{S_{ik}} = p_{ij}"/>이다. 다른 행에는 <M x="S_{ij}"/>가 없다. 열에서도 같은
-                    방식으로 <M x="q_{ij} - [i = j]"/>를 얻고, loss의 계수 <M x="1/(2B)"/>를 곱하면 <M x="G_{ij}"/>가 된다. 나머지 두 식은{" "}
-                    <M x="\partial S_{ij}/\partial u_i = s\, v_j"/>와 <M x="\partial S_{ij}/\partial s = u_i^{\top} v_j"/>에 chain rule을 적용한 것이다. Embedding의
-                    normalization까지 미분하면 gradient에서 <M x="u_i"/> 방향의 성분이 제거된다.
-                </p>}/>
-            </Proof>
+            <Equation x="\frac{\partial \mathcal{L}}{\partial S_{ij}} = G_{ij} = \frac{p_{ij} + q_{ij} - 2\,[i = j]}{2B}, \qquad \frac{\partial \mathcal{L}}{\partial s} = \sum_{i,j} G_{ij}\, u_i^{\top} v_j" terms={[
+                ["S_{ij}", t("score of image i and caption j", "이미지 i와 caption j의 score")],
+                ["p_{ij}", t("probability of caption j for image i, the softmax over row i", "이미지 i에 대한 caption j의 확률. 행 i의 softmax")],
+                ["q_{ij}", t("probability of image i for caption j, the softmax over column j", "caption j에 대한 이미지 i의 확률. 열 j의 softmax")],
+                ["G_{ij}", t("new term: gradient with respect to the score", "새로 추가된 항. score에 대한 gradient")],
+                ["[i = j]", t("1 for a matching pair, otherwise 0", "맞는 쌍이면 1, 아니면 0")],
+                ["u_i, v_j, s, B", t("embeddings, inverse temperature and batch size", "embedding, inverse temperature, batch size")],
+            ]}/>
             <T en={<p>
-                A gradient step moves <M x="u_i"/> toward its own caption, with weight <M x="2 - p_{ii} - q_{ii}"/>, and away from the other captions in
-                proportion to <M x="p_{ij} + q_{ij}"/>. Captions that are already dissimilar have almost no influence, and the most similar wrong caption,
-                called a hard negative, dominates. The inverse temperature controls this concentration. If two captions differ in cosine similarity
-                by <M x="\delta"/>, their probabilities differ by the factor <M x="e^{s\delta}"/>. For <M x="\delta = 0.1"/> this is 1.1
-                at <M x="s = 1"/> and 25 at <M x="s = 32.4"/>. A large <M x="s"/> is necessary because cosine similarities are limited to{" "}
-                <M x="[-1, 1]"/>. With <M x="s = 1"/> and <M x="B = 256"/>, even a similarity of 1 for the correct pair and −1 for all others gives a loss
-                of <M x="\log(1 + 255\, e^{-2}) = 3.57"/> per row. Radford et al. initialise <M x="s"/> at <M x="1/0.07 = 14.3"/>, learn it in the form{" "}
-                <M x="s = e^{a}"/> and limit it to 100 for stability.
+                This is the mean of the gradients of the two directions. The page <PageLink slug="self-supervised"/> derives the gradient of one direction and
+                shows why the most similar wrong candidates, the hard negatives, dominate it. It also treats the properties of the loss that do not depend on
+                language: alignment and uniformity of the embeddings, and the bound on the mutual information. In CLIP, <M x="s = 1/\tau"/> is learned. Radford
+                et al. initialize it at <M x="1/0.07 = 14.3"/>, use the form <M x="s = e^{a}"/> and limit it to 100 for stability. With <M x="s = 32.4"/>, a
+                difference of 0.1 in cosine similarity changes the probability by a factor of 25. With <M x="s = 1"/> and <M x="B = 256"/>, even a similarity of 1 for
+                the correct pair and −1 for all others gives a loss of <M x="\log(1 + 255\, e^{-2}) = 3.57"/> per row.
             </p>} ko={<p>
-                Gradient step은 <M x="u_i"/>를 weight <M x="2 - p_{ii} - q_{ii}"/>로 자신의 caption 쪽으로 옮기고, <M x="p_{ij} + q_{ij}"/>에 비례하여 다른 caption에서
-                멀어지게 한다. 이미 similarity가 낮은 caption은 거의 영향을 주지 않으며, 틀린 caption 중 similarity가 가장 높은 것이 gradient를 좌우한다. 이를 hard negative라 한다. 이
-                집중의 정도는 inverse temperature가 정한다. 두 caption의 cosine similarity가 <M x="\delta"/>만큼 다르면 확률은{" "}
-                <M x="e^{s\delta}"/>배 다르다. <M x="\delta = 0.1"/>일 때 이 값은 <M x="s = 1"/>에서 1.1, <M x="s = 32.4"/>에서 25이다. Cosine similarity의 범위가{" "}
-                <M x="[-1, 1]"/>로 제한되므로 <M x="s"/>는 커야 한다. <M x="s = 1"/>, <M x="B = 256"/>이면 맞는 쌍의 similarity가 1이고 나머지가 모두 −1이어도 행마다
-                loss가 <M x="\log(1 + 255\, e^{-2}) = 3.57"/>이다. Radford et al.은 <M x="s"/>를 <M x="1/0.07 = 14.3"/>으로 초기화하고{" "}
-                <M x="s = e^{a}"/>의 형태로 학습하며, 안정성을 위해 100 이하로 제한한다.
+                이 식은 두 방향의 gradient의 평균이다. 한 방향의 gradient를 유도하고, 틀린 후보 중 similarity가 높은 hard negative가 gradient를 좌우하는 이유를 보이는 것은{" "}
+                <PageLink slug="self-supervised"/> 페이지에서 다룬다. Embedding의 alignment와 uniformity, mutual information의 하한처럼 언어와 무관한 loss의 성질도 그 페이지에 있다. CLIP에서는{" "}
+                <M x="s = 1/\tau"/>를 학습한다. Radford et al.은 <M x="s"/>를 <M x="1/0.07 = 14.3"/>으로 초기화하고 <M x="s = e^{a}"/>의 형태로 학습하며, 안정성을 위해 100 이하로 제한한다.{" "}
+                <M x="s = 32.4"/>이면 cosine similarity가 0.1 다를 때 확률은 25배 다르다. <M x="s = 1"/>, <M x="B = 256"/>이면 맞는 쌍의 similarity가 1이고 나머지가 모두 −1이어도 행마다 loss가{" "}
+                <M x="\log(1 + 255\, e^{-2}) = 3.57"/>이다.
             </p>}/>
             <Example title={t("a batch of three pairs", "쌍 세 개로 이루어진 batch")}>
                 <T en={<p>Let <M x="s = 10"/> and let the cosine similarities (rows: images, columns: captions) be the matrix <M x="C"/>. Then</p>}
@@ -207,7 +176,7 @@ const Vlm = () => {
                 ["\\hat c", t("predicted class", "예측한 class")],
             ]}/>
             <T en={<p>
-                This is a linear classifier whose weight vectors are produced by the text encoder instead of being trained on labelled images. No
+                This is a linear classifier whose weight vectors are produced by the text encoder instead of being trained on labeled images. No
                 example of the classes is needed, which is called zero-shot classification. The wording matters, because the text encoder was trained on
                 captions and not on single words. On ImageNet, Radford et al. gained 1.3 percentage points with the template “A photo of a {"{label}"}.”
                 and 3.5 more by averaging the embeddings of 80 templates, and reached 76.2% top-1 accuracy.
@@ -250,7 +219,7 @@ const Vlm = () => {
             <h2>{t("Demo: CLIP", "Demo: CLIP")}</h2>
             <T en={<p>
                 Edit the scene below. The candidate captions use the same words as the true caption in a different composition:
-                colours or shapes exchanged between the first two objects, or the objects moved to each other's cells.
+                colors or shapes exchanged between the first two objects, or the objects moved to each other's cells.
             </p>} ko={<p>
                 아래에서 장면을 바꿀 수 있다. 후보 caption은 정답과 같은 단어를 쓰지만 composition이 다르다. 처음 두 물체의 색이나 도형을 서로 바꾸거나, 두 물체의 칸을 맞바꾼 것이다.
             </p>}/>
@@ -263,7 +232,7 @@ const Vlm = () => {
                 objective. Retrieval in web data rarely requires word order, so a model that treats captions as bags of words can
                 still reach a low loss. To test this mechanism, a second model was trained on batches in which no two captions
                 contain the same multiset of words, so that no batch contains a hard negative that differs from the positive only in
-                composition. Table 1 reports both models on 300 new scenes of two objects with different colours and shapes.
+                composition. Table 1 reports both models on 300 new scenes of two objects with different colors and shapes.
             </p>} ko={<p>
                 CLIP은 렌더링한 장면 60,000개로 4,000 step 학습했다. 큰 CLIP 모델은 같은 단어를 다르게 조합한 caption을 구별하지 못하는 경우가 많다. Yuksekgonul
                 et al.(2023)은 그 원인을 retrieval 목적 함수에서 찾는다. 웹 데이터의 retrieval에서는 단어 순서가 필요한 경우가 드물어서, caption을 bag of
@@ -273,7 +242,7 @@ const Vlm = () => {
             </p>}/>
             <table>
                 <caption>{t("Table 1. Fraction of scenes in which the true caption scores above the hard negative", "표 1. 정답 caption의 score가 hard negative보다 높은 장면의 비율")}</caption>
-                <thead><tr><th>{t("training batches", "학습 batch")}</th><th>{t("colours swapped", "색 교환")}</th><th>{t("shapes swapped", "도형 교환")}</th><th>{t("cells swapped", "칸 교환")}</th><th>{t("retrieval top-1 of 100", "100개 중 top-1 retrieval")}</th></tr></thead>
+                <thead><tr><th>{t("training batches", "학습 batch")}</th><th>{t("colors swapped", "색 교환")}</th><th>{t("shapes swapped", "도형 교환")}</th><th>{t("cells swapped", "칸 교환")}</th><th>{t("retrieval top-1 of 100", "100개 중 top-1 retrieval")}</th></tr></thead>
                 <tbody>
                     <tr><th>{t("random", "무작위")}</th><td>1.000</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
                     <tr><th>{t("no hard negatives", "hard negative 없음")}</th><td>1.000</td><td>0.997</td><td>1.000</td><td>1.000</td></tr>
@@ -304,10 +273,10 @@ const Vlm = () => {
             </p>}/>
             <Equation x="h_i = W_2 \operatorname{ReLU}\!\big( W_1 \operatorname{LN}(z_i^{(L)}) + b_1 \big) + b_2, \qquad \text{input} = [\, h_1, \dots, h_{16},\; e(w_1), \dots, e(w_m),\; e(?) \,]" terms={[
                 ["z_i^{(L)}", t("state of patch i after the last block of the frozen image encoder", "frozen image encoder의 마지막 block 이후 patch i의 상태")],
-                ["\\operatorname{LN}", t("final layer normalisation of the image encoder", "image encoder의 마지막 layer normalization")],
+                ["\\operatorname{LN}", t("final layer normalization of the image encoder", "image encoder의 마지막 layer normalization")],
                 ["W_1, b_1, W_2, b_2", t("new term: projector from width 64 to the decoder width 96 (15,552 parameters)", "새로 추가된 항. width 64를 decoder의 width 96으로 바꾸는 projector(파라미터 15,552개)")],
                 ["h_i", t("new term: image token i", "새로 추가된 항. i번째 image token")],
-                ["e(w)", t("token embedding of word w; w_1 … w_m is the question", "단어 w의 token embedding. w_1 … w_m은 질문")],
+                ["e(w)", <T en={<>token embedding of word w; w<sub>1</sub> … w<sub>m</sub> is the question</>} ko={<>단어 w의 token embedding. w<sub>1</sub> … w<sub>m</sub>은 질문</>}/>],
             ]}/>
             <T en={<p>
                 A causal decoder of three blocks reads this sequence and generates the answer word by word until it emits an end token. Only the
@@ -446,7 +415,7 @@ const Vlm = () => {
             <T en={<p>
                 Doubling the resolution multiplies the tokens by 4 and the scores among them by 16. A frozen encoder also expects the resolution of its
                 training. Models therefore resize, split a large image into tiles, or train an encoder for variable sizes. Qwen2-VL takes the last approach.
-                It encodes an image at its own resolution, merges every <M x="2 \times 2"/> neighbouring tokens with an MLP, and extends rotary positions
+                It encodes an image at its own resolution, merges every <M x="2 \times 2"/> neighboring tokens with an MLP, and extends rotary positions
                 to time, height and width (Wang et al., 2024).
             </p>} ko={<p>
                 해상도를 두 배로 하면 token은 4배, token 사이의 score는 16배가 된다. 또한 frozen encoder는 학습할 때의 해상도를 전제로 한다. 그래서 이미지의 크기를 바꾸거나, 큰 이미지를
@@ -457,7 +426,7 @@ const Vlm = () => {
             <h2>Grounding</h2>
             <T en={<p>
                 Grounding is the task of locating the object that a phrase refers to. A language model can express a location without a new output
-                layer by writing the corners of a bounding box as text. Qwen2-VL normalises the coordinates to the range from 0 to 1,000, so they do not
+                layer by writing the corners of a bounding box as text. Qwen2-VL normalizes the coordinates to the range from 0 to 1,000, so they do not
                 depend on the image size. For an image 1,920 pixels wide, one unit then corresponds to 1.92 pixels, which bounds the precision. A
                 predicted box <M x="A"/> is compared with the reference box <M x="B"/> by the intersection over union,{" "}
                 <M x="\operatorname{IoU} = |A \cap B| / |A \cup B|"/>. For the boxes (100, 200, 300, 400) and (150, 200, 350, 400), the intersection

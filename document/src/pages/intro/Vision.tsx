@@ -12,7 +12,7 @@ const Vision = () => {
                 디지털 이미지는 숫자의 배열이다. 이미지에 있는 물체의 종류는 여러 픽셀 사이의 관계로 정해진다. 물체가 이동하거나 조명 또는 배경이 바뀌면 픽셀 값은 달라지지만 물체의 종류는 그대로이다. 이러한 변화를 모두 포괄하는 픽셀 값에 대한 규칙은 알려져 있지 않으므로, 이미지에서 class로 가는 함수를 예제로부터 학습한다.
             </p>}/>
             <T en={<p>
-                A colour image of 224 × 224 pixels has about 150,000 input values. A fully connected layer on such an input needs one weight per value and unit, and it treats a shifted object as a new pattern. Convolutional networks use the structure of images: nearby pixels are related, and the same pattern can appear anywhere.
+                A color image of 224 × 224 pixels has about 150,000 input values. A fully connected layer on such an input needs one weight per value and unit, and it treats a shifted object as a new pattern. Convolutional networks use the structure of images: nearby pixels are related, and the same pattern can appear anywhere.
             </p>} ko={<p>
                 224 × 224 컬러 이미지는 입력 값이 약 15만 개이다. 여기에 fully connected layer를 쓰면 unit마다 입력 값 수만큼 weight가 필요하고, 위치가 바뀐 물체를 새로운 pattern으로 취급한다. Convolutional network는 가까운 픽셀끼리 관련이 있고 같은 pattern이 어디에나 나타날 수 있다는 이미지의 구조를 이용한다.
             </p>}/>
@@ -22,11 +22,11 @@ const Vision = () => {
                 ["x", t("input image", "입력 이미지")],
                 ["C, H, W", t("number of channels, height and width", "channel 수, 높이, 너비")],
                 ["K", t("number of classes", "class의 수")],
-                ["\\theta", t("parameters learned from labelled images", "label이 있는 이미지로 학습한 파라미터")],
+                ["\\theta", t("parameters learned from labeled images", "label이 있는 이미지로 학습한 파라미터")],
                 ["\\hat y", t("predicted class", "예측한 class")],
             ]}/>
             <T en={<p>
-                The function <M x="f_\theta"/> returns one score per class. The parameters are chosen to minimise a loss on labelled images, and the result is
+                The function <M x="f_\theta"/> returns one score per class. The parameters are chosen to minimize a loss on labeled images, and the result is
                 evaluated by the accuracy, the proportion of correctly classified images, on images that were not used for training. A
                 high accuracy applies only to images from the same distribution as the test set.
             </p>} ko={<p>
@@ -37,7 +37,7 @@ const Vision = () => {
 
             <h2>{t("Two Kinds of Layers", "두 종류의 layer")}</h2>
             <T en={<p>
-                The table compares a fully connected layer and a convolutional layer that both map a 224 × 224 colour image to 64 maps of the
+                The table compares a fully connected layer and a convolutional layer that both map a 224 × 224 color image to 64 maps of the
                 same size. The numbers follow from the dimensions: a fully connected layer has one weight for each pair of input and
                 output values, and a convolutional layer has one 3 × 3 × 3 kernel per output map.
             </p>} ko={<p>
@@ -56,18 +56,32 @@ const Vision = () => {
             </table>
             <T en={<p>
                 A single 3 × 3 kernel detects only local patterns such as edges. In a network of several layers, each layer combines the
-                patterns found by the preceding one, and the region of the image that influences a unit grows with depth. The first page also
-                introduces the neuron, the loss, gradient descent and backpropagation, on which all later pages depend. It then derives
-                the convolutional layer, computes the receptive field, and shows every activation of a trained digit classifier.
+                patterns found by the preceding one, and the region of the image that influences a unit grows with depth. The first page derives
+                the convolutional layer and its gradient, computes the receptive field, and shows every activation of a trained digit classifier. The
+                second page compares the published architectures and treats the reuse of trained networks.
             </p>} ko={<p>
                 3 × 3 kernel 하나는 edge와 같은 국소 패턴만 검출한다. 여러 layer로 이루어진 신경망에서는 각 layer가 이전 layer에서 찾은 패턴을
-                결합하며, unit에 영향을 주는 이미지 영역은 layer가 깊어질수록 넓어진다. 첫 페이지에서는 이후의 모든 페이지에 필요한 neuron, loss,
-                gradient descent, backpropagation도 함께 소개한다. 이어서 convolutional layer를 유도하고 receptive field를 계산하며, 학습한 숫자 분류
-                모델의 모든 activation을 그림으로 나타낸다.
+                결합하며, unit에 영향을 주는 이미지 영역은 layer가 깊어질수록 넓어진다. 첫 페이지에서는
+                convolutional layer와 그 gradient를 유도하고 receptive field를 계산하며, 학습한 숫자 분류
+                모델의 모든 activation을 그림으로 나타낸다. 두 번째 페이지에서는 발표된 architecture를 비교하고 학습한 신경망을 다시 사용하는 방법을 다룬다.
+            </p>}/>
+
+            <h2>{t("Position and Shape", "위치와 형태")}</h2>
+            <T en={<p>
+                A robot needs more than one class per image. Object detection returns a class and a bounding box for each object, and segmentation returns a class for
+                each pixel or a mask for each object. Both keep the convolutional layers of a classifier and replace its last part. They
+                differ in the loss, because most positions of an image contain only background, and in the measure, which is based on the overlap of regions.
+            </p>} ko={<p>
+                로봇에는 이미지마다 class 하나보다 더 많은 정보가 필요하다. Object detection은 물체마다 class와 bounding box를 출력하고, segmentation은 픽셀별
+                class나 물체별 mask를 출력한다. 두 방법 모두 classifier의 convolutional layer를 그대로 사용하고 마지막 부분을 바꾼다. 이미지의 대부분은 배경이므로 loss가 다르며,
+                평가 지표는 영역이 겹치는 정도를 사용한다.
             </p>}/>
 
             <PageTable section="vision" questions={{
-                "cnn": {en: "How is a neural network trained, and how does convolution classify images with few parameters?", ko: "신경망을 어떻게 학습하며, convolution은 적은 파라미터로 이미지를 어떻게 분류하는가?"},
+                "cnn": {en: "How does convolution classify images with few parameters?", ko: "Convolution은 적은 파라미터로 이미지를 어떻게 분류하는가?"},
+                "cnn-architectures": {en: "What do kernel size, depth and grouping cost, and when can trained weights be reused?", ko: "Kernel 크기, depth, group은 비용을 어떻게 바꾸며, 학습한 weight는 언제 다시 사용할 수 있는가?"},
+                "object-detection": {en: "How does a network return an unknown number of objects with their positions?", ko: "신경망은 개수를 모르는 물체들과 그 위치를 어떻게 출력하는가?"},
+                "segmentation": {en: "How does a network assign a class to every pixel without losing the edges?", ko: "신경망은 경계를 잃지 않고 모든 픽셀에 class를 어떻게 부여하는가?"},
             }}/>
         </>
     )

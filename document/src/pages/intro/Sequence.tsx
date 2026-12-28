@@ -7,12 +7,12 @@ const Sequence = () => {
     return (
         <>
             <T en={<p>
-                Text, speech and sensor measurements are sequences whose length is not fixed. A recurrent network reads one element at a time and summarises the past in a hidden state of constant size. The same parameters are used at every step.
+                Text, speech and sensor measurements are sequences whose length is not fixed. The first page treats models that read a fixed number of preceding words. A recurrent network removes this limit. It reads one element at a time and summarizes the past in a hidden state of constant size, using the same parameters at every step.
             </p>} ko={<p>
-                텍스트, 음성, 센서 측정값은 길이가 정해지지 않은 sequence이다. Recurrent network는 원소를 하나씩 읽고 과거의 정보를 일정한 크기의 hidden state에 담는다. 모든 step에서 같은 파라미터를 쓴다.
+                텍스트, 음성, 센서 측정값은 길이가 정해지지 않은 sequence이다. 첫 페이지에서는 앞의 단어를 정해진 수만큼 읽는 모델을 다룬다. Recurrent network에는 이 제한이 없다. 원소를 하나씩 읽고 과거의 정보를 일정한 크기의 hidden state에 담으며, 모든 step에서 같은 파라미터를 쓴다.
             </p>}/>
 
-            <h2>{t("Language Modelling", "Language modeling")}</h2>
+            <h2>{t("Language Modeling", "Language modeling")}</h2>
             <Equation x="p(x_1, \dots, x_T) = \prod_{t=1}^{T} p(x_t \mid x_1, \dots, x_{t-1}), \qquad p(x_t \mid x_{<t}) \approx p_\theta(x_t \mid h_{t-1})" terms={[
                 ["x_t", t("character at step t", "step t의 글자")],
                 ["T", t("length of the sequence", "sequence의 길이")],
@@ -20,9 +20,9 @@ const Sequence = () => {
                 ["p_\\theta", t("distribution predicted by the network", "network가 예측한 분포")],
             ]}/>
             <T en={<p>
-                The equation on the left is the product rule of probability and holds for every distribution. The approximation on the right is the modelling assumption: the network
+                The equation on the left is the product rule of probability and holds for every distribution. The approximation on the right is the modeling assumption: the network
                 replaces the whole prefix by the vector <M x="h_{t-1}"/>. Everything that later predictions need must therefore be contained in this
-                vector. The model is trained by minimising the cross-entropy, the mean of <M x="-\log p_\theta(x_t \mid h_{t-1})"/> over
+                vector. The model is trained by minimizing the cross-entropy, the mean of <M x="-\log p_\theta(x_t \mid h_{t-1})"/> over
                 the characters of a corpus, in nats per character. A model that assigns equal probability to 34 characters has a loss of{" "}
                 <M x="\log 34 = 3.53"/>.
             </p>} ko={<p>
@@ -53,13 +53,14 @@ const Sequence = () => {
                 </tbody>
             </table>
             <T en={<p>
-                Both pages train a character-level language model on the same corpus. The gradient of the loss with respect to earlier hidden states explains why the plain RNN learns long dependencies poorly and how the cell state of the LSTM reduces this problem.
+                The pages on the RNN and the LSTM train a character-level language model on the same corpus. The gradient of the loss with respect to earlier hidden states explains why the plain RNN learns long dependencies poorly and how the cell state of the LSTM reduces this problem.
             </p>} ko={<p>
-                두 페이지 모두 같은 corpus로 글자 단위 language model을 학습한다. 앞선 hidden state에 대한 loss의 gradient를 보면 RNN이 long-term dependency를 잘 배우지 못하는 이유와 LSTM의 cell state가 이 문제를 줄이는 방식을 알 수 있다.
+                RNN과 LSTM 페이지에서는 같은 corpus로 글자 단위 language model을 학습한다. 앞선 hidden state에 대한 loss의 gradient를 보면 RNN이 long-term dependency를 잘 배우지 못하는 이유와 LSTM의 cell state가 이 문제를 줄이는 방식을 알 수 있다.
             </p>}/>
 
             <PageTable section="sequence" questions={{
-                "rnn": {en: "How is a sequence summarised in a hidden state, and why does the gradient vanish?", ko: "Sequence를 hidden state에 어떻게 담으며, gradient는 왜 사라지는가?"},
+                "word-embeddings": {en: "How are word probabilities estimated from counts, and what do trained word vectors represent?", ko: "횟수로 단어의 확률을 어떻게 추정하며, 학습한 word vector는 무엇을 나타내는가?"},
+                "rnn": {en: "How is a sequence summarized in a hidden state, and why does the gradient vanish?", ko: "Sequence를 hidden state에 어떻게 담으며, gradient는 왜 사라지는가?"},
                 "lstm": {en: "How do the cell state and the gates preserve the gradient?", ko: "Cell state와 gate는 gradient를 어떻게 유지하는가?"},
             }}/>
         </>

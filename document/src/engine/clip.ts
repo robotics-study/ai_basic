@@ -2,29 +2,14 @@ import {stack, Stack} from "./stack"
 import {norm, plus} from "./transformer"
 import {times} from "./rnn"
 import {SIZE} from "./scenes"
+import {encode} from "./vit"
 import {Weights} from "./weights"
 
 const PATCH = 8
-const GRID = SIZE / PATCH
-
-// 16 rows in reading order, each flattened as channel, row, column like the Python reshape.
-export const patches = (image: Float64Array): Float64Array[] =>
-    Array.from({length: GRID * GRID}, (_, p) => {
-        const [py, px] = [Math.floor(p / GRID), p % GRID]
-        const out = new Float64Array(3 * PATCH * PATCH)
-        for (let c = 0; c < 3; c++) for (let y = 0; y < PATCH; y++) for (let x = 0; x < PATCH; x++) {
-            out[(c * PATCH + y) * PATCH + x] = image[(c * SIZE + py * PATCH + y) * SIZE + px * PATCH + x]
-        }
-        return out
-    })
 
 const rowOf = (data: Float32Array | Float64Array, width: number, i: number) => Float64Array.from(data.subarray(i * width, (i + 1) * width))
 
-export const see = ({tensors: t, about}: Weights, image: Float64Array): Stack => {
-    const d = t["v.patch"].shape[0]
-    const rows = [Float64Array.from(t["v.cls"].data), ...patches(image).map((x) => plus(times(t["v.patch"], x), t["v.patch.b"].data))]
-    return stack(t, rows.map((r, i) => plus(r, rowOf(t["v.position"].data, d, i))), Number(about.heads), "v.", false)
-}
+export const see = ({tensors, about}: Weights, image: Float64Array): Stack => encode(tensors, image, SIZE, PATCH, Number(about.heads), "v.")
 
 export const unit = (x: Float64Array): Float64Array => {
     const length = Math.sqrt(x.reduce((s, v) => s + v * v, 0))

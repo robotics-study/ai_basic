@@ -1,6 +1,7 @@
 import {T, useTr} from "../i18n"
 import Algorithm from "../ui/Algorithm"
 import {Equation, M} from "../ui/math"
+import {PageLink} from "../ui/PageLink"
 import Source from "../ui/Source"
 import {Example, Proof, Theorem} from "../ui/Statement"
 import SequenceLab from "../views/SequenceLab"
@@ -15,19 +16,19 @@ const Rnn = () => {
                 A recurrent neural network (RNN) processes a sequence by updating a hidden state with the same transition function at every
                 time step (Elman, 1990). This page formulates the RNN as a character-level language model, derives backpropagation through time,
                 proves a bound on the gradient over long distances, and measures the vanishing gradient on a model with 83,234 parameters
-                trained on the TinyStories corpus (Eldan &amp; Li, 2023). Softmax, cross-entropy and backpropagation are used as defined on the CNN page.
+                trained on the TinyStories corpus (Eldan &amp; Li, 2023). The softmax and the cross-entropy are derived on the page <PageLink slug="linear-models"/>, and backpropagation on the page <PageLink slug="backpropagation"/>.
             </p>} ko={<p>
                 RNN(recurrent neural network)은 모든 time step에서 같은 transition function으로 hidden state를 갱신하며 sequence를
                 처리하는 신경망이다(Elman, 1990). 이 페이지에서는 RNN을 글자 단위 language model로 정식화하고, backpropagation through time을
                 유도하며, 먼 거리에서 gradient의 상한을 증명한다. 이어서 TinyStories corpus(Eldan &amp; Li, 2023)로 학습한 파라미터 83,234개의
-                모델에서 vanishing gradient를 측정한다. Softmax, cross-entropy, backpropagation은 CNN 페이지의 정의를 그대로 사용한다.
+                모델에서 vanishing gradient를 측정한다. Softmax와 cross-entropy는 <PageLink slug="linear-models"/> 페이지에서, backpropagation은 <PageLink slug="backpropagation"/> 페이지에서 유도한다.
             </p>}/>
 
             <h2>{t("Sequence Prediction", "Sequence prediction 문제")}</h2>
             <T en={<>
                 <p>
                     Let <M x="x_1, \dots, x_T"/> be a text whose elements belong to an alphabet of 34 characters. The length <M x="T"/> differs between
-                    texts. A language model assigns a probability to every text. The product rule of probability factorises it without any assumption:
+                    texts. A language model assigns a probability to every text. The product rule of probability factorizes it without any assumption:
                 </p>
             </>} ko={<>
                 <p>
@@ -42,13 +43,13 @@ const Rnn = () => {
             ]}/>
             <T en={<p>
                 It suffices to predict the next character from a prefix of arbitrary length. A table of these probabilities is not feasible, since there are{" "}
-                <M x="34^{k}"/> prefixes of length <M x="k"/>. The networks of the previous page require an input of fixed size. Restricting them to the last{" "}
+                <M x="34^{k}"/> prefixes of length <M x="k"/>. The page <PageLink slug="word-embeddings"/> treats models that read a fixed number of preceding symbols. Restricting a model to the last{" "}
                 <M x="k"/> characters excludes every dependency longer than <M x="k"/>, and a fully connected layer on this window has
                 separate weights for each position, so that a pattern learned at one position is not available at another. The RNN removes both restrictions by
                 sharing its parameters over time.
             </p>} ko={<p>
                 따라서 임의 길이의 앞부분이 주어졌을 때 다음 글자를 예측하면 된다. 길이가 <M x="k"/>인 앞부분은 <M x="34^{k}"/>가지이므로 이 확률을
-                표로 저장할 수는 없다. 이전 페이지의 신경망은 입력의 크기가 고정되어야 한다. 입력을 마지막 <M x="k"/>글자로 제한하면 <M x="k"/>보다
+                표로 저장할 수는 없다. 앞의 기호를 정해진 수만큼만 읽는 모델은 <PageLink slug="word-embeddings"/> 페이지에서 다룬다. 입력을 마지막 <M x="k"/>글자로 제한하면 <M x="k"/>보다
                 긴 dependency를 표현할 수 없다. 이 구간에 fully connected layer를 적용하면 위치마다 weight가 다르므로, 한 위치에서 학습한 패턴을 다른
                 위치에서 사용할 수 없다. RNN은 시간에 대해 파라미터를 공유하여 두 제한을 없앤다.
             </p>}/>
@@ -111,7 +112,7 @@ const Rnn = () => {
             ]}/>
             <T en={<>
                 <p>
-                    By the factorisation above, <M x="L"/> is the negative logarithm of the probability of the text, given its first character. With natural logarithms the mean is measured in
+                    By the factorization above, <M x="L"/> is the negative logarithm of the probability of the text, given its first character. With natural logarithms the mean is measured in
                     nats per character. Its exponential, the perplexity, is the size of a uniform distribution with the same loss. A uniform prediction has a loss of{" "}
                     <M x="\log 34 = 3.526"/> and a perplexity of 34. The loss of 0.989 measured below corresponds to a perplexity of 2.69.
                 </p>
@@ -352,14 +353,14 @@ const Rnn = () => {
             </p>}/>
             <Equation x="\hat g = \min\!\left(1, \frac{\kappa}{\lVert g \rVert}\right) g" terms={[
                 ["g", t("gradient with respect to all parameters, as one vector", "모든 파라미터에 대한 gradient를 하나로 이은 벡터")],
-                ["\\hat g", t("gradient passed to the optimiser", "optimizer에 전달하는 gradient")],
+                ["\\hat g", t("gradient passed to the optimizer", "optimizer에 전달하는 gradient")],
                 ["\\kappa", t("new term: threshold, 1.0 for the model on this page", "새로 추가된 항. threshold. 이 페이지의 모델에서는 1.0")],
                 ["\\lVert g \\rVert", t("Euclidean norm of the gradient", "gradient의 Euclidean norm")],
             ]}/>
             <T en={<>
                 <p>
                     The direction is unchanged and <M x="\lVert \hat g \rVert \le \kappa"/>, so a gradient descent step is never longer than{" "}
-                    <M x="\eta\kappa"/>. With Adam the step is normalised anyway, and clipping prevents a single large gradient from dominating the moving averages for many steps.
+                    <M x="\eta\kappa"/>. With Adam the step is normalized anyway, and clipping prevents a single large gradient from dominating the moving averages for many steps.
                     A threshold can be selected from the average gradient norm over many updates. Clipping does not affect vanishing gradients: rescaling multiplies the terms from near and distant steps by the same factor
                     and leaves their ratio unchanged.
                 </p>
@@ -440,15 +441,15 @@ def generate(prompt, n, τ):
         output x
         h ← tanh(W x + U h + b)                   # 8`} steps={[
                 {
-                    en: "Every h_t and p_t is stored for the backward pass. The memory is proportional to T.",
-                    ko: "Backward pass를 위해 모든 h_t와 p_t를 저장한다. 메모리는 T에 비례한다.",
+                    en: <>Every h<sub>t</sub> and p<sub>t</sub> is stored for the backward pass. The memory is proportional to T.</>,
+                    ko: <>Backward pass를 위해 모든 h<sub>t</sub>와 p<sub>t</sub>를 저장한다. 메모리는 T에 비례한다.</>,
                 },
                 {
-                    en: "At this point δ is the gradient of the loss with respect to h_t, including all later steps.",
-                    ko: "이 시점의 δ는 이후의 모든 step을 포함한, h_t에 대한 loss의 gradient이다.",
+                    en: <>At this point δ is the gradient of the loss with respect to h<sub>t</sub>, including all later steps.</>,
+                    ko: <>이 시점의 δ는 이후의 모든 step을 포함한, h<sub>t</sub>에 대한 loss의 gradient이다.</>,
                 },
                 {
-                    en: "The gradient moves one step back in time. This line produces the product of Jacobians analysed above.",
+                    en: "The gradient moves one step back in time. This line produces the product of Jacobians analyzed above.",
                     ko: "Gradient를 한 step 이전으로 전파한다. 위에서 분석한 Jacobian의 곱이 여기에서 생긴다.",
                 },
                 {
@@ -500,7 +501,7 @@ def generate(prompt, n, τ):
 
             <h2>{t("Bidirectional and Deep RNNs", "Bidirectional RNN과 deep RNN")}</h2>
             <T en={<p>
-                The hidden state <M x="h_t"/> summarises only the inputs up to step <M x="t"/>. If the whole sequence is available before
+                The hidden state <M x="h_t"/> summarizes only the inputs up to step <M x="t"/>. If the whole sequence is available before
                 any output is required, a second RNN can read it in the reverse direction (Schuster &amp; Paliwal, 1997). Independently of the direction, the states of one recurrent
                 layer can serve as the inputs of another (Graves et al., 2013):
             </p>} ko={<p>
@@ -509,14 +510,14 @@ def generate(prompt, n, τ):
                 recurrent layer의 입력으로 사용할 수 있다(Graves et al., 2013).
             </p>}/>
             <Equation x="\begin{aligned} \text{bidirectional:} \quad & \overrightarrow{h}_t = \tanh\big(\overrightarrow{W} x_t + \overrightarrow{U}\, \overrightarrow{h}_{t-1} + \overrightarrow{b}\big), \quad \overleftarrow{h}_t = \tanh\big(\overleftarrow{W} x_t + \overleftarrow{U}\, \overleftarrow{h}_{t+1} + \overleftarrow{b}\big) \\ & z_t = V \begin{bmatrix} \overrightarrow{h}_t \\ \overleftarrow{h}_t \end{bmatrix} + c \\ \text{deep:} \quad & h_t^{(l)} = \tanh\big(W^{(l)} h_t^{(l-1)} + U^{(l)} h_{t-1}^{(l)} + b^{(l)}\big), \quad h_t^{(0)} = x_t \end{aligned}" terms={[
-                ["\\overrightarrow{h}_t, \\overleftarrow{h}_t", t("new terms: states that summarise the inputs up to step t and from step t on, with separate parameters", "새로 추가된 항. 각각 step t까지의 입력과 step t 이후의 입력을 요약하는 상태. 파라미터는 서로 다르다")],
+                ["\\overrightarrow{h}_t, \\overleftarrow{h}_t", t("new terms: states that summarize the inputs up to step t and from step t on, with separate parameters", "새로 추가된 항. 각각 step t까지의 입력과 step t 이후의 입력을 요약하는 상태. 파라미터는 서로 다르다")],
                 ["h_t^{(l)}", t("new term: state of layer l at step t", "새로 추가된 항. step t에서 l번째 layer의 상태")],
                 ["x_t", t("input at step t", "step t의 입력")],
                 ["z_t", t("output at step t", "step t의 출력")],
                 ["W, U, V, b, c", t("weights and biases of the respective direction or layer", "각 방향 또는 layer의 weight와 bias")],
             ]}/>
             <T en={<p>
-                A bidirectional RNN is suited to tasks such as labelling every element of a recorded sequence. It cannot be used as the language model of
+                A bidirectional RNN is suited to tasks such as labeling every element of a recorded sequence. It cannot be used as the language model of
                 this page, because <M x="\overleftarrow{h}_t"/> contains <M x="x_{t+1}"/>, the character to be predicted. It also cannot
                 be used for control from streaming sensor data without a delay. In a deep RNN the gradient passes through both the layers and the time
                 steps, and the analysis of this page applies to the recurrence of each layer.
@@ -530,7 +531,7 @@ def generate(prompt, n, τ):
             <T en={<p>
                 For hidden dimension <M x="n"/>, one step requires <M x="O(n^2)"/> operations, and inference requires <M x="O(n)"/> memory for
                 the state regardless of the sequence length. Training on <M x="T"/> steps requires <M x="O(Tn^2)"/> operations and{" "}
-                <M x="O(Tn)"/> memory. Since <M x="h_t"/> depends on <M x="h_{t-1}"/>, computation cannot be parallelised
+                <M x="O(Tn)"/> memory. Since <M x="h_t"/> depends on <M x="h_{t-1}"/>, computation cannot be parallelized
                 over time steps. Only the sequences of a batch and the operations within a step are computed in parallel.
             </p>} ko={<p>
                 Hidden state의 차원이 <M x="n"/>일 때 한 step의 연산량은 <M x="O(n^2)"/>이다. 추론 시 상태에 필요한 메모리는 sequence의 길이와

@@ -54,11 +54,14 @@ class Block(nn.Module):
         b, n, d = x.shape
         z = self.n1(x)
         q, k, v = (m(z).view(b, n, -1, self.size).transpose(1, 2) for m in (self.q, self.k, self.v))
-        k, v = (m.repeat_interleave(self.share, 1) for m in (rotate(k), v))
-        mixed = nn.functional.scaled_dot_product_attention(rotate(q), k, v, is_causal=True)
+        mixed = self.attend(rotate(q), rotate(k), v)
         x = x + self.o(mixed.transpose(1, 2).reshape(b, n, d))
         z = self.n2(x)
         return x + self.down(nn.functional.silu(self.gate(z)) * self.up(z))
+
+    def attend(self, q: Tensor, k: Tensor, v: Tensor) -> Tensor:
+        k, v = (m.repeat_interleave(self.share, 1) for m in (k, v))
+        return nn.functional.scaled_dot_product_attention(q, k, v, is_causal=True)
 
 
 class LanguageModel(nn.Module):

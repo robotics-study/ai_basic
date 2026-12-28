@@ -13,23 +13,20 @@ import numpy as np
 from ai.attention.transformer import Array, norm, stack
 from ai.core import Params
 from ai.multimodal.scenes import INDEX, ids
+from ai.vision import vit
 
 PATCH = 8
 HEADS = 4
 
 
 def patches(image: Array) -> Array:
-    """(3, 32, 32) -> (16, 192). Patches in reading order, each flattened as channel, row, col."""
-    c, h, w = image.shape
-    grid = image.reshape(c, h // PATCH, PATCH, w // PATCH, PATCH)
-    return grid.transpose(1, 3, 0, 2, 4).reshape(-1, c * PATCH * PATCH)
+    """(3, 32, 32) -> (16, 192)."""
+    return vit.patches(image, PATCH)
 
 
 def see(p: Params, image: Array) -> tuple[list[Array], list[Array]]:
     """The stream of the image encoder after each block, with the attention weights."""
-    x = patches(image) @ p["v.patch"].T + p["v.patch.b"]
-    x = np.vstack([p["v.cls"], x]) + p["v.position"]
-    return stack(p, x, HEADS, "v.", causal=False)
+    return vit.encode(p, image, PATCH, HEADS, "v.")
 
 
 def unit(x: Array) -> Array:

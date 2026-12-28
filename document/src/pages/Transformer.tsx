@@ -1,6 +1,7 @@
 import {T, useTr} from "../i18n"
 import Algorithm from "../ui/Algorithm"
 import {Equation, M} from "../ui/math"
+import {PageLink} from "../ui/PageLink"
 import Source from "../ui/Source"
 import {Example, Proof, Theorem} from "../ui/Statement"
 import TransformerLab from "../views/TransformerLab"
@@ -14,7 +15,7 @@ const Transformer = () => {
             <T en={<p>
                 The transformer is a sequence model without recurrence, in which positions exchange information only through attention (Vaswani et
                 al., 2017). This page describes the decoder-only form used by language models: masked multi-head self-attention and a position-wise
-                feed-forward network, each with a residual connection and layer normalisation. The model is trained on the same corpus as the LSTM
+                feed-forward network, each with a residual connection and layer normalization. The model is trained on the same corpus as the LSTM
                 of the previous section and compared with it.
             </p>} ko={<p>
                 Transformer는 recurrence가 없는 sequence 모델로, 각 위치는 attention을 통해서만 정보를 교환한다(Vaswani et al., 2017). 이
@@ -119,7 +120,7 @@ const Transformer = () => {
                 <T en={<p>
                     Replacing <M x="X"/> by <M x="\Pi X"/> replaces <M x="Q, K, V"/> by <M x="\Pi Q, \Pi K, \Pi V"/>, so the score matrix
                     becomes <M x="\Pi Q K^{\top} \Pi^{\top} / \sqrt{d_h}"/>. Its rows and columns are permuted in the same way. A row-wise softmax commutes
-                    with both permutations, because the normalising sum of a row does not depend on the order of its terms. The weights are
+                    with both permutations, because the normalizing sum of a row does not depend on the order of its terms. The weights are
                     therefore <M x="\Pi A \Pi^{\top}"/>, and the output is <M x="\Pi A \Pi^{\top} \Pi V = \Pi A V"/>, since{" "}
                     <M x="\Pi^{\top} \Pi = I"/>. For the second claim, row <M x="n"/> of the mask is zero, so the last output is{" "}
                     <M x="\sum_{j \le n} A_{nj} v_j"/> with <M x="A_{nj} \propto \exp(q_n^{\top} k_j / \sqrt{d_h})"/>. Permuting the earlier positions leaves{" "}
@@ -228,7 +229,7 @@ const Transformer = () => {
                 <Equation x="(R_m q)^{\top} (R_n k) = q^{\top} R_{n-m}\, k = \sum_{i} \big[ (q_i \cdot k_i) \cos\big((n-m)\theta_i\big) - (q_i \times k_i) \sin\big((n-m)\theta_i\big) \big]" terms={[
                     ["R_m", t("new term: rotation applied at position m", "새로 추가된 항. 위치 m에서 적용하는 회전")],
                     ["q_i, k_i", t("i-th pair of components of q and k, vectors in the plane", "q와 k의 i번째 성분 쌍. 평면 벡터")],
-                    ["q_i \\times k_i", t("signed area q_{i,1} k_{i,2} − q_{i,2} k_{i,1}", "부호가 있는 넓이 q_{i,1} k_{i,2} − q_{i,2} k_{i,1}")],
+                    ["q_i \\times k_i", <T en={<>signed area q<sub>i,1</sub> k<sub>i,2</sub> − q<sub>i,2</sub> k<sub>i,1</sub></>} ko={<>부호가 있는 넓이 q<sub>i,1</sub> k<sub>i,2</sub> − q<sub>i,2</sub> k<sub>i,1</sub></>}/>],
                     ["\\theta_i", t("angular frequency of pair i", "i번째 쌍의 angular frequency")],
                 ]}/>
             </Theorem>
@@ -262,7 +263,7 @@ const Transformer = () => {
                 ["s_h", t("new term: fixed positive slope of head h; for eight heads 1/2, 1/4, …, 1/256", "새로 추가된 항. head h의 고정된 양의 slope. head가 여덟 개이면 1/2, 1/4, …, 1/256")],
             ]}/>
             <T en={<p>
-                After the softmax the penalty multiplies each unnormalised weight by <M x="e^{-s_h (i-j)}"/>. With equal scores and four positions, a slope
+                After the softmax the penalty multiplies each unnormalized weight by <M x="e^{-s_h (i-j)}"/>. With equal scores and four positions, a slope
                 of 1/2 gives the weights 0.102, 0.167, 0.276 and 0.455 in order of position, whereas a slope of 1/256 gives almost uniform weights
                 between 0.248 and 0.252. Heads with different slopes thus read contexts of different lengths. Table 1 compares the four methods.
             </p>} ko={<p>
@@ -283,10 +284,10 @@ const Transformer = () => {
             <T en={<p>
                 That an encoding is defined for a position does not imply that the model works there. The projections have only been trained on the
                 offsets that occurred in training. Press et al. (2021) report that the methods in use at the time did not extrapolate efficiently and
-                that ALiBi retains its performance on inputs much longer than those of training. The model of the next page uses RoPE.
+                that ALiBi retains its performance on inputs much longer than those of training. The model of the page <PageLink slug="llm"/> uses RoPE.
             </p>} ko={<p>
                 어떤 위치에서 encoding이 정의된다고 해서 모델이 그 위치에서 잘 작동하는 것은 아니다. Projection은 학습에 나온 offset으로만 학습되었기 때문이다. Press et al.(2021)은
-                당시의 방법들이 학습보다 긴 입력에 효율적으로 extrapolate하지 못하며, ALiBi는 훨씬 긴 입력에서도 성능을 유지한다고 보고한다. 다음 페이지의 모델은 RoPE를 쓴다.
+                당시의 방법들이 학습보다 긴 입력에 효율적으로 extrapolate하지 못하며, ALiBi는 훨씬 긴 입력에서도 성능을 유지한다고 보고한다. <PageLink slug="llm"/> 페이지의 모델은 RoPE를 쓴다.
             </p>}/>
 
             <h2>Multi-Head Attention</h2>
@@ -329,7 +330,7 @@ const Transformer = () => {
                 ["\\operatorname{MHA}", t("multi-head attention", "multi-head attention")],
                 ["\\operatorname{FFN}", t("feed-forward network with 4d = 384 hidden units", "hidden unit이 4d = 384개인 feed-forward network")],
                 ["W_1, W_2, b_1, b_2", t("weights and biases of the feed-forward network", "feed-forward network의 weight와 bias")],
-                ["\\operatorname{LN}", t("layer normalisation, applied to each position", "위치마다 적용되는 layer normalization")],
+                ["\\operatorname{LN}", t("layer normalization, applied to each position", "위치마다 적용되는 layer normalization")],
                 ["\\mu, \\sigma^2", t("mean and variance over the components of z", "z의 성분에 대한 평균과 분산")],
                 ["g, b", t("learned gain and bias", "학습되는 gain과 bias")],
                 ["\\epsilon", t("small constant, 10⁻⁵", "작은 상수. 10⁻⁵")],
@@ -358,7 +359,7 @@ const Transformer = () => {
             </p>}/>
             <Equation x="x_L = x_l + \sum_{k=l}^{L-1} F_k(x_k), \qquad \frac{\partial \mathcal{L}}{\partial x_l} = \left( I + \frac{\partial}{\partial x_l} \sum_{k=l}^{L-1} F_k(x_k) \right)^{\!\top} \frac{\partial \mathcal{L}}{\partial x_L}" terms={[
                 ["x_l", t("input of sublayer l, all positions stacked", "sublayer l의 입력. 모든 위치를 쌓은 벡터")],
-                ["F_k", t("sublayer k including its normalisation: attention or feed-forward network", "normalization을 포함한 sublayer k. attention 또는 feed-forward network")],
+                ["F_k", t("sublayer k including its normalization: attention or feed-forward network", "normalization을 포함한 sublayer k. attention 또는 feed-forward network")],
                 ["L", t("number of sublayers, 6 on this page", "sublayer의 수. 이 페이지에서는 6")],
                 ["\\mathcal{L}", t("loss", "loss")],
                 ["I", t("identity matrix", "identity 행렬")],
@@ -366,18 +367,20 @@ const Transformer = () => {
             <T en={<p>
                 The gradient at the output reaches every <M x="x_l"/> through the identity, with a coefficient of one. Without the residual connection the
                 gradient would be the product of all sublayer Jacobians, which can vanish in the same way as the product over time steps in an RNN.
-                The sum on the left also shows that the final representation is the input embedding plus the contributions of all sublayers.
+                The sum on the left also shows that the final representation is the input embedding plus the contributions of all sublayers. The page{" "}
+                <PageLink slug="normalization"/> derives the expansion of this product into paths and the combined effect of normalization and residual connections.
             </p>} ko={<p>
                 출력의 gradient는 identity를 통해 계수 1로 모든 <M x="x_l"/>에 도달한다. Residual connection이 없으면 gradient는 모든 sublayer Jacobian의
-                곱이 되며, RNN에서 time step에 걸친 곱이 그러하듯 사라질 수 있다. 왼쪽 식은 마지막 표현이 입력 embedding과 모든 sublayer 출력의 합이라는 것도 보여 준다.
+                곱이 되며, RNN에서 time step에 걸친 곱이 그러하듯 사라질 수 있다. 왼쪽 식은 마지막 표현이 입력 embedding과 모든 sublayer 출력의 합이라는 것도 보여 준다. 이 곱을 경로로 전개한 식과,
+                normalization과 residual connection을 함께 쓸 때의 효과는 <PageLink slug="normalization"/> 페이지에서 유도한다.
             </p>}/>
 
-            <h3>{t("Layer normalisation: post-LN and pre-LN", "Layer normalization: post-LN과 pre-LN")}</h3>
+            <h3>{t("Layer normalization: post-LN and pre-LN", "Layer normalization: post-LN과 pre-LN")}</h3>
             <T en={<p>
-                Layer normalisation (Ba et al., 2016) removes the mean of the components of a vector and divides by their standard deviation. Ignoring{" "}
+                Layer normalization (Ba et al., 2016) removes the mean of the components of a vector and divides by their standard deviation. Ignoring{" "}
                 <M x="\epsilon"/>, <M x="\operatorname{LN}(a z + c \mathbf{1}) = \operatorname{LN}(z)"/> for every <M x="a > 0"/> and every <M x="c"/>, because the mean becomes{" "}
                 <M x="a\mu + c"/> and the standard deviation <M x="a\sigma"/>. The input of a sublayer therefore has the same scale regardless of the
-                scale of the residual sum. The normalisation can be placed in two ways:
+                scale of the residual sum. The normalization can be placed in two ways:
             </p>} ko={<p>
                 Layer normalization(Ba et al., 2016)은 벡터 성분의 평균을 빼고 표준편차로 나눈다. <M x="\epsilon"/>을 무시하면 모든{" "}
                 <M x="a > 0"/>와 <M x="c"/>에 대해 <M x="\operatorname{LN}(a z + c \mathbf{1}) = \operatorname{LN}(z)"/>이다. 평균은 <M x="a\mu + c"/>, 표준편차는{" "}
@@ -385,8 +388,8 @@ const Transformer = () => {
             </p>}/>
             <Equation x="\text{post-LN:}\;\; x_{l+1} = \operatorname{LN}\big( x_l + F_l(x_l) \big), \qquad \text{pre-LN:}\;\; x_{l+1} = x_l + F_l\big( \operatorname{LN}(x_l) \big)" terms={[
                 ["x_l", t("input of sublayer l", "sublayer l의 입력")],
-                ["F_l", t("attention or feed-forward network, here without normalisation", "attention 또는 feed-forward network. 여기서는 normalization을 포함하지 않는다")],
-                ["\\operatorname{LN}", t("layer normalisation", "layer normalization")],
+                ["F_l", t("attention or feed-forward network, here without normalization", "attention 또는 feed-forward network. 여기서는 normalization을 포함하지 않는다")],
+                ["\\operatorname{LN}", t("layer normalization", "layer normalization")],
             ]}/>
             <T en={<p>
                 The original transformer used post-LN. There the identity path is interrupted, and the gradient is multiplied by the Jacobian of LN at
@@ -397,7 +400,7 @@ const Transformer = () => {
             </p>}/>
             <Equation x="\frac{\partial \operatorname{LN}(z)}{\partial z} = \frac{1}{\sigma} \left( I - \frac{1}{d} \mathbf{1}\mathbf{1}^{\top} - \frac{1}{d} \hat z \hat z^{\top} \right), \qquad \hat z = \frac{z - \mu \mathbf{1}}{\sigma}" terms={[
                 ["\\mu, \\sigma", t("mean and standard deviation over the d components of z", "z의 d개 성분에 대한 평균과 표준편차")],
-                ["\\hat z", t("normalised vector", "normalization된 벡터")],
+                ["\\hat z", t("normalized vector", "normalization된 벡터")],
                 ["\\mathbf{1}", t("vector of ones", "모든 성분이 1인 벡터")],
             ]}/>
             <T en={<p>
@@ -405,9 +408,9 @@ const Transformer = () => {
                 <M x="\partial \sigma / \partial z = \hat z^{\top}/d"/>. The bracket is a projection, so the norm of the gradient is scaled by at
                 most <M x="1/\sigma"/>. If <M x="x_l"/> and <M x="F_l(x_l)"/> are uncorrelated and both have unit variance, then{" "}
                 <M x="\sigma = \sqrt 2"/>, and the path through six sublayers is scaled by <M x="2^{-3}"/>. In pre-LN the path has no such factor. Xiong et al.
-                (2020) analysed both forms at initialisation. In post-LN the expected gradient near the output layer is large, which makes a
+                (2020) analyzed both forms at initialization. In post-LN the expected gradient near the output layer is large, which makes a
                 learning-rate warm-up necessary, whereas pre-LN can be trained without it. Since the residual sum of pre-LN grows with depth, a final
-                normalisation is required before the output layer. The model on this page is pre-LN.
+                normalization is required before the output layer. The model on this page is pre-LN.
             </p>} ko={<p>
                 이 식은 <M x="\partial \mu / \partial z = \mathbf{1}^{\top}/d"/>와 <M x="\partial \sigma / \partial z = \hat z^{\top}/d"/>에 곱의 미분법을 적용하면
                 얻는다. 괄호 안은 projection이므로 gradient의 norm은 최대 <M x="1/\sigma"/>배가 된다. <M x="x_l"/>과 <M x="F_l(x_l)"/>이 상관이 없고 분산이 모두
@@ -421,7 +424,7 @@ const Transformer = () => {
                     The vocabulary has 34 characters, the context 160 positions, and <M x="d = 96"/>. The embeddings
                     contain <M x="34 \cdot 96 + 160 \cdot 96 = 18{,}624"/> parameters. A block contains{" "}
                     <M x="4 \cdot 96^2 = 36{,}864"/> in attention, <M x="8 \cdot 96^2 + 5 \cdot 96 = 74{,}208"/> in the feed-forward network
-                    and <M x="4 \cdot 96 = 384"/> in the two normalisations, together 111,456. The final normalisation has 192 and the output
+                    and <M x="4 \cdot 96 = 384"/> in the two normalizations, together 111,456. The final normalization has 192 and the output
                     layer <M x="34 \cdot 96 + 34 = 3{,}298"/>. The total is{" "}
                     <M x="18{,}624 + 3 \cdot 111{,}456 + 192 + 3{,}298 = 356{,}482"/>.
                 </p>} ko={<p>
@@ -455,9 +458,9 @@ const Transformer = () => {
             </table>
             <T en={<p>
                 An encoder-only model cannot be trained by next-token prediction, because without a mask the output at position <M x="i"/> may
-                read <M x="w_{i+1}"/> directly. The image encoder on the VLM page is of this type.
+                read <M x="w_{i+1}"/> directly. The page <PageLink slug="pretraining"/> derives what masked prediction estimates instead and compares it with the causal objective. The image encoder on the VLM page is of this type.
             </p>} ko={<p>
-                Encoder-only 모델은 다음 token 예측으로 학습할 수 없다. Mask가 없으면 위치 <M x="i"/>의 출력이 <M x="w_{i+1}"/>을 직접 읽을 수 있기 때문이다. VLM
+                Encoder-only 모델은 다음 token 예측으로 학습할 수 없다. Mask가 없으면 위치 <M x="i"/>의 출력이 <M x="w_{i+1}"/>을 직접 읽을 수 있기 때문이다. 그 대신 쓰는 masked prediction이 무엇을 추정하는지는 <PageLink slug="pretraining"/> 페이지에서 유도하고 causal 목적함수와 비교한다. VLM
                 페이지의 image encoder가 이 유형이다.
             </p>}/>
 
@@ -552,7 +555,7 @@ const Transformer = () => {
 
             <h2>{t("Comparison with the LSTM", "LSTM과의 비교")}</h2>
             <T en={<p>
-                Both models were trained for 6,000 steps on windows of 160 characters from the same text, with the same batch size, optimiser and
+                Both models were trained for 6,000 steps on windows of 160 characters from the same text, with the same batch size, optimizer and
                 learning-rate schedule. The transformer has 356,482 parameters and the LSTM 306,722. The held-out loss is 0.821 nats per character
                 for the transformer and 0.845 for the LSTM. Table 3 reports the loss on 2,000 held-out characters when the model may read only the
                 preceding <M x="k"/> characters.
@@ -614,10 +617,12 @@ const Transformer = () => {
             <T en={<p>
                 Learned position embeddings are defined only up to the training length, so this model cannot process more than 160
                 characters. Attention is quadratic in length. A model with characters as tokens also needs many positions for a short
-                text. Large language models modify these components, and the next page discusses the changes.
+                text. Large language models modify these components, and the page <PageLink slug="llm"/> discusses the changes. The page{" "}
+                <PageLink slug="vision-transformer"/> applies the same blocks to images.
             </p>} ko={<p>
                 학습되는 position embedding은 학습에 사용한 길이까지만 정의되므로, 이 모델은 160글자를 넘는 글을 처리할 수 없다. Attention의 계산량은 길이의 제곱에
-                비례한다. 또한 글자를 token으로 사용하면 짧은 글에도 많은 위치가 필요하다. LLM은 이러한 구성 요소를 수정하며, 다음 페이지에서 그 내용을 다룬다.
+                비례한다. 또한 글자를 token으로 사용하면 짧은 글에도 많은 위치가 필요하다. Large language model은 이러한 구성 요소를 수정하며, <PageLink slug="llm"/> 페이지에서 그 내용을 다룬다.{" "}
+                <PageLink slug="vision-transformer"/> 페이지에서는 같은 block을 이미지에 적용한다.
             </p>}/>
 
             <h2>Implementation</h2>

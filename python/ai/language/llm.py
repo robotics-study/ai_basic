@@ -1,6 +1,6 @@
 """A small language model with the components of current large ones.
 
-    RMSNorm                 x / rms(x) * g, without centring or bias
+    RMSNorm                 x / rms(x) * g, without centering or bias
     rotary positions        queries and keys are rotated by an angle proportional to the position
     grouped-query attention several query heads share one key and value head
     SwiGLU                  down( silu(gate x) * (up x) )
