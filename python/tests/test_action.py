@@ -111,11 +111,30 @@ def test_starting_from_the_vision_language_model(models: Path) -> None:
     assert clip.patches(image).shape == (16, 192)
 
 
+def test_disagreement_is_zero_for_the_expert_itself(monkeypatch: pytest.MonkeyPatch) -> None:
+    worlds: list[tuple[World, Goal]] = []
+    real = tabletop.expert
+
+    def expert(world: World, goal: Goal) -> tuple[int, int, bool]:
+        worlds.append((world, goal))
+        return real(world, goal)
+
+    monkeypatch.setattr(tabletop, "expert", expert)
+    monkeypatch.setattr(measure_vla, "act", lambda p, image, words: real(*worlds[-1]))
+    assert measure_vla.disagreement({}, 3, True) == (0, 0)
+    assert measure_vla.disagreement({}, 3, False) == (0, 0)
+    monkeypatch.setattr(measure_vla, "act", lambda p, image, words: (0, 0, False))
+    wrong, slight = measure_vla.disagreement({}, 3, True)
+    assert 0 <= slight < wrong <= 1
+
+
 def test_measurement_splits_the_held_out_shape(models: Path,
                                                capsys: pytest.CaptureFixture[str]) -> None:
     measure_vla.main([str(models / "pre.bin"), str(models / "raw.bin"), "--episodes", "2"])
     out = capsys.readouterr().out.splitlines()
-    assert [line.split()[4] for line in out[1:]] == ["without_cross", "with_cross", "all"]
+    rows = [line for line in out[1:] if "disagreement" not in line]
+    assert [line.split()[4] for line in rows] == ["without_cross", "with_cross", "all"]
+    assert len(out) - 1 - len(rows) == 4
     assert set(measure_vla.groups("")) == {"all"}
     p, _ = load_weights(models / "raw.bin")
     success, _ = measure_vla.run(p, 2)

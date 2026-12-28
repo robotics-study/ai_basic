@@ -76,7 +76,8 @@ python -m ai.multimodal.train_vlm $W/scenes_clip.bin $W/scenes_vlm.bin
 python -m ai.action.train_vla <출력> 4000 8000 --from $W/scenes_clip.bin $W/scenes_vlm.bin   # int8로 저장하면 $W/tabletop_vla.bin
 python -m ai.action.train_vla <출력> 2000 6000 --hold-out cross [--co-train] [--from ...]  # VLA 페이지 표 1
 
-python -m ai.sequence.measure_gradient_norms <텍스트 파일> $W/story_{rnn,lstm}.bin          # LSTM 페이지의 표 1
+python -m ai.vision.measure_cnn <MNIST .gz 폴더> $W/digits_cnn.bin                     # CNN 페이지의 표 3과 학습 정확도
+python -m ai.sequence.measure_gradient_norms <텍스트 파일> $W/story_{rnn,lstm}.bin          # LSTM 페이지의 표 1, U의 singular value, forget gate의 통계
 python -m ai.attention.measure_context <텍스트 파일> $W/story_{lstm,transformer}.bin   # Transformer 페이지의 표 1
 python -m ai.language.measure_llm <텍스트 파일> <float32 weight> $W/story_llm.bin       # LLM 페이지의 표 1
 python -m ai.multimodal.measure_vlm $W/scenes_clip.bin $W/scenes_vlm.bin              # VLM 페이지의 표 1, 2
