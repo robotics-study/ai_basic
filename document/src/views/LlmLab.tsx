@@ -134,7 +134,7 @@ const Loaded = ({w}: {w: Weights}) => {
                 `${text.length} characters, ${all.length} tokens (${(text.length / Math.max(all.length, 1)).toFixed(2)} characters per token). Each box is one token; selecting a box changes the position shown in Figure 1, and its shading shows the weights of the selected head.`,
                 `${text.length}글자, token ${all.length}개(token당 ${(text.length / Math.max(all.length, 1)).toFixed(2)}글자). 상자 하나가 token 하나이다. 상자를 선택하면 그림 1의 위치가 바뀌고, 음영은 선택한 head의 weight이다.`)}</p>
             <p className="hint">{t(
-                "Figure 1. One block of the language model. Each row of a plane is a token. Query heads 1 and 2 share the keys and values of group 1, and heads 3 and 4 those of group 2. The feed-forward network multiplies SiLU(gate) and up component by component. Grey bars are candidates excluded by top-p sampling.",
+                "Figure 1. One block of the language model. Each row of a plane is a token. Query heads 1 and 2 share the keys and values of group 1, and heads 3 and 4 those of group 2. The feed-forward network multiplies SiLU(gate) and up component by component. Gray bars are candidates excluded by top-p sampling.",
                 "그림 1. Language model의 block 하나. 판의 한 행은 token 하나이다. Query head 1, 2는 group 1의 key와 value를, head 3, 4는 group 2의 key와 value를 함께 쓴다. Feed-forward network는 SiLU(gate)와 up을 성분별로 곱한다. 회색 막대는 top-p sampling에서 제외된 후보이다.")}</p>
             <textarea value={text} rows={3} spellCheck={false} aria-label={t("Input text", "입력 글")} onChange={(e) => {
                 setWriting(false)

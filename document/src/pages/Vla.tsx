@@ -1,8 +1,9 @@
 import {T, useTr} from "../i18n"
 import Algorithm from "../ui/Algorithm"
 import {Equation, M} from "../ui/math"
+import {PageLink} from "../ui/PageLink"
 import Source from "../ui/Source"
-import {Example, Proof, Theorem} from "../ui/Statement"
+import {Proof, Theorem} from "../ui/Statement"
 import VlaLab from "../views/VlaLab"
 import tabletop from "../../../python/ai/action/tabletop.py?raw"
 import policy from "../../../python/ai/action/vla.py?raw"
@@ -45,7 +46,7 @@ const Vla = () => {
             <T en={<p>
                 The vision-language model of the previous page differs from such a policy in two respects. Its outputs are words, whereas a robot needs
                 continuous quantities at a fixed rate. Its answer does not influence the next question, whereas the actions of a policy determine the
-                states it will encounter. The following sections treat the representation of the actions first and the closed loop afterwards.
+                states it will encounter. The following sections treat the representation of the actions first and the closed loop afterward.
             </p>} ko={<p>
                 앞 페이지의 vision-language model은 두 가지 점에서 이런 policy와 다르다. 첫째, 출력이 단어이다. 로봇에는 일정한 주기로 연속적인 값이 필요하다. 둘째, 답이 다음 질문에 영향을 주지
                 않는다. Policy의 action은 앞으로 만날 상태를 결정한다. 아래에서는 action의 표현을 먼저 다루고, 그다음에 closed loop을 다룬다.
@@ -56,7 +57,7 @@ const Vla = () => {
                 The table is the scene of the previous page seen from above. A gripper moves in the image plane and appears in the
                 camera image as a white outline when open and a white square when closed. An instruction names one object and an
                 empty cell, for example “put the blue cross at the bottom left”. A scripted expert moves to the object by at most
-                three pixels per axis and step, closes, carries the object to the centre of the cell and opens. An episode succeeds
+                three pixels per axis and step, closes, carries the object to the center of the cell and opens. An episode succeeds
                 if the object is released in the named cell within 40 steps. The expert needs 12.2 steps on average.
             </p>} ko={<p>
                 탁자는 앞 페이지의 장면을 위에서 본 것이다. Gripper는 이미지 평면에서 움직이며, 카메라 이미지에서 열렸을 때는 흰 테두리, 닫혔을 때는 흰 사각형으로 보인다.
@@ -67,9 +68,9 @@ const Vla = () => {
 
             <h2>{t("Action Tokenization", "Action tokenization")}</h2>
             <T en={<p>
-                Each action has three components, the moves along x and y and the gripper command. Each component is discretised and written as
-                one token, so the vocabulary grows by sixteen tokens: x−3 … x+3, y−3 … y+3, open and close. The model is trained by behaviour
-                cloning, that is, by maximising the likelihood of the expert's tokens:
+                Each action has three components, the moves along x and y and the gripper command. Each component is discretized and written as
+                one token, so the vocabulary grows by sixteen tokens: x−3 … x+3, y−3 … y+3, open and close. The model is trained by behavior
+                cloning, that is, by maximizing the likelihood of the expert's tokens:
             </p>} ko={<p>
                 행동은 세 성분, 즉 x 이동, y 이동, gripper 명령으로 이루어진다. 각 성분을 discretize하여 token 하나로 쓰므로 vocabulary는 16개 늘어난다. x−3
                 … x+3, y−3 … y+3, open, close이다. 모델은 behavior cloning, 즉 expert token의 likelihood를 최대화하여 학습한다.
@@ -82,7 +83,7 @@ const Vla = () => {
                 ["p_\\theta", t("the decoder's next-token distribution, restricted at decoding time to the tokens of that component", "decoder의 다음 token 분포. decode할 때는 해당 성분의 token으로 제한한다")],
             ]}/>
             <T en={<p>
-                The three tokens are not predicted independently. The chain rule factorises the joint distribution, so the y move is conditioned on
+                The three tokens are not predicted independently. The chain rule factorizes the joint distribution, so the y move is conditioned on
                 the x move that was already chosen. A softmax over all combinations would need <M x="7 \cdot 7 \cdot 2 = 98"/> outputs here
                 and <M x="256^7"/> for seven dimensions with 256 bins, whereas the sequence of tokens needs only the sum of the sizes. The cost is
                 one pass of the decoder per dimension.
@@ -96,7 +97,7 @@ const Vla = () => {
             <T en={<p>
                 The moves on this page are integers, so the tokens represent them exactly. Real actions are continuous. RT-2 divides each dimension
                 uniformly into 256 bins, and OpenVLA divides the interval between the 1st and the 99th percentile of the training actions (Kim et
-                al., 2024). The action is recovered as the centre of its bin:
+                al., 2024). The action is recovered as the center of its bin:
             </p>} ko={<p>
                 이 페이지의 이동량은 정수이므로 token이 정확히 표현한다. 실제 action은 연속적인 값이다. RT-2는 각 차원을 256개의 bin으로 균등하게 나누고, OpenVLA는 학습 action의 1번째와
                 99번째 percentile 사이를 나눈다(Kim et al., 2024). Action은 해당 bin의 중심으로 복원한다.
@@ -109,10 +110,10 @@ const Vla = () => {
                 ["k", t("index of the bin, written as a token", "bin의 index. token으로 쓴다")],
             ]}/>
             <T en={<p>
-                Every point of a bin lies within <M x="w/2"/> of its centre. If the action is uniformly distributed within the bin, the error is uniform
+                Every point of a bin lies within <M x="w/2"/> of its center. If the action is uniformly distributed within the bin, the error is uniform
                 on an interval of length <M x="w"/> and has the variance <M x="w^2/12"/>. For displacements between −50 and 50 mm and 256 bins,{" "}
                 <M x="w = 0.391"/> mm, the error is at most 0.195 mm and 0.113 mm in root mean square. The displacement 12.3 mm falls into bin 159 with the
-                centre 12.305 mm. If displacements are accumulated without feedback over 50 steps, the error is at most 9.8 mm, and with independent
+                center 12.305 mm. If displacements are accumulated without feedback over 50 steps, the error is at most 9.8 mm, and with independent
                 errors about <M x="\sqrt{50} \cdot 0.113 = 0.80"/> mm. In closed loop the next image shows the accumulated error and the policy can
                 correct it. The range matters as much as the number of bins. A single outlier that doubles it also doubles <M x="w"/>, which is the
                 reason for percentiles, at the price of clipping the largest actions.
@@ -170,123 +171,37 @@ const Vla = () => {
                 모두 표현한다. 연속적인 action에서 이를 표현하는 방법은 두 가지이다.
             </p>}/>
 
-            <h3>Diffusion</h3>
             <T en={<p>
-                Diffusion Policy (Chi et al., 2023) trains a network to remove noise from an action sequence, following the objective of Ho et al. (2020):
+                Diffusion Policy (Chi et al., 2023) uses a <PageLink slug="diffusion">diffusion model</PageLink> of the action sequence, trained with the objective of Ho et al. (2020). π0 uses{" "}
+                <PageLink slug="flow-matching">flow matching</PageLink> and generates an action chunk by integrating a learned velocity field (Lipman et al., 2022; Black et al., 2024). In both cases the observation is an additional input of the network:
             </p>} ko={<p>
-                Diffusion Policy(Chi et al., 2023)는 Ho et al.(2020)의 목적 함수에 따라, action sequence에서 noise를 제거하는 network를 학습한다.
+                Diffusion Policy(Chi et al., 2023)는 action sequence에 대한 <PageLink slug="diffusion">diffusion model</PageLink>을 쓰며, Ho et al.(2020)의 목적 함수로 학습한다. π0는{" "}
+                <PageLink slug="flow-matching">flow matching</PageLink>을 쓰며, 학습한 velocity field를 적분하여 action chunk를 생성한다(Lipman et al., 2022; Black et al., 2024). 두 방법 모두 observation을 network의 입력에 추가한다.
             </p>}/>
-            <Equation x="\begin{gathered} a^{(n)} = \sqrt{\bar\alpha_n}\, a + \sqrt{1 - \bar\alpha_n}\, \varepsilon, \qquad \mathcal{L} = \mathbb{E}_{(o, a),\, n,\, \varepsilon} \big\lVert \varepsilon - \varepsilon_\theta(a^{(n)}, n, o) \big\rVert^2, \\[6pt] \nabla_x \log p_n(x \mid o) = -\frac{\mathbb{E}[\varepsilon \mid a^{(n)} = x, o]}{\sqrt{1 - \bar\alpha_n}} \end{gathered}" terms={[
+            <Equation x="\begin{aligned} \mathcal{L}_{\mathrm{diffusion}} &= \mathbb{E}\, \big\lVert \varepsilon_\theta\big(\sqrt{\bar\alpha_n}\, a + \sqrt{1 - \bar\alpha_n}\, \varepsilon,\; n,\; o\big) - \varepsilon \big\rVert^2, \\ \mathcal{L}_{\mathrm{flow}} &= \mathbb{E}\, \big\lVert v_\theta\big(\tau a + (1 - \tau)\, \varepsilon,\; \tau,\; o\big) - (a - \varepsilon) \big\rVert^2 \end{aligned}" terms={[
                 ["a", t("action sequence of the expert", "expert의 action sequence")],
-                ["n", t("noise level, 1 to N", "noise 단계. 1 이상 N 이하")],
-                ["\\bar\\alpha_n", t("fraction of the signal that remains at level n; it decreases toward 0", "단계 n에 남은 signal의 비율. 0을 향해 감소한다")],
+                ["o", t("observation and instruction", "observation과 instruction")],
                 ["\\varepsilon", t("noise with distribution N(0, I)", "분포가 N(0, I)인 noise")],
+                ["n, \\bar\\alpha_n", t("noise level and the fraction of the signal that remains at it", "noise 단계와 그 단계에 남은 signal의 비율")],
                 ["\\varepsilon_\\theta", t("new term: network that predicts the noise", "새로 추가된 항. noise를 예측하는 network")],
-                ["p_n(x \\mid o)", t("density of the noisy actions at level n", "단계 n에서 noise가 섞인 action의 density")],
+                ["\\tau", t("new term: flow time; 0 is noise and 1 is the action", "새로 추가된 항. flow의 시간. 0이면 noise, 1이면 action")],
+                ["v_\\theta", t("new term: network that predicts the velocity", "새로 추가된 항. velocity를 예측하는 network")],
             ]}/>
             <T en={<p>
-                The minimiser of this squared error is again a conditional mean, <M x="\mathbb{E}[\varepsilon \mid a^{(n)}, o]"/>. The last identity connects it to
-                the distribution. The density is <M x="p_n(x) = \int p(a)\, \mathcal{N}(x;\, \sqrt{\bar\alpha_n} a,\, (1-\bar\alpha_n) I)\, da"/>, and
-                differentiating the Gaussian gives the factor <M x="-(x - \sqrt{\bar\alpha_n} a)/(1-\bar\alpha_n) = -\varepsilon/\sqrt{1-\bar\alpha_n}"/>. Dividing
-                by <M x="p_n(x)"/> turns the integral into the conditional expectation. The network thus learns the direction in which the density
-                increases. Sampling starts from noise and removes a part of the predicted noise in each of several steps. Different starting values lead to
-                different modes. The derivation of the sampling step is given on the{" "}
+                The optimum of each loss is again a conditional mean, but of the noise or the velocity instead of the action. This is sufficient to generate samples from the full distribution of the expert's actions, as the two pages prove. Different starting values of the noise lead to different modes. In the example of the
+                obstacle, ten Euler steps with the exact velocity, the number used by π0, move the starting value 0.3 to 1 and the starting value −1.2 to −1. The sampling step for action chunks is derived on the{" "}
                 <a href={`${RL}/diffusion_policy`}>Diffusion Policy</a> page of the reinforcement learning notes.
             </p>} ko={<p>
-                이 squared error를 최소화하는 것도 조건부 평균 <M x="\mathbb{E}[\varepsilon \mid a^{(n)}, o]"/>이다. 마지막 식은 이를 분포와 연결한다. Density는{" "}
-                <M x="p_n(x) = \int p(a)\, \mathcal{N}(x;\, \sqrt{\bar\alpha_n} a,\, (1-\bar\alpha_n) I)\, da"/>이고, Gaussian을 미분하면 계수{" "}
-                <M x="-(x - \sqrt{\bar\alpha_n} a)/(1-\bar\alpha_n) = -\varepsilon/\sqrt{1-\bar\alpha_n}"/>이 나온다. 이를 <M x="p_n(x)"/>로 나누면 적분이 조건부 기댓값이
-                된다. 즉 network는 density가 증가하는 방향을 학습한다. Sampling은 noise에서 시작하여 여러 step에 걸쳐 예측한 noise의 일부를 제거한다. 시작 값이 다르면 다른 mode에
-                도달한다. Sampling step의 유도는 강화학습 노트의 <a href={`${RL}/diffusion_policy?lang=ko`}>Diffusion Policy</a> 페이지에 있다.
+                각 loss의 최적해는 여기서도 조건부 평균이지만, action이 아니라 noise 또는 velocity의 평균이다. 두 페이지에서 증명하듯이 이것으로 expert action의 분포 전체에서 sample을 생성할 수 있다. Noise의 시작 값이 다르면 다른 mode에 도달한다. 장애물의 예에서 정확한 velocity로 π0와 같이 Euler step을 열 번
+                적용하면, 시작 값 0.3은 1로, 시작 값 −1.2는 −1로 이동한다. Action chunk에 대한 sampling step의 유도는 강화학습 노트의{" "}
+                <a href={`${RL}/diffusion_policy?lang=ko`}>Diffusion Policy</a> 페이지에 있다.
             </p>}/>
-
-            <h3>Flow matching</h3>
-            <T en={<p>
-                π0 generates an action chunk by integrating a learned velocity field that transports noise to actions (Lipman et al., 2022; Black et al.,
-                2024). Noise and action are joined by a straight line, and the network is trained on its velocity:
-            </p>} ko={<p>
-                π0는 noise를 action으로 옮기는 velocity field를 학습하고, 이를 적분하여 action chunk를 생성한다(Lipman et al., 2022; Black et al., 2024). Noise와 action을 직선으로
-                잇고, network가 그 속도를 예측하도록 학습한다.
-            </p>}/>
-            <Equation x="\begin{gathered} a^{\tau} = \tau a + (1 - \tau)\, \varepsilon, \qquad \mathcal{L}(\theta) = \mathbb{E}_{(o,a),\, \tau,\, \varepsilon} \big\lVert v_\theta(a^{\tau}, \tau, o) - (a - \varepsilon) \big\rVert^2, \\[6pt] \frac{dx}{d\tau} = v_\theta(x, \tau, o),\;\; x(0) \sim \mathcal{N}(0, I) \end{gathered}" terms={[
-                ["\\tau", t("new term: flow time; 0 is noise and 1 is the action", "새로 추가된 항. flow의 시간. 0이면 noise, 1이면 action")],
-                ["a^{\\tau}", t("point on the line between noise and action", "noise와 action을 잇는 직선 위의 점")],
-                ["\\varepsilon", t("noise with distribution N(0, I)", "분포가 N(0, I)인 noise")],
-                ["v_\\theta", t("new term: velocity field given by the network", "새로 추가된 항. network가 출력하는 velocity field")],
-                ["o", t("observation and instruction", "observation과 instruction")],
-                ["x(\\tau)", t("generated action at flow time τ; x(1) is executed", "flow 시간 τ에서 생성 중인 action. x(1)을 실행한다")],
-            ]}/>
-            <Theorem title={t("flow matching generates the data distribution", "flow matching이 데이터 분포를 생성함")}>
-                <T en={<p>
-                    The minimiser of <M x="\mathcal{L}"/> is <M x="u(x, \tau) = \mathbb{E}[a - \varepsilon \mid a^{\tau} = x]"/> (with <M x="o"/> fixed). If the
-                    differential equation <M x="dx/d\tau = u(x, \tau)"/> has unique solutions for <M x="\tau < 1"/>, then <M x="x(\tau)"/> has the
-                    distribution of <M x="a^{\tau}"/> for all <M x="\tau < 1"/>. In the limit <M x="\tau \to 1"/> this is the distribution of the
-                    expert's actions.
-                </p>} ko={<p>
-                    <M x="\mathcal{L}"/>을 최소화하는 것은 <M x="u(x, \tau) = \mathbb{E}[a - \varepsilon \mid a^{\tau} = x]"/>이다(<M x="o"/>는 고정). 미분방정식{" "}
-                    <M x="dx/d\tau = u(x, \tau)"/>의 해가 <M x="\tau < 1"/>에서 유일하면, 모든 <M x="\tau < 1"/>에서 <M x="x(\tau)"/>는{" "}
-                    <M x="a^{\tau}"/>와 같은 분포를 갖는다. <M x="\tau \to 1"/>의 극한은 expert action의 분포이다.
-                </p>}/>
-            </Theorem>
-            <Proof>
-                <T en={<p>
-                    The first claim is the property of the squared error shown above. For the second, let <M x="\varphi"/> be a smooth test function. Since{" "}
-                    <M x="da^{\tau}/d\tau = a - \varepsilon"/>, the chain rule and then conditioning on <M x="a^{\tau}"/> give
-                </p>} ko={<p>
-                    첫째 명제는 앞에서 보인 squared error의 성질이다. 둘째 명제를 위해 매끄러운 test function <M x="\varphi"/>를 두자.{" "}
-                    <M x="da^{\tau}/d\tau = a - \varepsilon"/>이므로 chain rule을 적용한 뒤 <M x="a^{\tau}"/>로 조건을 주면 다음을 얻는다.
-                </p>}/>
-                <Equation x="\frac{d}{d\tau} \mathbb{E}\big[\varphi(a^{\tau})\big] = \mathbb{E}\big[ \nabla \varphi(a^{\tau})^{\top} (a - \varepsilon) \big] = \mathbb{E}\big[ \nabla \varphi(a^{\tau})^{\top} u(a^{\tau}, \tau) \big]" terms={[
-                    ["\\varphi", t("smooth test function", "매끄러운 test function")],
-                    ["u", t("conditional mean of the velocity", "속도의 조건부 평균")],
-                    ["a^{\\tau}", t("point between noise and action", "noise와 action 사이의 점")],
-                ]}/>
-                <T en={<p>
-                    For a solution of the differential equation, <M x="\frac{d}{d\tau}\mathbb{E}[\varphi(x)] = \mathbb{E}[\nabla\varphi(x)^{\top} u(x, \tau)]"/>.
-                    The distributions of <M x="a^{\tau}"/> and <M x="x(\tau)"/> therefore satisfy the same evolution equation, the continuity equation
-                    with field <M x="u"/>. They agree at <M x="\tau = 0"/>, where both are <M x="\mathcal{N}(0, I)"/>. Under the stated uniqueness they agree
-                    for all <M x="\tau < 1"/>, and <M x="a^{\tau} \to a"/> as <M x="\tau \to 1"/>.
-                </p>} ko={<p>
-                    미분방정식의 해에 대해서도 <M x="\frac{d}{d\tau}\mathbb{E}[\varphi(x)] = \mathbb{E}[\nabla\varphi(x)^{\top} u(x, \tau)]"/>이다. 따라서{" "}
-                    <M x="a^{\tau}"/>와 <M x="x(\tau)"/>의 분포는 같은 방정식, 즉 field가 <M x="u"/>인 continuity equation을 만족한다. <M x="\tau = 0"/>에서는 둘 다{" "}
-                    <M x="\mathcal{N}(0, I)"/>로 같다. 해가 유일하므로 모든 <M x="\tau < 1"/>에서 두 분포가 같고, <M x="\tau \to 1"/>이면{" "}
-                    <M x="a^{\tau} \to a"/>이다.
-                </p>}/>
-            </Proof>
-            <Example title={t("two modes in one dimension", "1차원의 두 mode")}>
-                <T en={<p>
-                    Let the expert choose <M x="a = 1"/> or <M x="a = -1"/> with probability 1/2 each. Given <M x="a^{\tau} = x"/>, Bayes' rule with two
-                    Gaussians of mean <M x="\pm\tau"/> and standard deviation <M x="1 - \tau"/> gives{" "}
-                    <M x="\mathbb{E}[a \mid x] = \tanh(\tau x/(1-\tau)^2)"/>. Since <M x="\varepsilon = (x - \tau a)/(1-\tau)"/>, the velocity is{" "}
-                    <M x="u(x, \tau) = \big(\tanh(\tau x/(1-\tau)^2) - x\big)/(1-\tau)"/>. Ten Euler steps of length 0.1, the number used by π0, give from
-                    two starting values:
-                </p>} ko={<p>
-                    Expert가 <M x="a = 1"/>과 <M x="a = -1"/>을 각각 확률 1/2로 고른다고 하자. <M x="a^{\tau} = x"/>일 때 평균이 <M x="\pm\tau"/>, 표준편차가{" "}
-                    <M x="1 - \tau"/>인 두 Gaussian에 Bayes' rule을 적용하면 <M x="\mathbb{E}[a \mid x] = \tanh(\tau x/(1-\tau)^2)"/>이다.{" "}
-                    <M x="\varepsilon = (x - \tau a)/(1-\tau)"/>이므로 속도는{" "}
-                    <M x="u(x, \tau) = \big(\tanh(\tau x/(1-\tau)^2) - x\big)/(1-\tau)"/>이다. π0와 같이 길이 0.1인 Euler step 열 번을 적용하면 두 시작 값에서 다음을 얻는다.
-                </p>}/>
-                <table>
-                    <thead><tr><th><M x="\tau"/></th><th>0</th><th>0.2</th><th>0.4</th><th>0.6</th><th>0.8</th><th>0.9</th><th>1</th></tr></thead>
-                    <tbody>
-                        <tr><th><M x="x"/></th><td>0.300</td><td>0.244</td><td>0.210</td><td>0.251</td><td>0.580</td><td>0.790</td><td>1.000</td></tr>
-                        <tr><th><M x="x"/></th><td>−1.200</td><td>−0.975</td><td>−0.834</td><td>−0.838</td><td>−0.918</td><td>−0.959</td><td>−1.000</td></tr>
-                    </tbody>
-                </table>
-                <T en={<p>
-                    At <M x="\tau = 0"/> the velocity is <M x="-x"/> and points to the mean. The decision for one mode is made later. For the exact flow
-                    only the start <M x="x(0) = 0"/> leads to the mean 0, by symmetry.
-                </p>} ko={<p>
-                    <M x="\tau = 0"/>에서 속도는 <M x="-x"/>로 평균을 향한다. 어느 mode로 갈지는 그 뒤에 정해진다. 정확한 flow에서는 대칭성에 의해{" "}
-                    <M x="x(0) = 0"/>에서 시작할 때만 평균 0에 도달한다.
-                </p>}/>
-            </Example>
             <T en={<p>
                 In π0 the image and the instruction are processed once by a vision-language model of 3 billion parameters. The velocity is computed by a
                 separate set of weights with 300 million parameters, called the action expert, which attends to the stored keys and values of the
                 larger model. Only the small part is evaluated in each of the ten steps. Octo attaches a diffusion head of three layers to a transformer
                 in the same spirit, and its authors compared output heads on the same model. The success rates were 83% with diffusion, 35% with the
-                squared error and 18% with discretised actions (Octo Model Team, 2024). The ranking depends on the setting, however. Kim et al. (2025) fine-tuned
+                squared error and 18% with discretized actions (Octo Model Team, 2024). The ranking depends on the setting, however. Kim et al. (2025) fine-tuned
                 OpenVLA with an L1 regression of whole chunks and obtained results comparable to diffusion. The L1 optimum is the
                 conditional median, so the limitation for several modes remains.
             </p>} ko={<p>
@@ -309,7 +224,7 @@ const Vla = () => {
                 커진다. Expert의 상태에서 policy가 확률 <M x="\epsilon"/>으로 틀리면, <M x="T"/> step에 걸친 기대 비용은 제곱으로 커질 수 있다(Ross et al.,
                 2011).
             </p>}/>
-            <Theorem title={t("compounding error of behaviour cloning", "behavior cloning의 compounding error")}>
+            <Theorem title={t("compounding error of behavior cloning", "behavior cloning의 compounding error")}>
                 <T en={<p>
                     Let the expert <M x="\pi^*"/> be deterministic, let the cost of each step lie in <M x="[0, 1]"/>, and let <M x="\epsilon"/> be the
                     probability, averaged over the <M x="T"/> steps, that <M x="\hat\pi"/> deviates from <M x="\pi^*"/> in a state visited by the expert. Then
@@ -454,7 +369,7 @@ const Vla = () => {
 
             <h2>Demo</h2>
             <T en={<p>
-                The model below was initialised from the vision-language model and fine-tuned on 4,000 demonstrations (see Results).
+                The model below was initialized from the vision-language model and fine-tuned on 4,000 demonstrations (see Results).
                 Choose a scene and an instruction and run it. The arm executes the decoded actions, and the model
                 receives only the instruction and the camera image on the right.
             </p>} ko={<p>
@@ -466,7 +381,7 @@ const Vla = () => {
             <h2>{t("Results", "결과")}</h2>
             <T en={<p>
                 Four models were trained for 6,000 steps on 2,000 demonstrations in which no instruction names a cross, although
-                crosses still appear in the scenes. They differ in the initialisation, random weights or the vision-language model,
+                crosses still appear in the scenes. They differ in the initialization, random weights or the vision-language model,
                 and in whether every step also trains on scene questions (co-fine-tuning). The word “cross” occurs in the captions
                 and answers on which the vision-language model was trained. Table 1 reports the success rate over 200 new episodes
                 for each group of instructions.
@@ -478,7 +393,7 @@ const Vla = () => {
             </p>}/>
             <table>
                 <caption>{t("Table 1. Closed-loop success rate", "표 1. Closed-loop success rate")}</caption>
-                <thead><tr><th>{t("initialisation", "initialization")}</th><th>co-fine-tuning</th><th>{t("instructions seen in training", "학습에 나온 instruction")}</th><th>{t("instructions naming a cross", "cross를 지정한 instruction")}</th></tr></thead>
+                <thead><tr><th>{t("initialization", "initialization")}</th><th>co-fine-tuning</th><th>{t("instructions seen in training", "학습에 나온 instruction")}</th><th>{t("instructions naming a cross", "cross를 지정한 instruction")}</th></tr></thead>
                 <tbody>
                     <tr><th>{t("random", "무작위")}</th><td>{t("no", "없음")}</td><td>0.620</td><td>0.000</td></tr>
                     <tr><th>{t("random", "무작위")}</th><td>{t("yes", "있음")}</td><td>0.695</td><td>0.000</td></tr>
@@ -487,14 +402,14 @@ const Vla = () => {
                 </tbody>
             </table>
             <T en={<p>
-                Initialising from the vision-language model raises the success rate on the instructions seen in training from 0.62 to
+                Initializing from the vision-language model raises the success rate on the instructions seen in training from 0.62 to
                 0.87, in line with RT-2, where training from scratch performed very poorly even at 5B parameters. Among the failures
-                of the two models without co-fine-tuning, 22 of 26 (initialised from the vision-language model) and 75 of 76 (random
-                initialisation) pick up a different object. The failures come from grounding the instruction and not from the motion,
+                of the two models without co-fine-tuning, 22 of 26 (initialized from the vision-language model) and 75 of 76 (random
+                initialization) pick up a different object. The failures come from grounding the instruction and not from the motion,
                 and pretraining improves this grounding. The transfer to the unseen instruction does not appear in any configuration.
                 The policies reach an object, but rarely the cross. RT-2 attributes its transfer to co-fine-tuning, which keeps the
                 concepts of the pretrained model from being forgotten, and reports that the larger of its two backbones (55B rather
-                than 5B) generalised better. With half a million parameters and a single phrasing of the robot task, co-fine-tuning
+                than 5B) generalized better. With half a million parameters and a single phrasing of the robot task, co-fine-tuning
                 here preserves the use of the word in answers, but the model does not use it to predict actions.
             </p>} ko={<p>
                 Vision-language model로 초기화하면 학습에 나온 instruction의 success rate가 0.62에서 0.87로 높아진다. 이는 pretraining 없이 학습하면 5B
@@ -506,7 +421,7 @@ const Vla = () => {
                 co-fine-tuning을 해도 “cross”에 대한 질문에 답하는 능력만 유지되고 그 단어가 행동 예측에 쓰이지는 않는다.
             </p>}/>
             <T en={<p>
-                The model in the demo was initialised from the vision-language model and trained without co-fine-tuning for 8,000
+                The model in the demo was initialized from the vision-language model and trained without co-fine-tuning for 8,000
                 steps on 4,000 demonstrations that include every shape. It succeeds in 0.885 of 200 new episodes in 12.3 steps on
                 average. Stored in int8 (0.57 MB instead of 2.1 MB), it reaches the same success rate on 100 episodes.
             </p>} ko={<p>
@@ -585,7 +500,7 @@ const Vla = () => {
             <T en={<p>
                 Robot demonstrations must be recorded in real time, so data from different robots are combined. Open X-Embodiment collects data of many
                 laboratories in one format (Open X-Embodiment Collaboration, 2023), and OpenVLA was trained on 970,000 of its trajectories. The robots differ in cameras,
-                number of joints and meaning of the action, which may be a displacement of the end effector or a joint position. Normalisation per
+                number of joints and meaning of the action, which may be a displacement of the end effector or a joint position. Normalization per
                 dataset makes the numbers comparable but not their physical meaning. Bin 200 of 256 denotes a displacement of 28 mm if the range is
                 ±50 mm and 113 mm if it is ±200 mm. The policy must infer the embodiment from the image or from an explicit input. GR00T N1 therefore uses a
                 separate encoder and decoder of states and actions for each embodiment.
@@ -631,12 +546,12 @@ const Vla = () => {
                     matching objective contains a constraint on speed, force or distance to people, and the output outside the training distribution is
                     not predictable. Limits on joint range, velocity and force, collision checks and an emergency stop must be enforced by a separate
                     controller that does not depend on the model.</li>
-                <li><strong>Sensitivity to the input.</strong> Wang et al. (2024) reduced the success rate in simulated tasks by up to 100% with a small coloured
+                <li><strong>Sensitivity to the input.</strong> Wang et al. (2024) reduced the success rate in simulated tasks by up to 100% with a small colored
                     pattern in the view of the camera.</li>
                 <li><strong>Open-loop intervals.</strong> During the execution of a chunk the policy does not react to a person or to a slipping object. The
                     longest reaction time is about <M x="(s + d)\,\Delta t"/>. For a contact this must be handled by a faster controller.</li>
                 <li><strong>Scope of this experiment.</strong> The environment is fully observed from one fixed camera, actions are planar, and the expert makes
-                    no errors. Every component was trained on the same four colours and shapes. The results show the mechanism and not the performance of
+                    no errors. Every component was trained on the same four colors and shapes. The results show the mechanism and not the performance of
                     large models.</li>
             </ul>} ko={<ul>
                 <li><strong>출력에 대한 보장이 없다.</strong> Policy는 학습된 함수이다. Likelihood 목적 함수에도 flow matching 목적 함수에도 속도, 힘, 사람과의 거리에 대한 제약이 없으며,

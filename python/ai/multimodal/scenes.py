@@ -1,4 +1,4 @@
-"""Synthetic scenes: up to four coloured shapes on a 2x2 grid, with captions and questions.
+"""Synthetic scenes: up to four colored shapes on a 2x2 grid, with captions and questions.
 
 A scene is a tuple of (cell, color, shape). Rendering uses only comparisons of exact half-integer
 coordinates, so the browser draws the same pixels.

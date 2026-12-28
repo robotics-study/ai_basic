@@ -8,6 +8,7 @@ import {Footer, PageToc, SideNav, TopBar, useTo} from "./ui/Shell"
 import {usePageMeta} from "./ui/usePageMeta"
 
 const SITE = "AI · Study"
+const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 const Hero = lazy(() => import("./views/Hero"))
 
 const SourceLinks = ({page, label}: {page: PageInfo; label: (language: string) => ReactNode}) => (
@@ -23,7 +24,7 @@ const Home = () => {
     const lang = useLang()
     const to = useTo()
     const intro = t(
-        "Study notes on neural network architectures. Each page gives the formulation and analysis of one model, together with a 3D visualisation computed in the browser from trained parameters.",
+        "Study notes on neural network architectures. Each page gives the formulation and analysis of one model, together with a 3D visualization computed in the browser from trained parameters.",
         "신경망 구조에 대한 학습 노트. 각 페이지는 모델 하나의 정식화와 분석을 다루며, 학습된 파라미터로 브라우저에서 계산한 3D 시각화를 포함한다.")
     usePageMeta(SITE, intro, "")
     return (
@@ -47,7 +48,7 @@ const Home = () => {
                 {SECTIONS.map(({id, title, desc}, i) => (
                     <section key={id}>
                         <div className="part">
-                            <h2><i>{["I", "II", "III", "IV", "V"][i]}</i>{title[lang]}<Link to={to(`/section/${id}`)}>Introduction →</Link></h2>
+                            <h2><i>{NUMERALS[i]}</i>{title[lang]}<Link to={to(`/section/${id}`)}>Introduction →</Link></h2>
                             <p>{desc[lang]}</p>
                         </div>
                         <div className="cards">

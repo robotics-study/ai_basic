@@ -31,7 +31,7 @@ def test_captions_and_questions_follow_the_scene() -> None:
     assert asked["what color is the square"] == "blue"
     assert asked["where is the red circle"] == "top left"
     twins = ((0, "red", "circle"), (1, "red", "circle"))
-    # Two identical objects have no single colour or place, so those questions are left out.
+    # Two identical objects have no single color or place, so those questions are left out.
     assert not any(q[0] == "where" or q[1] == "color" for q, _ in questions(twins))
     assert scenes.ids(["a", "red"]) == [scenes.INDEX["a"], scenes.INDEX["red"]]
 

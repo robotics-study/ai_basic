@@ -247,7 +247,7 @@ const Attention = () => {
                 <M x="v_j"/>의 분산이기 때문이다. 대칭이고 positive semidefinite인 행렬의 norm은 trace 이하이므로 다음을 얻는다.
             </p>}/>
             <Equation x="\lVert J \rVert \le \operatorname{tr} J = 1 - \sum_j \alpha_j^2 \le 1 - \alpha_{\max}^2 \le 2\,(1 - \alpha_{\max})" terms={[
-                ["J", t("Jacobian of the softmax, with entries ∂α_i/∂e_j", "softmax의 Jacobian. 원소는 ∂α_i/∂e_j")],
+                ["J", <T en={<>Jacobian of the softmax, with entries ∂α<sub>i</sub>/∂e<sub>j</sub></>} ko={<>softmax의 Jacobian. 원소는 ∂α<sub>i</sub>/∂e<sub>j</sub></>}/>],
                 ["\\alpha_j", t("attention weight of word j", "단어 j의 attention weight")],
                 ["\\alpha_{\\max}", t("largest attention weight", "가장 큰 attention weight")],
                 ["\\lVert J \\rVert", t("spectral norm", "spectral norm")],
@@ -257,7 +257,7 @@ const Attention = () => {
                 For the scores <M x="(1, 0, -1)"/> the weights are <M x="(0.665, 0.245, 0.090)"/> and the trace is 0.489. Multiplied by 8, the scores give the
                 weights <M x="(0.9997, 0.0003, 10^{-7})"/> and a trace of 0.0007. The gradient of the scores is then smaller by a factor of about 700,
                 regardless of whether the selected word is the correct one. The derivation assumes independent components, which holds
-                approximately at initialisation. During training the projections can increase the scores again, and the model can still produce concentrated weights
+                approximately at initialization. During training the projections can increase the scores again, and the model can still produce concentrated weights
                 where they reduce the loss.
             </p>} ko={<p>
                 Score가 <M x="(1, 0, -1)"/>이면 weight는 <M x="(0.665, 0.245, 0.090)"/>이고 trace는 0.489이다. Score에 8을 곱하면 weight는{" "}
@@ -412,7 +412,7 @@ const Attention = () => {
             <T en={<p>
                 Without attention, accuracy decreases with length even within the training range, as expected from the fixed-length bottleneck.
                 With attention, all commands of up to six clauses are translated correctly. Beyond the training range the accuracy of both models
-                decreases. Attention removes the bottleneck but does not guarantee generalisation to longer inputs. Each model was trained with a
+                decreases. Attention removes the bottleneck but does not guarantee generalization to longer inputs. Each model was trained with a
                 single random seed.
             </p>} ko={<p>
                 Attention이 없으면 학습 범위 안에서도 길이에 따라 정확도가 감소하며, 이는 fixed-length bottleneck에서 예상되는 결과이다. Attention이 있으면 여섯 절
@@ -423,7 +423,7 @@ const Attention = () => {
             <h2>{t("Interpretation of the Weights", "Weight의 해석")}</h2>
             <T en={<p>
                 The weights in Figure 2 resemble an alignment between actions and words, but no alignment was provided in training. Two
-                qualifications apply. An encoder state <M x="h_j"/> summarises all words up to <M x="j"/>, so a large weight on position{" "}
+                qualifications apply. An encoder state <M x="h_j"/> summarizes all words up to <M x="j"/>, so a large weight on position{" "}
                 <M x="j"/> does not imply that only the word <M x="x_j"/> was used. In addition, a weight describes how much of a value enters the
                 sum and not the effect of the word on the output. Jain and Wallace (2019) found that learned weights often do not correlate with
                 gradient-based measures of importance and that different weights can give the same prediction. Wiegreffe and Pinter (2019) object that

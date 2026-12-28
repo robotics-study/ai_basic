@@ -3,8 +3,13 @@ import {softmax, Tensor, Weights} from "./weights"
 // y = M x, or y = M^T x.
 export const times = (m: Tensor, x: Float64Array): Float64Array => {
     const [rows, cols] = m.shape
+    const {data} = m
     const out = new Float64Array(rows)
-    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) out[i] += m.data[i * cols + j] * x[j]
+    for (let i = 0, at = 0; i < rows; i++) {
+        let sum = 0
+        for (let j = 0; j < cols; j++) sum += data[at++] * x[j]
+        out[i] = sum
+    }
     return out
 }
 

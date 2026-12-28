@@ -8,7 +8,8 @@ export interface Stack {
 }
 
 // Pre-LN blocks named prefix + "b0", "b1", ... over all positions at once.
-export const stack = (t: Record<string, Tensor>, input: Float64Array[], heads: number, prefix = "", causal = true): Stack => {
+// Every position may read the first `shared` ones, also with the causal mask.
+export const stack = (t: Record<string, Tensor>, input: Float64Array[], heads: number, prefix = "", causal = true, shared = 0): Stack => {
     const stream = [input]
     const weights: Float64Array[][][] = []
     let x = input
@@ -24,7 +25,7 @@ export const stack = (t: Record<string, Tensor>, input: Float64Array[], heads: n
         for (let h = 0; h < heads; h++) {
             const from = h * size
             for (let i = 0; i < n; i++) {
-                const last = causal ? i : n - 1
+                const last = causal ? Math.max(i, shared - 1) : n - 1
                 const score = Float64Array.from({length: last + 1}, (_, j) => {
                     let sum = 0
                     for (let c = from; c < from + size; c++) sum += q[i][c] * k[j][c]

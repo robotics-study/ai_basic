@@ -55,9 +55,18 @@ export const segments = (points: THREE.Vector3[], color: string, opacity = 1): T
     new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points),
         new THREE.LineBasicMaterial({color, transparent: opacity < 1, opacity}))
 
+// 재질을 그대로 두고 선분만 바꾼다. 재질을 화면마다 다시 만들면 shader도 다시 compile된다.
+export const redrawSegments = (line: THREE.LineSegments, points: THREE.Vector3[]) => {
+    line.geometry.dispose()
+    line.geometry = new THREE.BufferGeometry().setFromPoints(points)
+}
+
+// 새 물체를 그리기 전에 재질을 모두 버리면 shader가 화면마다 다시 compile된다. 그래서 다음 화면을 그린 뒤에 버린다.
 export const empty = (group: THREE.Group) => {
-    dispose(group)
-    group.clear()
+    if (group.children.length === 0) return
+    const old = new THREE.Group()
+    old.add(...group.children)
+    setTimeout(() => dispose(old), 50)
 }
 
 const v = ([x, y, z]: Point) => new THREE.Vector3(x, y, z)

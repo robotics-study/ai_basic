@@ -18,27 +18,16 @@ from ai.attention.train_transformer import Block, export
 from ai.core import Params, save_weights
 from ai.multimodal.clip import PATCH, patches
 from ai.multimodal.scenes import INDEX, VOCABULARY, Scene, caption, ids, random_scene, render
+from ai.vision.train_vit import Encoder
 
 WIDTH = 64
 TEXT = 40       # longest caption of three objects is 23 words
 
 
-class ImageEncoder(nn.Module):
+class ImageEncoder(Encoder):
     def __init__(self, width: int = WIDTH, heads: int = 4, depth: int = 3) -> None:
-        super().__init__()
-        self.patch = nn.Linear(3 * PATCH * PATCH, width)
-        self.cls = nn.Parameter(torch.randn(1, width) * 0.02)
-        self.position = nn.Parameter(torch.randn(17, width) * 0.02)
-        self.blocks = nn.ModuleList(Block(width, heads, causal=False) for _ in range(depth))
-        self.n = nn.LayerNorm(width)
+        super().__init__(3 * PATCH * PATCH, 16, width, heads, depth)
         self.proj = nn.Linear(width, width, bias=False)
-
-    def stream(self, x: Tensor) -> Tensor:
-        """x: (batch, 16, 192) -> normalised rows (batch, 17, width)."""
-        z = torch.cat([self.cls.expand(len(x), 1, -1), self.patch(x)], 1) + self.position
-        for block in self.blocks:
-            z = block(z)
-        return self.n(z)
 
     def forward(self, x: Tensor) -> Tensor:
         return nn.functional.normalize(self.proj(self.stream(x)[:, 0]), dim=-1)

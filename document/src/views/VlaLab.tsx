@@ -129,7 +129,7 @@ const Loaded = ({w}: {w: Weights}) => {
                 </div>
                 <VlmView data={figure} encoder="ViT (fine-tuned)"/>
                 <p className="hint">{t(
-                    "Figure 3. The same network as the vision-language model with action tokens added to its vocabulary. It shows the computation of the next x move for the current camera image: the position of ? attends to the image tokens, coloured over the image by weight, and predicts the x token.",
+                    "Figure 3. The same network as the vision-language model with action tokens added to its vocabulary. It shows the computation of the next x move for the current camera image: the position of ? attends to the image tokens, colored over the image by weight, and predicts the x token.",
                     "그림 3. Vision-language model과 같은 network의 vocabulary에 action token을 추가한 것이다. 현재 카메라 이미지에서 다음 x 이동을 정하는 계산을 보여 준다. ? 위치가 image token을 참조하여(그림 위의 색이 attention weight) x token을 예측한다.")}</p>
             </>}
         </>

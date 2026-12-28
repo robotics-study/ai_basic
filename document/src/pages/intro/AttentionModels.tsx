@@ -32,11 +32,11 @@ const AttentionModels = () => {
 
             <h2>{t("Cross-Attention, Self-Attention and Recurrence", "Cross-attention, self-attention, recurrence")}</h2>
             <T en={<p>
-                In cross-attention the queries come from one sequence and the keys and values from another. In self-attention all three come from the same sequence. The first page treats cross-attention, the second self-attention.
+                In cross-attention the queries come from one sequence and the keys and values from another. In self-attention all three come from the same sequence. The first page treats cross-attention, the second self-attention. The third page compares three objectives for training a transformer on text without labels. The fourth applies the transformer to images, whose patches take the place of words.
                 Attention does not depend on the order of the keys, so the order must be contained in the vectors themselves: through a recurrent encoder on the first page,
                 and through position embeddings on the second.
             </p>} ko={<p>
-                Cross-attention에서는 query와 key, value가 서로 다른 sequence에서 나온다. Self-attention에서는 셋이 모두 같은 sequence에서 나온다. 첫 페이지는 cross-attention을, 둘째 페이지는 self-attention을 다룬다. Attention의 결과는 key의 순서에 의존하지 않으므로 순서 정보는 벡터에 들어 있어야 한다. 첫 페이지에서는
+                Cross-attention에서는 query와 key, value가 서로 다른 sequence에서 나온다. Self-attention에서는 셋이 모두 같은 sequence에서 나온다. 첫 페이지는 cross-attention을, 둘째 페이지는 self-attention을 다룬다. 셋째 페이지에서는 label이 없는 글로 transformer를 학습하는 세 목적함수를 비교한다. 넷째 페이지는 이미지의 patch를 단어처럼 다루어 transformer를 이미지에 적용한다. Attention의 결과는 key의 순서에 의존하지 않으므로 순서 정보는 벡터에 들어 있어야 한다. 첫 페이지에서는
                 recurrent encoder가, 둘째 페이지에서는 position embedding이 그 역할을 한다.
             </p>}/>
             <table>
@@ -60,6 +60,8 @@ const AttentionModels = () => {
             <PageTable section="attention" questions={{
                 "attention": {en: "How does a decoder find the relevant input words, and how is this trained?", ko: "Decoder는 관련된 입력 단어를 어떻게 찾으며, 이를 어떻게 학습하는가?"},
                 "transformer": {en: "How is a sequence model built without recurrence?", ko: "Recurrence 없이 sequence model을 어떻게 구성하는가?"},
+                "pretraining": {en: "What do BERT, GPT and T5 learn from text without labels?", ko: "BERT, GPT, T5는 label이 없는 글에서 무엇을 학습하는가?"},
+                "vision-transformer": {en: "How does a transformer classify an image, and which assumption of a CNN does it lack?", ko: "Transformer는 이미지를 어떻게 분류하며, CNN의 어떤 가정이 없는가?"},
             }}/>
         </>
     )

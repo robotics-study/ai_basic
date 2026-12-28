@@ -1,4 +1,4 @@
-"""Train the vision-language-action model by behaviour cloning of the scripted expert.
+"""Train the vision-language-action model by behavior cloning of the scripted expert.
 
     python -m ai.action.train_vla <output.bin> <episodes> [steps] [--from clip.bin vlm.bin]
                                   [--hold-out shape] [--co-train]

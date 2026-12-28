@@ -39,9 +39,9 @@ const Language = () => {
 
             <h2>{t("Stages of a Language Model", "Language model을 만드는 단계")}</h2>
             <T en={<p>
-                The page follows the order in which a model is built. Each stage has a different objective and different data:
+                The pages follow the order in which a model is built. Each stage has a different objective and different data:
             </p>} ko={<p>
-                페이지는 모델을 만드는 순서를 따른다. 단계마다 목적과 데이터가 다르다.
+                페이지들은 모델을 만드는 순서를 따른다. 단계마다 목적과 데이터가 다르다.
             </p>}/>
             <table>
                 <thead><tr><th>{t("Stage", "단계")}</th><th>{t("Input", "입력")}</th><th>{t("Result", "결과")}</th></tr></thead>
@@ -55,14 +55,16 @@ const Language = () => {
             </table>
             <T en={<p>
                 Scaling laws describe how the pretraining loss depends on the number of parameters and tokens, and they determine how a given amount of
-                computation should be divided between the two. A small pretrained model with the components of current large models runs in the browser.
+                computation should be divided between the two. A small pretrained model with the components of current large models runs in the browser. The second page adapts this model to a task, and the third examines what additional computation at inference achieves.
             </p>} ko={<p>
                 Scaling law는 pretraining loss가 파라미터 수와 token 수에 따라 어떻게 달라지는지를 나타내며, 주어진 계산량을 둘에 어떻게 나눌지를 정한다. 현재의 큰 모델과 같은 구성 요소를 갖춘 작은
-                pretrained 모델을 브라우저에서 실행한다.
+                pretrained 모델을 브라우저에서 실행한다. 둘째 페이지에서는 이 모델을 하나의 task에 맞추고, 셋째 페이지에서는 inference에서 계산을 더 쓸 때 얻는 효과를 분석한다.
             </p>}/>
 
             <PageTable section="language" questions={{
                 "llm": {en: "Which components and training stages turn a transformer into a large language model?", ko: "Transformer가 large language model이 되기까지 어떤 구성 요소와 학습 단계를 거치는가?"},
+                "instruction-tuning": {en: "How does a pretrained model learn to answer requests, and why is a low-rank update sufficient?", ko: "Pretrained 모델은 요청에 답하는 것을 어떻게 배우며, 왜 low-rank update로 충분한가?"},
+                "reasoning": {en: "What do intermediate steps and repeated sampling add after training?", ko: "학습이 끝난 뒤 중간 단계와 반복 sampling은 무엇을 더하는가?"},
             }}/>
         </>
     )

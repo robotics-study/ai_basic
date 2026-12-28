@@ -31,7 +31,7 @@ def load(folder: Path, split: str) -> tuple[Array, Labels]:
 
 
 def shift(x: Array, rng: np.random.Generator) -> Array:
-    """Move the whole batch by up to two pixels. Drawn digits are never centred exactly."""
+    """Move the whole batch by up to two pixels. Drawn digits are never centered exactly."""
     dy, dx = rng.integers(-2, 3, 2)
     return np.roll(x, (int(dy), int(dx)), axis=(2, 3))
 

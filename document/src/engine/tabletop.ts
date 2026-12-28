@@ -1,4 +1,4 @@
-// Mirrors python/ai/action/tabletop.py. Positions are integers drawn centred at p - 0.5.
+// Mirrors python/ai/action/tabletop.py. Positions are integers drawn centered at p - 0.5.
 import {CELLS, COLORS, inside, SceneObject, SIZE} from "./scenes"
 
 
