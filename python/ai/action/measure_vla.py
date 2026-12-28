@@ -35,6 +35,27 @@ def run(p: Params, episodes: int, keep: Callable[[tabletop.Goal], bool] = lambda
     return len(lengths) / episodes, float(np.mean(lengths)) if lengths else float("nan")
 
 
+def disagreement(p: Params, episodes: int, follow_expert: bool, seed: int = 200
+                 ) -> tuple[float, float]:
+    """Fraction of visited states in which the policy's action differs from the expert's, and in
+    which it differs by one pixel only. The states are those that the expert visits or those that
+    the policy itself visits."""
+    rng = np.random.default_rng(seed)
+    wrong, slight = [], []
+    for _ in range(episodes):
+        world, goal = tabletop.reset(rng)
+        for _ in range(tabletop.LIMIT):
+            if tabletop.done(world, goal):
+                break
+            want = tabletop.expert(world, goal)
+            got = act(p, tabletop.render(world, rng), goal.words)
+            wrong.append(got != want)
+            off = max(abs(got[0] - want[0]), abs(got[1] - want[1]))
+            slight.append(off == 1 and got[2] == want[2])
+            world = tabletop.step(world, *(want if follow_expert else got))
+    return float(np.mean(wrong)), float(np.mean(slight))
+
+
 def groups(shape: str) -> dict[str, Callable[[tabletop.Goal], bool]]:
     """Instructions that name the held-out shape and all others, or every instruction."""
     if not shape:
@@ -57,6 +78,10 @@ def main(argv: list[str]) -> None:
             print(f"{Path(path).stem} {about['pretrained']} {about.get('co_train', False)}"
                   f" {about['episodes']} {name}"
                   f" {success:.3f} {steps:.1f}")
+        for name, follow_expert in (("expert", True), ("policy", False)):
+            wrong, slight = disagreement(p, episodes, follow_expert)
+            print(f"{Path(path).stem} disagreement with the expert on {name} states"
+                  f" {wrong:.3f}, by one pixel {slight:.3f}")
 
 
 if __name__ == "__main__":

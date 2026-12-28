@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 
 from ai import export_golden
-from ai.core import load_weights
+from ai.core import load_weights, save_weights
 from ai.sequence import train_chars
-from ai.vision import cnn_train
+from ai.vision import cnn, cnn_train, measure_cnn
 
 
 def write_idx(path: Path, values: np.ndarray) -> None:
@@ -47,6 +47,24 @@ def test_shift_moves_at_most_two_pixels() -> None:
     for seed in range(20):
         _, _, r, c = np.argwhere(cnn_train.shift(x, np.random.default_rng(seed)))[0]
         assert abs(r - 14) <= 2 and abs(c - 14) <= 2
+
+
+def test_translation_fills_with_zeros() -> None:
+    x = np.arange(9.0).reshape(1, 1, 3, 3) + 1
+    down, left = (measure_cnn.translate(x, *m)[0, 0] for m in ((1, 0), (0, -1)))
+    np.testing.assert_array_equal(down, [[0, 0, 0], [1, 2, 3], [4, 5, 6]])
+    np.testing.assert_array_equal(left, [[2, 3, 0], [5, 6, 0], [8, 9, 0]])
+
+
+def test_measure_cnn_reports_every_shift(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    fake_mnist(tmp_path, 40)
+    save_weights(tmp_path / "cnn.bin", cnn.init_params(np.random.default_rng(0)))
+    measure_cnn.main([str(tmp_path), str(tmp_path / "cnn.bin")])
+    train, shift, test = (line.split() for line in capsys.readouterr().out.splitlines())
+    assert [int(s) for s in shift[1:]] == list(measure_cnn.SHIFTS)
+    # Both splits hold the same images, so the accuracy without a shift equals the training one.
+    assert len(test) == len(shift) and test[1] == train[1]
 
 
 def test_golden_covers_every_engine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

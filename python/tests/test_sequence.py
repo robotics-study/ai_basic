@@ -85,5 +85,21 @@ def test_median_gradient_norms_is_reported_for_both_cells(
         save_weights(tmp_path / f"{kind}.bin", CharModel(kind, 5).export())
     measure_gradient_norms.main([str(tmp_path / f) for f in ("t.txt", "rnn.bin", "lstm.bin")])
     lines = capsys.readouterr().out.splitlines()
-    assert [line.split()[0] for line in lines] == ["distance", "rnn", "lstm"]
-    assert all(float(v) >= 0 for line in lines[1:] for v in line.split()[1:])
+    assert [line.split()[0] for line in lines] == ["distance", "rnn", "singular", "lstm", "mean"]
+    assert all(float(v) >= 0 for line in lines[1::2] for v in line.split()[1:])
+
+
+def test_factors_of_the_gradient_match_their_definitions() -> None:
+    tokens = encode("a red ball").tolist()
+    params = CharModel("rnn", 7).export()
+    factors = measure_gradient_norms.rnn_factors(params, tokens)
+    top = np.max(np.linalg.eigvalsh(params["U"].T @ params["U"])) ** 0.5
+    np.testing.assert_allclose(factors["singular"], top, rtol=1e-9)
+    assert factors["eigenvalue"] <= factors["singular"] and 0 < factors["slope"] < 1
+
+    params = CharModel("lstm", 7).export()
+    params["W"][7:14] = params["U"][7:14] = 0  # the forget gate then depends on its bias alone
+    params["b"][7:14] = [3, 3, 3, 3, 0, 0, -3]
+    factors = measure_gradient_norms.forget_factors(params, tokens)
+    np.testing.assert_allclose(factors["mean"], (3 / (1 + np.exp(-3)) + 2) / 7)
+    np.testing.assert_allclose([factors["below 0.1"], factors["above 0.9"]], [1 / 7, 4 / 7])

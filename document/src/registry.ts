@@ -67,24 +67,24 @@ export const PAGES: PageInfo[] = [
         slug: "cnn", section: "vision", title: {en: "Convolutional Networks (CNN)", ko: "CNN"}, body: lazy(() => import("./pages/Cnn")),
         topics: ["CNN"], source: {python: "python/ai/vision/cnn.py", typescript: "document/src/engine/cnn.ts"},
         blurb: {
-            en: "Convolution, parameter sharing, pooling and the receptive field, with the activations of a digit classifier shown in 3D.",
-            ko: "Convolution, parameter sharing, pooling, receptive field를 다루고, 숫자 분류 모델의 activation을 3D로 나타낸다.",
+            en: "Neurons, cross-entropy, gradient descent and backpropagation, then convolution, pooling and the receptive field, with the activations of a digit classifier shown in 3D.",
+            ko: "Neuron, cross-entropy, gradient descent, backpropagation을 소개한 뒤 convolution, pooling, receptive field를 다루고, 숫자 분류 모델의 activation을 3D로 나타낸다.",
         },
     },
     {
         slug: "rnn", section: "sequence", title: {en: "Recurrent Networks (RNN)", ko: "RNN"}, body: lazy(() => import("./pages/Rnn")),
         topics: ["RNN"], source: {python: "python/ai/sequence/rnn.py", typescript: "document/src/engine/rnn.ts"},
         blurb: {
-            en: "Character-level language modelling, backpropagation through time, and a measurement of the vanishing gradient.",
-            ko: "글자 단위 language model, backpropagation through time, vanishing gradient의 측정.",
+            en: "Character-level language modelling, a derivation of backpropagation through time, a bound on the gradient, and a measurement of the vanishing gradient.",
+            ko: "글자 단위 language model, backpropagation through time의 유도, gradient의 상한, vanishing gradient의 측정.",
         },
     },
     {
         slug: "lstm", section: "sequence", title: {en: "Long Short-Term Memory (LSTM)", ko: "LSTM"}, body: lazy(() => import("./pages/Lstm")),
         topics: ["LSTM"], source: {python: "python/ai/sequence/lstm.py", typescript: "document/src/engine/lstm.ts"},
         blurb: {
-            en: "Cell state and gating, the gradient along the cell state, and an empirical comparison with the RNN.",
-            ko: "Cell state와 gate의 정식화, cell state를 따르는 gradient의 분석, RNN과의 실험 비교.",
+            en: "Cell state and gating, the complete gradient, peephole connections and the GRU, and an empirical comparison with the RNN.",
+            ko: "Cell state와 gate의 정식화, 전체 gradient의 유도, peephole connection과 GRU, RNN과의 실험 비교.",
         },
     },
     {
@@ -92,8 +92,8 @@ export const PAGES: PageInfo[] = [
         topics: ["Cross-attention", "Query · Key · Value"],
         source: {python: "python/ai/attention/seq2seq.py", typescript: "document/src/engine/seq2seq.ts"},
         blurb: {
-            en: "The fixed-length bottleneck, scaled dot-product attention, and the alignment learned by a model that translates robot commands into actions.",
-            ko: "Fixed-length vector의 bottleneck, scaled dot-product attention, 로봇 명령을 action sequence로 번역하는 모델이 학습한 alignment.",
+            en: "The fixed-length bottleneck, additive and scaled dot-product attention, the gradient through the softmax, and the alignment learned by a model that translates robot commands into actions.",
+            ko: "Fixed-length vector의 bottleneck, additive attention과 scaled dot-product attention, softmax를 통과하는 gradient, 로봇 명령을 action sequence로 번역하는 모델이 학습한 alignment.",
         },
     },
     {
@@ -107,7 +107,7 @@ export const PAGES: PageInfo[] = [
     },
     {
         slug: "llm", section: "language", title: {en: "Large Language Models (LLM)", ko: "LLM"}, body: lazy(() => import("./pages/Llm")),
-        topics: ["BPE", "RoPE", "GQA", "SwiGLU", "Top-p", "RLHF"],
+        topics: ["BPE", "RoPE", "GQA", "SwiGLU", "Top-p", "RLHF", "DPO", "LoRA"],
         source: {python: "python/ai/language/llm.py", typescript: "document/src/engine/llm.ts"},
         blurb: {
             en: "Subword tokens, rotary positions, grouped-query attention and SwiGLU in a small pretrained model, with scaling laws, decoding, int8 weights and post-training.",
@@ -116,7 +116,7 @@ export const PAGES: PageInfo[] = [
     },
     {
         slug: "vlm", section: "multimodal", title: {en: "Vision-Language Models (VLM)", ko: "VLM"}, body: lazy(() => import("./pages/Vlm")),
-        topics: ["ViT", "CLIP", "InfoNCE", "LLaVA", "Projector", "VQA"],
+        topics: ["ViT", "CLIP", "InfoNCE", "SigLIP", "LLaVA", "Projector", "VQA"],
         source: {python: "python/ai/multimodal/vlm.py", typescript: "document/src/engine/vlm.ts"},
         blurb: {
             en: "A Vision Transformer and CLIP trained on synthetic scenes, a test of compositional understanding, and a decoder that reads the frozen image tokens to describe scenes and answer questions.",
@@ -125,7 +125,7 @@ export const PAGES: PageInfo[] = [
     },
     {
         slug: "vla", section: "multimodal", title: {en: "Vision-Language-Action Models (VLA)", ko: "VLA"}, body: lazy(() => import("./pages/Vla")),
-        topics: ["RT-2", "Action tokens", "Behavior cloning", "DART", "Co-fine-tuning", "Robot arm"],
+        topics: ["RT-2", "Action tokens", "Flow matching", "Action chunking", "Behavior cloning", "DART", "Co-fine-tuning", "Robot arm"],
         source: {python: "python/ai/action/vla.py", typescript: "document/src/engine/vla.ts"},
         blurb: {
             en: "The vision-language model with action tokens in its vocabulary, fine-tuned on demonstrations to drive a simulated arm, with a test of transfer to an instruction the robot data never contains.",
