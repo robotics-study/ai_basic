@@ -165,7 +165,7 @@ const Vlm = () => {
             <Example title={t("a batch of three pairs", "쌍 세 개로 이루어진 batch")}>
                 <T en={<p>Let <M x="s = 10"/> and let the cosine similarities (rows: images, columns: captions) be the matrix <M x="C"/>. Then</p>}
                    ko={<p><M x="s = 10"/>이고 cosine similarity가 행렬 <M x="C"/>와 같다고 하자. 행은 이미지, 열은 caption이다. 그러면 다음과 같다.</p>}/>
-                <Equation x="C = \begin{pmatrix} 0.8 & 0.6 & 0.1 \\ 0.5 & 0.7 & 0.2 \\ 0.1 & 0.3 & 0.9 \end{pmatrix}, \quad p = \begin{pmatrix} 0.880 & 0.119 & 0.001 \\ 0.118 & 0.876 & 0.006 \\ 0.000 & 0.002 & 0.997 \end{pmatrix}, \quad q = \begin{pmatrix} 0.952 & 0.265 & 0.000 \\ 0.047 & 0.721 & 0.001 \\ 0.001 & 0.013 & 0.999 \end{pmatrix}" terms={[
+                <Equation x="\begin{gathered} C = \begin{pmatrix} 0.8 & 0.6 & 0.1 \\ 0.5 & 0.7 & 0.2 \\ 0.1 & 0.3 & 0.9 \end{pmatrix}, \\[6pt] p = \begin{pmatrix} 0.880 & 0.119 & 0.001 \\ 0.118 & 0.876 & 0.006 \\ 0.000 & 0.002 & 0.997 \end{pmatrix}, \quad q = \begin{pmatrix} 0.952 & 0.265 & 0.000 \\ 0.047 & 0.721 & 0.001 \\ 0.001 & 0.013 & 0.999 \end{pmatrix} \end{gathered}" terms={[
                     ["C", t("cosine similarities of images and captions", "이미지와 caption의 cosine similarity")],
                     ["p", t("softmax of sC over each row", "sC의 행별 softmax")],
                     ["q", t("softmax of sC over each column", "sC의 열별 softmax")],

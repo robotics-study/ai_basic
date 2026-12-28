@@ -79,7 +79,7 @@ const Transformer = () => {
                     <M x="d = d_h = 2"/>이고 세 projection이 모두 identity이며, token a, b, c의 벡터가{" "}
                     <M x="(1,0)"/>, <M x="(0,1)"/>, <M x="(1,1)"/>이라 하자. Sequence “abc”에서는 <M x="Q = K = V = X"/>이고 다음과 같다.
                 </p>}/>
-                <Equation x="\frac{X X^{\top}}{\sqrt 2} = \begin{pmatrix} 0.707 & 0 & 0.707 \\ 0 & 0.707 & 0.707 \\ 0.707 & 0.707 & 1.414 \end{pmatrix}, \quad A = \begin{pmatrix} 1 & 0 & 0 \\ 0.330 & 0.670 & 0 \\ 0.248 & 0.248 & 0.503 \end{pmatrix}, \quad A X = \begin{pmatrix} 1 & 0 \\ 0.330 & 0.670 \\ 0.752 & 0.752 \end{pmatrix}" terms={[
+                <Equation x="\begin{gathered} \frac{X X^{\top}}{\sqrt 2} = \begin{pmatrix} 0.707 & 0 & 0.707 \\ 0 & 0.707 & 0.707 \\ 0.707 & 0.707 & 1.414 \end{pmatrix}, \\[6pt] A = \begin{pmatrix} 1 & 0 & 0 \\ 0.330 & 0.670 & 0 \\ 0.248 & 0.248 & 0.503 \end{pmatrix}, \quad A X = \begin{pmatrix} 1 & 0 \\ 0.330 & 0.670 \\ 0.752 & 0.752 \end{pmatrix} \end{gathered}" terms={[
                     ["X", t("the three token vectors as rows", "세 token 벡터를 행으로 쌓은 행렬")],
                     ["A", t("softmax of each row over the entries with j ≤ i", "각 행에서 j ≤ i인 성분에 대한 softmax")],
                     ["A X", t("output of the head, since V = X", "head의 출력. V = X이므로 A X이다")],

@@ -101,7 +101,7 @@ const Vla = () => {
                 이 페이지의 이동량은 정수이므로 token이 정확히 표현한다. 실제 action은 연속적인 값이다. RT-2는 각 차원을 256개의 bin으로 균등하게 나누고, OpenVLA는 학습 action의 1번째와
                 99번째 percentile 사이를 나눈다(Kim et al., 2024). Action은 해당 bin의 중심으로 복원한다.
             </p>}/>
-            <Equation x="k = \left\lfloor \frac{a - a_{\min}}{w} \right\rfloor, \quad \hat a = a_{\min} + \left(k + \tfrac12\right) w, \quad w = \frac{a_{\max} - a_{\min}}{K}, \qquad |a - \hat a| \le \frac{w}{2}, \quad \sqrt{\mathbb{E}\,(a - \hat a)^2} \approx \frac{w}{\sqrt{12}}" terms={[
+            <Equation x="\begin{gathered} k = \left\lfloor \frac{a - a_{\min}}{w} \right\rfloor, \quad \hat a = a_{\min} + \left(k + \tfrac12\right) w, \quad w = \frac{a_{\max} - a_{\min}}{K}, \\[6pt] |a - \hat a| \le \frac{w}{2}, \quad \sqrt{\mathbb{E}\,(a - \hat a)^2} \approx \frac{w}{\sqrt{12}} \end{gathered}" terms={[
                 ["a, \\hat a", t("action in one dimension and its reconstruction", "한 차원의 action과 복원한 값")],
                 ["a_{\\min}, a_{\\max}", t("range covered by the bins; values outside are clipped", "bin이 덮는 범위. 범위 밖의 값은 clipping된다")],
                 ["K", t("number of bins", "bin의 수")],
@@ -176,7 +176,7 @@ const Vla = () => {
             </p>} ko={<p>
                 Diffusion Policy(Chi et al., 2023)는 Ho et al.(2020)의 목적 함수에 따라, action sequence에서 noise를 제거하는 network를 학습한다.
             </p>}/>
-            <Equation x="a^{(n)} = \sqrt{\bar\alpha_n}\, a + \sqrt{1 - \bar\alpha_n}\, \varepsilon, \qquad \mathcal{L} = \mathbb{E}_{(o, a),\, n,\, \varepsilon} \big\lVert \varepsilon - \varepsilon_\theta(a^{(n)}, n, o) \big\rVert^2, \qquad \nabla_x \log p_n(x \mid o) = -\frac{\mathbb{E}[\varepsilon \mid a^{(n)} = x, o]}{\sqrt{1 - \bar\alpha_n}}" terms={[
+            <Equation x="\begin{gathered} a^{(n)} = \sqrt{\bar\alpha_n}\, a + \sqrt{1 - \bar\alpha_n}\, \varepsilon, \qquad \mathcal{L} = \mathbb{E}_{(o, a),\, n,\, \varepsilon} \big\lVert \varepsilon - \varepsilon_\theta(a^{(n)}, n, o) \big\rVert^2, \\[6pt] \nabla_x \log p_n(x \mid o) = -\frac{\mathbb{E}[\varepsilon \mid a^{(n)} = x, o]}{\sqrt{1 - \bar\alpha_n}} \end{gathered}" terms={[
                 ["a", t("action sequence of the expert", "expert의 action sequence")],
                 ["n", t("noise level, 1 to N", "noise 단계. 1 이상 N 이하")],
                 ["\\bar\\alpha_n", t("fraction of the signal that remains at level n; it decreases toward 0", "단계 n에 남은 signal의 비율. 0을 향해 감소한다")],
@@ -208,7 +208,7 @@ const Vla = () => {
                 π0는 noise를 action으로 옮기는 velocity field를 학습하고, 이를 적분하여 action chunk를 생성한다(Lipman et al., 2022; Black et al., 2024). Noise와 action을 직선으로
                 잇고, network가 그 속도를 예측하도록 학습한다.
             </p>}/>
-            <Equation x="a^{\tau} = \tau a + (1 - \tau)\, \varepsilon, \qquad \mathcal{L}(\theta) = \mathbb{E}_{(o,a),\, \tau,\, \varepsilon} \big\lVert v_\theta(a^{\tau}, \tau, o) - (a - \varepsilon) \big\rVert^2, \qquad \frac{dx}{d\tau} = v_\theta(x, \tau, o),\;\; x(0) \sim \mathcal{N}(0, I)" terms={[
+            <Equation x="\begin{gathered} a^{\tau} = \tau a + (1 - \tau)\, \varepsilon, \qquad \mathcal{L}(\theta) = \mathbb{E}_{(o,a),\, \tau,\, \varepsilon} \big\lVert v_\theta(a^{\tau}, \tau, o) - (a - \varepsilon) \big\rVert^2, \\[6pt] \frac{dx}{d\tau} = v_\theta(x, \tau, o),\;\; x(0) \sim \mathcal{N}(0, I) \end{gathered}" terms={[
                 ["\\tau", t("new term: flow time; 0 is noise and 1 is the action", "새로 추가된 항. flow의 시간. 0이면 noise, 1이면 action")],
                 ["a^{\\tau}", t("point on the line between noise and action", "noise와 action을 잇는 직선 위의 점")],
                 ["\\varepsilon", t("noise with distribution N(0, I)", "분포가 N(0, I)인 noise")],

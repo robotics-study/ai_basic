@@ -508,7 +508,7 @@ const Llm = () => {
                 prompt <M x="x"/>에 대한 두 답 <M x="y_w"/>, <M x="y_l"/> 중 나은 쪽을 고르고, 이 선택에 맞추어 reward model <M x="r"/>를 학습한 뒤, supervised 모델에서 크게 벗어나지
                 않게 하면서 reward를 최대화하도록 language model을 학습한다.
             </p>}/>
-            <Equation x="P(y_w \succ y_l \mid x) = \sigma\big( r(x, y_w) - r(x, y_l) \big), \qquad \max_{\pi}\; \mathbb{E}_{y \sim \pi(\cdot \mid x)}\big[ r(x, y) \big] - \beta \operatorname{KL}\big( \pi(\cdot \mid x) \,\|\, \pi_{\text{ref}}(\cdot \mid x) \big)" terms={[
+            <Equation x="\begin{gathered} P(y_w \succ y_l \mid x) = \sigma\big( r(x, y_w) - r(x, y_l) \big), \\[6pt] \max_{\pi}\; \mathbb{E}_{y \sim \pi(\cdot \mid x)}\big[ r(x, y) \big] - \beta \operatorname{KL}\big( \pi(\cdot \mid x) \,\|\, \pi_{\text{ref}}(\cdot \mid x) \big) \end{gathered}" terms={[
                 ["y_w, y_l", t("preferred and rejected answer", "선호된 답과 선택되지 않은 답")],
                 ["r(x, y)", t("new term: reward of answer y to prompt x", "새로 추가된 항. prompt x에 대한 답 y의 reward")],
                 ["\\sigma", t("logistic function 1/(1 + e^{−u})", "logistic 함수 1/(1 + e^{−u})")],
