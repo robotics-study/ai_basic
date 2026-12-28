@@ -549,8 +549,6 @@ def train(images, labels):
             <h2>References</h2>
             <ul>
                 <li>Y. LeCun, L. Bottou, Y. Bengio, P. Haffner, <a href="https://doi.org/10.1109/5.726791">Gradient-based learning applied to document recognition</a>, Proceedings of the IEEE, 1998.</li>
-                <li>A. Krizhevsky, I. Sutskever, G. E. Hinton, <a href="https://doi.org/10.1145/3065386">ImageNet classification with deep convolutional neural networks</a>, Communications of the ACM, 2017 (NeurIPS 2012).</li>
-                <li>M. D. Zeiler, R. Fergus, <a href="https://arxiv.org/abs/1311.2901">Visualizing and Understanding Convolutional Networks</a>, 2013.</li>
                 <li>K. Simonyan, A. Zisserman, <a href="https://arxiv.org/abs/1409.1556">Very Deep Convolutional Networks for Large-Scale Image Recognition</a>, 2014.</li>
                 <li>K. He, X. Zhang, S. Ren, J. Sun, <a href="https://arxiv.org/abs/1502.01852">Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification</a>, 2015.</li>
                 <li>V. Dumoulin, F. Visin, <a href="https://arxiv.org/abs/1603.07285">A guide to convolution arithmetic for deep learning</a>, 2016.</li>

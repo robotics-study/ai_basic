@@ -5,6 +5,7 @@ import {useTr} from "../i18n"
 import {M} from "../ui/math"
 import {useFrames} from "../ui/useFrames"
 import LinearView from "./LinearView"
+import {scientificTex} from "../ui/numbers"
 
 const COUNT = 60
 const LIMIT = 1000
@@ -54,7 +55,7 @@ const LinearLab = () => {
     }, [points, decay])
     const start = useCallback((a: number, b: number) => setPath(from(a, b)), [from])
     const picture = useMemo(() => ({points, decay, range, path}), [points, decay, range, path])
-    const f = (v: number) => (Math.abs(v) >= 1e4 || (v !== 0 && Math.abs(v) < 1e-3) ? v.toExponential(1) : v.toFixed(3))
+    const f = (v: number) => (Math.abs(v) >= 1e4 || (v !== 0 && Math.abs(v) < 1e-3) ? scientificTex(v) : v.toFixed(3))
     const names: Array<[Kind, string]> = [
         ["overlapping", t("overlapping classes", "겹치는 두 class")], ["separable", t("linearly separable", "linearly separable")], ["xor", "XOR"],
     ]

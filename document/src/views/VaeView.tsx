@@ -15,7 +15,7 @@ const TALL = 2.2
 const HIDDEN = 8                    // hidden layer의 unit 64개를 8 × 8로 놓는다
 
 // class 열 개의 색. 이웃한 숫자가 서로 다른 색상이 되도록 한다.
-export const CLASS_COLORS = ["#e11d48", "#0ea5e9", "#f59e0b", "#10b981", "#8b5cf6", "#f472b6", "#84cc16", "#f97316", "#14b8a6", "#6366f1"]
+export const CLASS_COLORS = ["#4e79a7", "#f28e2b", "#59a14f", "#e15759", "#76b7b2", "#edc948", "#b07aa1", "#ff9da7", "#9c755f", "#8f8a86"]
 
 export const LATENT_GRID: Matrix = matrix((CELLS + 1) ** 2, 2, Array.from({length: (CELLS + 1) ** 2}, (_, i) =>
     [(2 * (i % (CELLS + 1)) / CELLS - 1) * REACH, (2 * Math.floor(i / (CELLS + 1)) / CELLS - 1) * REACH]).flat())

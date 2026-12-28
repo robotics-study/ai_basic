@@ -9,6 +9,7 @@ import {M} from "../ui/math"
 import Range from "../ui/Range"
 import {useFrames} from "../ui/useFrames"
 import ArmView, {GRID, Pose} from "./ArmView"
+import {scientificTex} from "../ui/numbers"
 
 const COUNT = 30
 const DRAWS = 12
@@ -113,7 +114,7 @@ const GeneralizationLab = () => {
         return [pairs.map((p) => p[0]), pairs.map((p) => p[1]), pairs.map((p) => p[0] + p[1])]
     }, [done, axis, index, noise])
 
-    const e = (v: number) => (v < 1e-12 ? "0" : v < 1e-3 || v >= 1e3 ? v.toExponential(1).replace(/e([+-])(\d+)/, (_, s: string, n: string) => `\\cdot 10^{${s === "-" ? "-" : ""}${n}}`) : v.toFixed(4))
+    const e = (v: number) => (v < 1e-12 ? "0" : v < 1e-3 || v >= 1e3 ? scientificTex(v) : v.toFixed(4))
     const [q1, q2] = pose
     const guess = predict(now.q.units, w, matrix(1, 2, [q1 * SCALE, q2 * SCALE]))[0] * LARGEST
     return (

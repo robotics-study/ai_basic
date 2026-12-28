@@ -5,6 +5,7 @@ import {matrix} from "../engine/mlp"
 import {useTr} from "../i18n"
 import {M} from "../ui/math"
 import GraphView, {GraphEdge, GraphNode} from "./GraphView"
+import {scientific, scientificTex} from "../ui/numbers"
 
 const NAMES = ["x1", "x2", "x3"]
 const PRESETS = ["x1 * tanh(x1 * x2 + x2)", "log(1 + exp(-x3 * (x1 * x2 + 0.5)))", "relu(x1 + x2) - 2 * relu(x1 + x2 - 1)", "sin(x1 * x1) / x2"]
@@ -12,7 +13,7 @@ const SIGN: Record<string, string> = {add: "+", sub: "−", mul: "×", div: "/"}
 const ONE = matrix(1, 1, [1])
 type Mode = "reverse" | "x1" | "x2" | "x3"
 
-const show = (v: number) => (v !== 0 && (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(1) : v.toFixed(3))
+const show = (v: number, exponent = scientific) => (v !== 0 && (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? exponent(v) : v.toFixed(3))
 
 interface Graph {
     order: Node[]
@@ -109,8 +110,8 @@ const GraphLab = () => {
     const bar = (i: number) => (order[i].parents.length ? `\\bar v_{${number[i]}}` : `\\bar ${order[i].name.replace(/x(\d)/, "x_$1")}`)
     const dot = (i: number) => (order[i].parents.length ? `\\dot v_{${number[i]}}` : `\\dot ${order[i].name.replace(/x(\d)/, "x_$1")}`)
     const plain = (i: number) => (order[i].parents.length ? `v_{${number[i]}}` : order[i].name.replace(/x(\d)/, "x_$1"))
-    const result = (v: number) => show(v).replace(/e([+-]?\d+)/, "\\text{e}$1")
-    const p = (v: number) => (v < 0 ? `(${show(v)})` : show(v)).replace(/e([+-]?\d+)/, "\\text{e}$1")
+    const result = (v: number) => show(v, scientificTex)
+    const p = (v: number) => (v < 0 ? `(${result(v)})` : result(v))
     const formula = (): string => {
         if (active < 0) return "\\text{ }"
         const node = order[active]

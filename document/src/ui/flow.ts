@@ -61,9 +61,12 @@ export const redrawSegments = (line: THREE.LineSegments, points: THREE.Vector3[]
     line.geometry = new THREE.BufferGeometry().setFromPoints(points)
 }
 
+// 새 물체를 그리기 전에 재질을 모두 버리면 shader가 화면마다 다시 compile된다. 그래서 다음 화면을 그린 뒤에 버린다.
 export const empty = (group: THREE.Group) => {
-    dispose(group)
-    group.clear()
+    if (group.children.length === 0) return
+    const old = new THREE.Group()
+    old.add(...group.children)
+    setTimeout(() => dispose(old), 50)
 }
 
 const v = ([x, y, z]: Point) => new THREE.Vector3(x, y, z)

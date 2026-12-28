@@ -76,6 +76,19 @@ const place = (nodes: GraphNode[]): THREE.Vector3[] => {
     return all[cost.indexOf(Math.min(...cost))]
 }
 
+const ALONG = [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]
+
+// edge 위의 수를 적을 자리. 노드의 이름과 수, 이미 적은 수에서 가장 먼 곳을 고른다.
+const seat = (a: THREE.Vector3, b: THREE.Vector3, up: number, nodes: THREE.Vector3[], used: THREE.Vector3[]): THREE.Vector3 => {
+    // 선이 가파르면 글자의 너비만큼 더 띄워야 선에 걸리지 않는다.
+    const lift = up + Math.sign(up) * Math.min(0.8, 0.85 * Math.abs((b.y - a.y) / (b.x - a.x)))
+    const spots = ALONG.map((s) => a.clone().lerp(b, s).add(new THREE.Vector3(0, lift, 0.3)))
+    const gap = (q: THREE.Vector3, p: THREE.Vector3, below: number, above: number) =>
+        Math.max(Math.abs(q.x - p.x) / 2.3, Math.max(q.y - p.y - above, p.y - below - q.y) / 0.6)
+    const room = spots.map((q) => Math.min(1, ...nodes.map((p) => gap(q, p, 1.6, 1.2)), ...used.map((p) => gap(q, p, 0, 0))))
+    return spots[room.indexOf(Math.max(...room))]
+}
+
 const build = ({scene, redraw, onPick}: Stage) => {
     const group = new THREE.Group()
     scene.add(group)
@@ -102,6 +115,7 @@ const build = ({scene, redraw, onPick}: Stage) => {
                 group.add(ball)
                 return ball
             })
+            const used: THREE.Vector3[] = []
             edges.forEach(({from, to, text, active}, k) => {
                 // x * x처럼 같은 두 노드를 잇는 edge가 둘이면 벌려 놓는다.
                 const same = edges.flatMap((e, j) => (e.from === from && e.to === to ? [j] : []))
@@ -112,7 +126,8 @@ const build = ({scene, redraw, onPick}: Stage) => {
                 if (text === null) return
                 const sprite = label(text, size * 0.85, "#f59e0b")
                 // 같은 노드를 잇는 두 edge의 수는 위와 아래에 나누어 적는다.
-                sprite.position.copy(a.lerp(b, 0.5)).add(new THREE.Vector3(0, same.length > 1 && !twin ? -0.4 : 0.35, 0.3))
+                sprite.position.copy(seat(a, b, same.length > 1 && !twin ? -0.4 : 0.35, at, used))
+                used.push(sprite.position)
                 group.add(sprite)
             })
             redraw()

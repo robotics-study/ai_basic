@@ -1,4 +1,5 @@
 import {PointerEvent, useState} from "react"
+import {scientific} from "./numbers"
 
 export interface Line {
     name: string
@@ -25,7 +26,7 @@ const nice = (span: number): number => {
     return power * ([1, 2, 5, 10].find((m) => m * power >= span) ?? 10)
 }
 
-const show = (v: number): string => (v === 0 ? "0" : Math.abs(v) < 1e-2 || Math.abs(v) >= 1e4 ? v.toExponential(1) : String(Number(v.toPrecision(3))))
+const show = (v: number): string => (v === 0 ? "0" : Math.abs(v) < 1e-2 || Math.abs(v) >= 1e4 ? scientific(v).replace(/^1\.0·/, "") : String(Number(v.toPrecision(3))))
 
 // 로그 축의 눈금은 10의 거듭제곱, 선형 축의 눈금은 1, 2, 5의 배수이다.
 const ticks = (low: number, high: number, log: boolean, count: number): number[] => {

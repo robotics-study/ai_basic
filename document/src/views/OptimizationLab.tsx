@@ -11,6 +11,7 @@ import Range from "../ui/Range"
 import {useFrames} from "../ui/useFrames"
 import ArmView, {GRID, Pose} from "./ArmView"
 import SurfaceRaceView from "./SurfaceRaceView"
+import {scientific} from "../ui/numbers"
 
 const COLORS: Partial<Record<Kind, string>> = {sgd: "#f59e0b", momentum: "#f43f5e", adam: "#0ea5c6", muon: "#8b5cf6"}
 const NAMES: Partial<Record<Kind, string>> = {sgd: "SGD", momentum: "momentum", adam: "Adam", muon: "Muon"}
@@ -32,7 +33,7 @@ const race = (ground: Ground, kappa: number, factor: number): Optimizer[] => {
     ]
 }
 
-const plain = (v: number): string => (v >= 0.01 ? String(Number(v.toPrecision(3))) : v.toExponential(1))
+const plain = (v: number): string => (v >= 0.01 ? String(Number(v.toPrecision(3))) : scientific(v))
 
 const SurfaceRace = () => {
     const t = useTr()

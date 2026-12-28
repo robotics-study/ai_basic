@@ -10,6 +10,7 @@ import {M} from "../ui/math"
 import Range from "../ui/Range"
 import {useFrames} from "../ui/useFrames"
 import DepthView from "./DepthView"
+import {scientificTex} from "../ui/numbers"
 
 const WIDTH = 32
 const BATCH = 32
@@ -37,7 +38,7 @@ const begin = ({depth, activation, gain, norm, residual, seed}: Setting): Run =>
     new Run(spec([2, ...Array<number>(depth - 1).fill(WIDTH), 1], {activation, gain, norm, residual}), optimizer("adam", 0.001), SET, BATCH, seed)
 
 const rms = ({data}: Matrix, factor = 1) => factor * Math.sqrt(data.reduce((sum, v) => sum + v * v, 0) / data.length)
-const f = (v: number) => (!Number.isFinite(v) ? "\\infty" : v !== 0 && (v < 0.01 || v >= 1000) ? v.toExponential(1).replace(/e([+-])(\d+)/, (_, s: string, n: string) => `\\cdot 10^{${s === "-" ? "-" : ""}${n}}`) : v.toFixed(2))
+const f = (v: number) => (!Number.isFinite(v) ? "\\infty" : v !== 0 && (v < 0.01 || v >= 1000) ? scientificTex(v) : v.toFixed(2))
 
 interface Curve {
     id: number

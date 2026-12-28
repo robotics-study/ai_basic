@@ -322,8 +322,8 @@ const Backpropagation = () => {
                 <caption>{t("Table 2. Relative error of differences for tanh at x = 0.5 in double precision", "표 2. x = 0.5에서 tanh의 차분의 상대 오차. Double precision")}</caption>
                 <thead><tr><th><M x="h"/></th>{[1, 2, 4, 5, 6, 8, 10, 12].map((k) => <th key={k}><M x={`10^{-${k}}`}/></th>)}</tr></thead>
                 <tbody>
-                    <tr><th>forward</th>{["4.7e-2", "4.6e-3", "4.6e-5", "4.6e-6", "4.6e-7", "2.2e-9", "2.0e-7", "2.7e-5"].map((s, i) => <td key={i}>{s}</td>)}</tr>
-                    <tr><th>central</th>{["1.2e-3", "1.2e-5", "1.2e-9", "1.2e-11", "1.9e-12", "2.2e-9", "2.0e-7", "2.7e-5"].map((s, i) => <td key={i}>{s}</td>)}</tr>
+                    <tr><th>forward</th>{["4.7·10⁻²", "4.6·10⁻³", "4.6·10⁻⁵", "4.6·10⁻⁶", "4.6·10⁻⁷", "2.2·10⁻⁹", "2.0·10⁻⁷", "2.7·10⁻⁵"].map((s, i) => <td key={i}>{s}</td>)}</tr>
+                    <tr><th>central</th>{["1.2·10⁻³", "1.2·10⁻⁵", "1.2·10⁻⁹", "1.2·10⁻¹¹", "1.9·10⁻¹²", "2.2·10⁻⁹", "2.0·10⁻⁷", "2.7·10⁻⁵"].map((s, i) => <td key={i}>{s}</td>)}</tr>
                 </tbody>
             </table>
             <T en={<p>
