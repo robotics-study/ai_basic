@@ -1,3 +1,4 @@
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -133,9 +134,8 @@ def test_commands(tmp_path: Path, capsys: pytest.CaptureFixture[str],
     params, about = load_weights(tmp_path / "pretrained_masked.bin")
     assert params["c"].shape == (size + 6,) and np.asarray(about["vocabulary"])[size] == "<mask>"
     capsys.readouterr()
-    tune = measure_pretraining.fine_tune
     monkeypatch.setattr(measure_pretraining, "fine_tune",
-                        lambda *a: tune(*a, steps=2))
+                        partial(measure_pretraining.fine_tune, steps=2))
     measure_pretraining.main([str(tmp_path / "t.txt"), str(tmp_path), "1"], asked=3, tests=20,
                              labels=(10,))
     out = capsys.readouterr().out

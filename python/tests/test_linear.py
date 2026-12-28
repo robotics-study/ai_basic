@@ -1,4 +1,5 @@
 import itertools
+from functools import partial
 
 import numpy as np
 import pytest
@@ -58,13 +59,15 @@ def test_two_classes_reduce_to_the_logistic_model() -> None:
 
 def test_hessian_is_positive_semidefinite_and_bounded() -> None:
     x, y = sample("overlapping", 40, 3)
+
+    def slope(i: int, v: np.ndarray) -> float:
+        return float(linear.logistic_objective(v, x, y, 0.1)[1][i, 0])
+
     rng = np.random.default_rng(2)
     for _ in range(20):
         w = 3 * rng.normal(size=(2, 1))
         h = linear.logistic_hessian(w, x, 0.1)
-        numeric = np.stack([finite_difference(
-            lambda v, i=i: linear.logistic_objective(v, x, y, 0.1)[1][i, 0], w)[:, 0]
-            for i in range(2)])
+        numeric = np.stack([finite_difference(partial(slope, i), w)[:, 0] for i in range(2)])
         np.testing.assert_allclose(h, numeric, atol=1e-8)
         values = np.linalg.eigvalsh(h)
         assert values[0] >= 0.1 and values[-1] <= linear.smoothness(x, 0.1) + 1e-12

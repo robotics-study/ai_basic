@@ -88,7 +88,7 @@ def pairs(size: int = 12, seed: int = 0) -> np.ndarray:
 
 def test_cooccurrence_weights_the_distance() -> None:
     got = embeddings.cooccurrence([0, 1, 2], 3, 2)
-    np.testing.assert_allclose(got, [[0, 1, 0.5], [1, 0, 1], [0.5, 1, 0]])
+    np.testing.assert_allclose(got, np.array([[0, 1, 0.5], [1, 0, 1], [0.5, 1, 0]]))
 
 
 def difference(f: object, x: np.ndarray, i: tuple[int, int]) -> float:

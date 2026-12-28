@@ -8,7 +8,7 @@ Scalars are 1x1 matrices.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -188,7 +188,7 @@ class ChainCost:
     stored: int       # largest number of states held at the same time
 
 
-def chain_gradient(layers: list[Callable[[Node], Node]], x: Array, every: int
+def chain_gradient(layers: Sequence[Callable[[Node], Node]], x: Array, every: int
                    ) -> tuple[Array, ChainCost]:
     """Gradient of the sum of the last state of a chain, with a checkpoint every few layers.
 
