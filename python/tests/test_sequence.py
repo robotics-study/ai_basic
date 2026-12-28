@@ -93,7 +93,7 @@ def test_factors_of_the_gradient_match_their_definitions() -> None:
     tokens = encode("a red ball").tolist()
     params = CharModel("rnn", 7).export()
     factors = measure_gradient_norms.rnn_factors(params, tokens)
-    top = np.linalg.eigvalsh(params["U"].T @ params["U"]).max() ** 0.5
+    top = np.max(np.linalg.eigvalsh(params["U"].T @ params["U"])) ** 0.5
     np.testing.assert_allclose(factors["singular"], top, rtol=1e-9)
     assert factors["eigenvalue"] <= factors["singular"] and 0 < factors["slope"] < 1
 
