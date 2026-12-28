@@ -1,6 +1,6 @@
 # ai_basic
 
-신경망 학습 사이트. 읽는 순서는 foundations(linear model, MLP, backpropagation, optimization, normalization, generalization), CNN, RNN, LSTM, attention, transformer, LLM, multimodal이다.
+신경망 학습 사이트. 읽는 순서는 foundations(linear model, MLP, backpropagation, optimization, normalization, generalization), CNN, CNN architecture와 transfer learning, object detection, segmentation, language modeling과 word embedding, RNN, LSTM, attention, transformer, pretrained transformer(BERT, GPT, T5), Vision Transformer, representation learning(self-supervised), generative model(VAE, diffusion, flow matching), LLM, instruction tuning과 LoRA, reasoning, multimodal이다.
 
 - `python/ai/<분야>/<모델>.py`: numpy 순전파. 사이트에 소스로 그대로 보이므로 주석은 영어로 쓴다. 학습은 `*_train.py`, `train_*.py`가 맡고 PyTorch를 써도 된다.
 - `document/src/engine/`: 같은 계산의 TypeScript 구현. 주석은 영어. 두 구현이 같은 숫자를 내는지 `yarn check:parity`로 확인한다.
