@@ -34,32 +34,32 @@ and every layer drawn in 3D.*
 
 | 분야 | 페이지 | 데모 | 학습 결과 |
 |---|---|---|---|
-| Foundations | [Linear Model과 Maximum Likelihood](https://robotics-study.github.io/ai_basic/algo/linear-models/?lang=ko) | 두 weight에 대한 목적함수의 곡면과 gradient descent의 경로 | separable한 데이터에서 decay가 없으면 weight의 norm이 계속 증가 |
-| | [Multilayer Perceptron과 근사](https://robotics-study.github.io/ai_basic/algo/mlp/?lang=ko) | 브라우저에서 학습하는 신경망의 모든 unit | XOR에서 width 2는 100번 중 15번, width 8은 100번 모두 성공 |
-| | [Backpropagation과 Automatic Differentiation](https://robotics-study.github.io/ai_basic/algo/backpropagation/?lang=ko) | 입력한 식의 computational graph, forward mode와 reverse mode | layer 64개의 chain에서 저장하는 상태를 65개에서 16개로 줄임 |
-| | [Optimization](https://robotics-study.github.io/ai_basic/algo/optimization/?lang=ko) | 3D 곡면 위 optimizer의 경로, arm torque를 학습하는 신경망에서의 비교 | condition number 1000에서 gradient descent 6,908 step, heavy ball 321 step |
-| | [Initialization, Normalization, Residual Connection](https://robotics-study.github.io/ai_basic/algo/normalization/?lang=ko) | 최대 40개 layer의 activation과 gradient | layer 40개를 300 step 학습한 loss: residual과 layer normalization 1.2·10⁻⁴, layer normalization만 0.063 |
-| | [Generalization과 Regularization](https://robotics-study.github.io/ai_basic/algo/generalization/?lang=ko) | arm torque에 대한 random feature regression과 double descent | 예제 20개에서 식과 시뮬레이션의 excess error: feature 40개 1.553, 100개 1.053으로 일치 |
-| Vision | [CNN](https://robotics-study.github.io/ai_basic/algo/cnn/?lang=ko) | 직접 그린 숫자의 분류와 layer별 activation | MNIST 테스트 정확도 98.4% |
-| | [CNN Architecture와 Transfer Learning](https://robotics-study.github.io/ai_basic/algo/cnn-architectures/?lang=ko) | VGG, ResNet, MobileNet, EfficientNet, ConvNeXt의 block별 비용과 receptive field | class당 50장으로 학습한 정확도가 fine-tuning 67.6%, 무작위 초깃값 54.4% |
-| | [Object Detection](https://robotics-study.github.io/ai_basic/algo/object-detection/?lang=ko) | class별 확률과 box, NMS와 일대일 matching, precision-recall curve | 합성 장면 1,000장에서 AP 85.9% |
-| | [Segmentation과 Dense Prediction](https://robotics-study.github.io/ai_basic/algo/segmentation/?lang=ko) | U-Net의 모든 activation, skip connection 유무 비교, point prompt | 합성 장면 1,000장에서 mIoU 95.5% |
-| Sequence Models | [Language Modeling과 Word Embedding](https://robotics-study.github.io/ai_basic/algo/word-embeddings/?lang=ko) | 입력한 글로 추정하는 n-gram 모델, word vector의 3D 그림과 analogy | perplexity: 5-gram Kneser–Ney 15.5, neural language model 18.0 |
-| | [RNN](https://robotics-study.github.io/ai_basic/algo/rnn/?lang=ko) | 글 생성, time step별 gradient norm | 글자당 0.989 nat |
-| | [LSTM](https://robotics-study.github.io/ai_basic/algo/lstm/?lang=ko) | gate와 cell의 계산, RNN과의 비교 | 글자당 0.845 nat |
-| Attention | [Attention](https://robotics-study.github.io/ai_basic/algo/attention/?lang=ko) | 로봇 명령을 action sequence로 번역, 단어와 action의 alignment | 여섯 절 이하의 명령 1,000개씩 모두 정답 |
-| | [Transformer](https://robotics-study.github.io/ai_basic/algo/transformer/?lang=ko) | block과 head별 attention weight, 글 생성 | 글자당 0.821 nat |
-| | [Pretrained Transformer: BERT, GPT, T5](https://robotics-study.github.io/ai_basic/algo/pretraining/?lang=ko) | masked, causal, span 모델의 attention mask와 빈칸 예측 | 빈칸 정확도: masked 55.6%, causal 41.6%, span 33.0% |
-| | [Vision Transformer](https://robotics-study.github.io/ai_basic/algo/vision-transformer/?lang=ko) | block과 head별 attention map, patch와 position embedding의 재배열, CNN과의 비교 | 학습 이미지 300장에서 91.0% (CNN 94.9%), 60,000장에서 98.4% (CNN 98.9%) |
-| Representation Learning | [Self-Supervised Visual Representation](https://robotics-study.github.io/ai_basic/algo/self-supervised/?lang=ko) | 학습 중 구면 위의 embedding, 목적함수 여섯 가지의 collapse 비교 | label 100장의 linear probe 91.7% (무작위 weight 74.1%, supervised 학습 92.0%) |
-| Generative Models | [Variational Autoencoder](https://robotics-study.github.io/ai_basic/algo/vae/?lang=ko) | 숫자 이미지의 2차원 latent space, 선택한 점의 decoder 출력 | β = 1에서 ELBO −145.5 nat, log p(x) −141.6 nat |
-| | [Diffusion Model](https://robotics-study.github.io/ai_basic/algo/diffusion/?lang=ko) | 평면 위의 점에 대한 DDIM과 확률적 sampler, U-Net의 숫자 생성 | 20 step으로 생성한 숫자의 93.3%를 CNN이 지정한 class로 분류 |
-| | [Flow Matching](https://robotics-study.github.io/ai_basic/algo/flow-matching/?lang=ko) | diffusion 경로, 직선 경로, rectified flow의 비교 | rectified flow는 Euler step 한 번의 오차 0.11 (직선 경로 1.21) |
-| Language Models | [LLM](https://robotics-study.github.io/ai_basic/algo/llm/?lang=ko) | BPE token, GQA, top-p sampling, KV cache | token당 1.838 nat, int8 weight 1.5 MB |
-| | [Instruction Tuning과 LoRA](https://robotics-study.github.io/ai_basic/algo/instruction-tuning/?lang=ko) | LoRA의 두 행렬과 singular value, 요청한 단어로 쓰는 문장 | 요청 단어 사용률: pretrained 8.9%, LoRA(rank 8) 30.8%, 전체 weight 57.2% |
-| | [Reasoning과 Test-Time Compute](https://robotics-study.github.io/ai_basic/algo/reasoning/?lang=ko) | 덧셈 풀이의 sample, majority vote와 verifier | block 1개 모델의 덧셈 정확도가 scratchpad로 88.5%에서 100%로 증가 |
-| Multimodal Models | [VLM](https://robotics-study.github.io/ai_basic/algo/vlm/?lang=ko) | 장면을 편집하며 CLIP의 caption score와 VLM의 답, 답이 참조하는 patch | 물체 1~3개 장면에서 질문 유형별 정확도 97.7% 이상 |
-| | [VLA](https://robotics-study.github.io/ai_basic/algo/vla/?lang=ko) | Instruction에 따라 3D 로봇 팔이 물체를 옮김, action token의 확률 | 새 episode 200개 중 88.5% 성공 |
+| Foundations | [Linear Model과 Maximum Likelihood](https://robotics-study.github.io/ai_basic/ko/algo/linear-models/) | 두 weight에 대한 목적함수의 곡면과 gradient descent의 경로 | separable한 데이터에서 decay가 없으면 weight의 norm이 계속 증가 |
+| | [Multilayer Perceptron과 근사](https://robotics-study.github.io/ai_basic/ko/algo/mlp/) | 브라우저에서 학습하는 신경망의 모든 unit | XOR에서 width 2는 100번 중 15번, width 8은 100번 모두 성공 |
+| | [Backpropagation과 Automatic Differentiation](https://robotics-study.github.io/ai_basic/ko/algo/backpropagation/) | 입력한 식의 computational graph, forward mode와 reverse mode | layer 64개의 chain에서 저장하는 상태를 65개에서 16개로 줄임 |
+| | [Optimization](https://robotics-study.github.io/ai_basic/ko/algo/optimization/) | 3D 곡면 위 optimizer의 경로, arm torque를 학습하는 신경망에서의 비교 | condition number 1000에서 gradient descent 6,908 step, heavy ball 321 step |
+| | [Initialization, Normalization, Residual Connection](https://robotics-study.github.io/ai_basic/ko/algo/normalization/) | 최대 40개 layer의 activation과 gradient | layer 40개를 300 step 학습한 loss: residual과 layer normalization 1.2·10⁻⁴, layer normalization만 0.063 |
+| | [Generalization과 Regularization](https://robotics-study.github.io/ai_basic/ko/algo/generalization/) | arm torque에 대한 random feature regression과 double descent | 예제 20개에서 식과 시뮬레이션의 excess error: feature 40개 1.553, 100개 1.053으로 일치 |
+| Vision | [CNN](https://robotics-study.github.io/ai_basic/ko/algo/cnn/) | 직접 그린 숫자의 분류와 layer별 activation | MNIST 테스트 정확도 98.4% |
+| | [CNN Architecture와 Transfer Learning](https://robotics-study.github.io/ai_basic/ko/algo/cnn-architectures/) | VGG, ResNet, MobileNet, EfficientNet, ConvNeXt의 block별 비용과 receptive field | class당 50장으로 학습한 정확도가 fine-tuning 67.6%, 무작위 초깃값 54.4% |
+| | [Object Detection](https://robotics-study.github.io/ai_basic/ko/algo/object-detection/) | class별 확률과 box, NMS와 일대일 matching, precision-recall curve | 합성 장면 1,000장에서 AP 85.9% |
+| | [Segmentation과 Dense Prediction](https://robotics-study.github.io/ai_basic/ko/algo/segmentation/) | U-Net의 모든 activation, skip connection 유무 비교, point prompt | 합성 장면 1,000장에서 mIoU 95.5% |
+| Sequence Models | [Language Modeling과 Word Embedding](https://robotics-study.github.io/ai_basic/ko/algo/word-embeddings/) | 입력한 글로 추정하는 n-gram 모델, word vector의 3D 그림과 analogy | perplexity: 5-gram Kneser–Ney 15.5, neural language model 18.0 |
+| | [RNN](https://robotics-study.github.io/ai_basic/ko/algo/rnn/) | 글 생성, time step별 gradient norm | 글자당 0.989 nat |
+| | [LSTM](https://robotics-study.github.io/ai_basic/ko/algo/lstm/) | gate와 cell의 계산, RNN과의 비교 | 글자당 0.845 nat |
+| Attention | [Attention](https://robotics-study.github.io/ai_basic/ko/algo/attention/) | 로봇 명령을 action sequence로 번역, 단어와 action의 alignment | 여섯 절 이하의 명령 1,000개씩 모두 정답 |
+| | [Transformer](https://robotics-study.github.io/ai_basic/ko/algo/transformer/) | block과 head별 attention weight, 글 생성 | 글자당 0.821 nat |
+| | [Pretrained Transformer: BERT, GPT, T5](https://robotics-study.github.io/ai_basic/ko/algo/pretraining/) | masked, causal, span 모델의 attention mask와 빈칸 예측 | 빈칸 정확도: masked 55.6%, causal 41.6%, span 33.0% |
+| | [Vision Transformer](https://robotics-study.github.io/ai_basic/ko/algo/vision-transformer/) | block과 head별 attention map, patch와 position embedding의 재배열, CNN과의 비교 | 학습 이미지 300장에서 91.0% (CNN 94.9%), 60,000장에서 98.4% (CNN 98.9%) |
+| Representation Learning | [Self-Supervised Visual Representation](https://robotics-study.github.io/ai_basic/ko/algo/self-supervised/) | 학습 중 구면 위의 embedding, 목적함수 여섯 가지의 collapse 비교 | label 100장의 linear probe 91.7% (무작위 weight 74.1%, supervised 학습 92.0%) |
+| Generative Models | [Variational Autoencoder](https://robotics-study.github.io/ai_basic/ko/algo/vae/) | 숫자 이미지의 2차원 latent space, 선택한 점의 decoder 출력 | β = 1에서 ELBO −145.5 nat, log p(x) −141.6 nat |
+| | [Diffusion Model](https://robotics-study.github.io/ai_basic/ko/algo/diffusion/) | 평면 위의 점에 대한 DDIM과 확률적 sampler, U-Net의 숫자 생성 | 20 step으로 생성한 숫자의 93.3%를 CNN이 지정한 class로 분류 |
+| | [Flow Matching](https://robotics-study.github.io/ai_basic/ko/algo/flow-matching/) | diffusion 경로, 직선 경로, rectified flow의 비교 | rectified flow는 Euler step 한 번의 오차 0.11 (직선 경로 1.21) |
+| Language Models | [LLM](https://robotics-study.github.io/ai_basic/ko/algo/llm/) | BPE token, GQA, top-p sampling, KV cache | token당 1.838 nat, int8 weight 1.5 MB |
+| | [Instruction Tuning과 LoRA](https://robotics-study.github.io/ai_basic/ko/algo/instruction-tuning/) | LoRA의 두 행렬과 singular value, 요청한 단어로 쓰는 문장 | 요청 단어 사용률: pretrained 8.9%, LoRA(rank 8) 30.8%, 전체 weight 57.2% |
+| | [Reasoning과 Test-Time Compute](https://robotics-study.github.io/ai_basic/ko/algo/reasoning/) | 덧셈 풀이의 sample, majority vote와 verifier | block 1개 모델의 덧셈 정확도가 scratchpad로 88.5%에서 100%로 증가 |
+| Multimodal Models | [VLM](https://robotics-study.github.io/ai_basic/ko/algo/vlm/) | 장면을 편집하며 CLIP의 caption score와 VLM의 답, 답이 참조하는 patch | 물체 1~3개 장면에서 질문 유형별 정확도 97.7% 이상 |
+| | [VLA](https://robotics-study.github.io/ai_basic/ko/algo/vla/) | Instruction에 따라 3D 로봇 팔이 물체를 옮김, action token의 확률 | 새 episode 200개 중 88.5% 성공 |
 
 ## 🚀 실행
 

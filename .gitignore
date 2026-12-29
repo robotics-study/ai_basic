@@ -7,5 +7,6 @@ __pycache__/
 .coverage
 node_modules/
 dist/
+.ssr/
 .DS_Store
 .claude/state/
